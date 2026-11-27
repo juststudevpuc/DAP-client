@@ -47,6 +47,14 @@ const ICONS = {
       <path d="M17 19h4" />
     </>
   ),
+  flowchart: (
+    <>
+      <rect x="9" y="2" width="6" height="5" rx="1" />
+      <path d="M12 7v3m0 0H6v3m6-3h6v3" />
+      <rect x="3" y="13" width="6" height="6" rx="1" />
+      <rect x="15" y="13" width="6" height="6" rx="1" />
+    </>
+  ),
   // File-text icon -> Doc Requirements
   doc: (
     <>
@@ -259,6 +267,13 @@ export const Sidebar = ({ isOpen }) => {
           label="Doc Requirements"
           icon="doc"
           disabled
+        />
+
+        <NavItem
+          to="/flowchart-analyze"
+          label="Flowchart Analyze"
+          icon="flowchart"
+          active={isActive("/flowchart-analyze")}
         />
 
         {/* Admin & Super Admin Section */}

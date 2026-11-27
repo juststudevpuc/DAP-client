@@ -19,6 +19,7 @@ import { AdminSettingsPage } from "./pages/super-admin/AdminSettingsPage";
 import Dashboard from "./pages/Dashboard";
 import Ai_Analyze from "./pages/Ai_Analyze"; // Import the new Ai_Analyze page
 import Doc_Requirements from "./pages/Doc_Requirements"; // Import the new Doc_Requirements page
+import FlowchartAnalyze from "./pages/FlowchartAnalyze";
 // Placeholder Pages (Replace with dedicated component files when ready)
 
 
@@ -47,6 +48,10 @@ export default function App() {
             <Route path="/weekly-plan" element={<WeeklyPlanDashboard />} />
             <Route path="/ai-analyze" element={<Ai_Analyze />} />
             <Route path="/doc-requirements" element={<Doc_Requirements />} />
+            <Route
+              path="/flowchart-analyze"
+              element={<FlowchartAnalyze />}
+            />
             {/* --- Admin & Super Admin Shared Routes --- */}
             <Route element={<AdminRoute />}>
               <Route
