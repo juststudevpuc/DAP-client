@@ -93,7 +93,7 @@ const Field = ({ label, name, register, watch, setValue }) => {
   );
 };
 
-export const DailyRow = ({ dayData }) => {
+export const DailyRow = ({ dayData, dayName = dayData.day_name }) => {
   const {
     register,
     handleSubmit,
@@ -165,7 +165,7 @@ export const DailyRow = ({ dayData }) => {
       Swal.fire({
         icon: "success",
         title: "Success!",
-        text: `${dayData.day_name} saved successfully!`,
+        text: `${dayName} saved successfully!`,
         showConfirmButton: false,
         timer: 1800,
       });
@@ -187,7 +187,7 @@ export const DailyRow = ({ dayData }) => {
     <tr className="border-b border-gray-800 hover:bg-gray-50 transition-colors">
       {/* Day Column */}
       <td className="p-1 border-r border-gray-800 text-center font-semibold text-[10px] align-middle w-[3%]">
-        {dayData.day_name}
+        {dayName}
       </td>
 
       {/* Training Column */}

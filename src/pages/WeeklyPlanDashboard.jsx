@@ -693,7 +693,10 @@ export const WeeklyPlanDashboard = () => {
       >
         <Card className="mx-auto p-6 bg-white shadow-sm rounded-none border-gray-300 print:shadow-none print:border-none print:p-0 print:break-inside-avoid">
           <WeeklyHeader planData={planData} currentWeekNumber={selectedWeek} />
-          <ActionPlanGrid dailyMetrics={planData.daily_metrics} />
+          <ActionPlanGrid
+            dailyMetrics={planData.daily_metrics}
+            startDate={planData.start_date}
+          />
 
           <div id="weekly-footer-container">
             <WeeklyFooter
