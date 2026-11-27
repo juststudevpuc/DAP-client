@@ -234,7 +234,7 @@ export const Sidebar = ({ isOpen }) => {
           to="/dashboard"
           label="Dashboard Overview"
           icon="dashboard"
-          disabled
+          
         />
 
         {/* Working link */}
