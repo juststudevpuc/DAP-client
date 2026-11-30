@@ -1,40 +1,685 @@
-import { Workflow } from "lucide-react";
+import { useRef, useState } from "react";
+import {
+  ArrowDown,
+  Download,
+  FileImage,
+  RotateCcw,
+  Sparkles,
+  Workflow,
+} from "lucide-react";
+import { apiService } from "../services/api";
+
+const INITIAL_FORM = {
+  title: "Secure account recovery",
+  subtitle: "Identity & Access · v1.2",
+  purpose:
+    "Help users regain access to their account securely without waiting for support.",
+  constraints:
+    "Recovery links expire after 15 minutes. Never reveal whether an email address is registered.",
+  ideas:
+    "Request a recovery link\nVerify the one-time code\nCreate a new password\nConfirm the account is secure",
+  roles: "Portal Admin, Mobile App",
+};
+
+const THEME_STYLES = {
+  blue: {
+    header: "bg-blue-600",
+    pill: "bg-blue-600",
+  },
+  teal: {
+    header: "bg-teal-600",
+    pill: "bg-teal-600",
+  },
+  indigo: {
+    header: "bg-indigo-600",
+    pill: "bg-indigo-600",
+  },
+  purple: {
+    header: "bg-purple-600",
+    pill: "bg-purple-600",
+  },
+};
+
+const FIELD_CLASS =
+  "mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100";
+const TEXTAREA_CLASS = `${FIELD_CLASS} min-h-20 resize-y leading-5`;
+
+function renderFormattedText(text) {
+  const lines = text.split("\n");
+  return lines.map((line, lineIndex) => (
+    <span key={`${lineIndex}-${line}`}>
+      {line.split(/(\*\*[\s\S]+?\*\*)/g).map((part, partIndex) =>
+        part.startsWith("**") && part.endsWith("**") ? (
+          <strong key={`${lineIndex}-${partIndex}`}>
+            {part.slice(2, -2)}
+          </strong>
+        ) : (
+          part
+        ),
+      )}
+      {lineIndex < lines.length - 1 && <br />}
+    </span>
+  ));
+}
+
+function EditableText({ value, onSave, className = "", multiline = false }) {
+  const [isEditing, setIsEditing] = useState(false);
+  const [draft, setDraft] = useState(value);
+  const cancelEdit = useRef(false);
+
+  const save = () => {
+    if (cancelEdit.current) {
+      cancelEdit.current = false;
+      return;
+    }
+    onSave(draft.trim() || value);
+    setIsEditing(false);
+  };
+
+  if (isEditing) {
+    const Input = multiline ? "textarea" : "input";
+    return (
+      <Input
+        autoFocus
+        aria-label="Edit flowchart text"
+        className={`w-full rounded-md border border-indigo-300 bg-white px-2 py-1 text-sm text-slate-800 outline-none ring-2 ring-indigo-100 ${className}`}
+        onBlur={save}
+        onChange={(event) => setDraft(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") {
+            cancelEdit.current = true;
+            setDraft(value);
+            setIsEditing(false);
+          }
+          if (event.key === "Enter" && (!multiline || event.ctrlKey)) {
+            event.preventDefault();
+            save();
+          }
+        }}
+        rows={multiline ? 2 : undefined}
+        value={draft}
+      />
+    );
+  }
+
+  return (
+    <button
+      className={`cursor-text rounded-md text-left outline-none transition hover:ring-2 hover:ring-indigo-200 focus-visible:ring-2 focus-visible:ring-indigo-300 ${className}`}
+      onClick={() => {
+        cancelEdit.current = false;
+        setDraft(value);
+        setIsEditing(true);
+      }}
+      title="Click to edit"
+      type="button"
+    >
+      {renderFormattedText(value)}
+    </button>
+  );
+}
+
+function FlowchartLane({ lane, laneIndex, onEdit }) {
+  const theme = THEME_STYLES[lane.theme] || THEME_STYLES.blue;
+
+  return (
+    <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+      <header className={`${theme.header} flex items-center gap-2 px-4 py-3 text-white`}>
+        <Workflow aria-hidden="true" className="h-4 w-4 shrink-0" />
+        <EditableText
+          className="font-semibold"
+          onSave={(value) => onEdit({ laneIndex, field: "name", value })}
+          value={lane.name}
+        />
+      </header>
+      <div className="flex flex-col items-center px-4 py-5">
+        {lane.steps.map((step, stepIndex) => (
+          <div
+            className="flex w-full flex-col items-center"
+            key={`${laneIndex}-${stepIndex}`}
+          >
+            {step.type === "start" || step.type === "end" ? (
+              <div
+                className={`${theme.pill} max-w-full rounded-full px-4 py-2 text-center text-sm font-medium text-white`}
+              >
+                <EditableText
+                  className="text-center text-white"
+                  onSave={(value) =>
+                    onEdit({ laneIndex, stepIndex, field: "text", value })
+                  }
+                  value={step.text}
+                />
+              </div>
+            ) : step.type === "decision" ? (
+              <div className="w-full rounded-xl border border-amber-400 bg-amber-50 px-3 py-3 text-center text-sm font-semibold text-amber-900">
+                <EditableText
+                  className="mx-auto"
+                  onSave={(value) =>
+                    onEdit({ laneIndex, stepIndex, field: "text", value })
+                  }
+                  value={step.text}
+                />
+              </div>
+            ) : (
+              <div className="w-full rounded-xl border border-gray-300 bg-white px-3 py-3 text-center text-sm leading-5 text-slate-700">
+                <EditableText
+                  className="mx-auto"
+                  onSave={(value) =>
+                    onEdit({ laneIndex, stepIndex, field: "text", value })
+                  }
+                  multiline
+                  value={step.text}
+                />
+              </div>
+            )}
+
+            {step.type === "decision" && (
+              <div className="mt-2 grid w-full grid-cols-2 gap-2">
+                {step.branches.map((branch, branchIndex) => (
+                  <div
+                    className="rounded-lg border border-slate-200 bg-white px-2 py-2 text-center text-xs leading-4 text-slate-600 shadow-sm"
+                    key={`${laneIndex}-${stepIndex}-branch-${branchIndex}`}
+                  >
+                    <EditableText
+                      className="mx-auto text-xs"
+                      onSave={(value) =>
+                        onEdit({
+                          laneIndex,
+                          stepIndex,
+                          branchIndex,
+                          field: "branch",
+                          value,
+                        })
+                      }
+                      value={branch}
+                    />
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {stepIndex < lane.steps.length - 1 && (
+              <ArrowDown
+                aria-hidden="true"
+                className="my-2 h-4 w-4 text-slate-400"
+              />
+            )}
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function AnalysisCard({ title, items, theme }) {
+  return (
+    <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="flex items-center gap-2">
+        <span className={`h-2.5 w-2.5 rounded-full ${theme}`} />
+        <h3 className="text-sm font-semibold text-slate-900">{title}</h3>
+      </div>
+      {items.length > 0 ? (
+        <ul className="mt-4 space-y-3">
+          {items.map((item, index) => (
+            <li
+              className="flex gap-2.5 text-sm leading-5 text-slate-600"
+              key={`${index}-${item}`}
+            >
+              <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-slate-400" />
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-4 text-sm text-slate-500">No items to show yet.</p>
+      )}
+    </section>
+  );
+}
 
 export default function FlowchartAnalyze() {
+  const [form, setForm] = useState(INITIAL_FORM);
+  const [flowchart, setFlowchart] = useState(null);
+  const [activeTab, setActiveTab] = useState("flowchart");
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const flowchartRef = useRef(null);
+
+  const updateForm = (field) => (event) => {
+    setForm((current) => ({ ...current, [field]: event.target.value }));
+  };
+
+  const updateFlowchartText = ({
+    laneIndex,
+    stepIndex,
+    branchIndex,
+    field,
+    value,
+  }) => {
+    setFlowchart((current) => {
+      const lanes = current.lanes.map((lane, currentLaneIndex) => {
+        if (currentLaneIndex !== laneIndex) return lane;
+        if (field === "name") return { ...lane, name: value };
+        return {
+          ...lane,
+          steps: lane.steps.map((step, currentStepIndex) => {
+            if (currentStepIndex !== stepIndex) return step;
+            if (field === "branch") {
+              return {
+                ...step,
+                branches: step.branches.map((branch, currentBranchIndex) =>
+                  currentBranchIndex === branchIndex ? value : branch,
+                ),
+              };
+            }
+            return { ...step, text: value };
+          }),
+        };
+      });
+      return { ...current, lanes };
+    });
+  };
+
+  const generateFlowchart = async (event) => {
+    event.preventDefault();
+    setErrorMessage("");
+    setIsGenerating(true);
+    setFlowchart(null);
+    setActiveTab("flowchart");
+    try {
+      const result = await apiService.generateFlowchart({
+        title: form.title,
+        subtitle: form.subtitle,
+        purpose: form.purpose,
+        problems: form.constraints,
+        solutions: form.ideas,
+        platforms: form.roles,
+      });
+      setFlowchart(result);
+    } catch (error) {
+      const backendMessage = error?.response?.data?.message;
+      setErrorMessage(
+        typeof backendMessage === "string" && backendMessage
+          ? backendMessage
+          : error instanceof Error
+            ? error.message
+            : String(error),
+      );
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  const downloadPng = async () => {
+    if (!flowchart || !flowchartRef.current) {
+      setErrorMessage("Generate a flowchart before downloading it.");
+      return;
+    }
+    setErrorMessage("");
+    setIsExporting(true);
+    const previousTab = activeTab;
+    try {
+      if (previousTab !== "flowchart") {
+        setActiveTab("flowchart");
+        await new Promise((resolve) =>
+          window.requestAnimationFrame(() =>
+            window.requestAnimationFrame(resolve),
+          ),
+        );
+      }
+      const { toPng } = await import("html-to-image");
+      const dataUrl = await toPng(flowchartRef.current, {
+        backgroundColor: "#f8fafc",
+        cacheBust: true,
+        pixelRatio: 2,
+      });
+      const link = document.createElement("a");
+      link.download = `${flowchart.title || "system-flowchart"}`
+        .trim()
+        .replace(/[^\w-]+/g, "-")
+        .replace(/^-|-$/g, "")
+        .toLowerCase()
+        .concat(".png");
+      link.href = dataUrl;
+      link.click();
+    } catch (error) {
+      console.error("Failed to export flowchart as PNG.", error);
+      setErrorMessage("PNG export failed. Please try again.");
+    } finally {
+      setIsExporting(false);
+      if (previousTab !== "flowchart") setActiveTab(previousTab);
+    }
+  };
+
+  const resetWorkspace = () => {
+    setForm(INITIAL_FORM);
+    setFlowchart(null);
+    setActiveTab("flowchart");
+    setErrorMessage("");
+    setIsGenerating(false);
+  };
+
+  const gridClass =
+    flowchart?.lanes.length === 1
+      ? "mx-auto grid max-w-md grid-cols-1 gap-4"
+      : flowchart?.lanes.length === 2
+        ? "grid grid-cols-1 gap-4 md:grid-cols-2"
+        : "grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3";
+
   return (
-    <div className="min-h-full bg-slate-50 p-4 sm:p-6 lg:p-8">
-      <section className="mx-auto max-w-5xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="flex flex-col gap-5 border-b border-slate-100 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
-          <div className="flex items-start gap-4">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
-              <Workflow aria-hidden="true" className="h-6 w-6" />
+    <div className="min-h-full bg-slate-50 p-4 sm:p-6">
+      <div className="mx-auto max-w-[1600px]">
+        <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-100 text-indigo-700">
+              <Workflow aria-hidden="true" className="h-5 w-5" />
             </div>
             <div>
-              <h1 className="text-xl font-semibold text-slate-900">
+              <h1 className="text-lg font-semibold text-slate-900">
                 Flowchart Analyze
               </h1>
-              <p className="mt-1 text-sm text-slate-500">
-                Visual tools for exploring and understanding your workflows.
+              <p className="text-sm text-slate-500">
+                Map a feature from request to release.
               </p>
             </div>
           </div>
-          <span className="w-fit rounded-full bg-amber-50 px-3 py-1 text-xs font-medium text-amber-700 ring-1 ring-inset ring-amber-200">
-            Coming soon
+          <span className="rounded-full border border-indigo-100 bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700">
+            Interactive workspace
           </span>
-        </div>
+        </header>
 
-        <div className="p-6 sm:p-8">
-          <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-6 py-12 text-center">
-            <h2 className="text-base font-medium text-slate-800">
-              Flowchart analysis is on the way
-            </h2>
-            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">
-              This page is a placeholder for now. Flowchart analysis tools will
-              be added here in a future update.
-            </p>
-          </div>
+        <div className="grid items-start gap-5 lg:grid-cols-[minmax(300px,7fr)_minmax(0,13fr)]">
+          <aside className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <div className="mb-5">
+              <h2 className="text-base font-semibold text-slate-900">
+                Feature brief
+              </h2>
+              <p className="mt-1 text-sm text-slate-500">
+                Describe the workflow you want to map.
+              </p>
+            </div>
+            <form className="space-y-4" onSubmit={generateFlowchart}>
+              <div>
+                <label
+                  className="text-sm font-medium text-slate-700"
+                  htmlFor="feature-title"
+                >
+                  Feature Title
+                </label>
+                <input
+                  className={FIELD_CLASS}
+                  id="feature-title"
+                  onChange={updateForm("title")}
+                  placeholder="e.g. Secure account recovery"
+                  required
+                  value={form.title}
+                />
+              </div>
+
+              <div>
+                <label
+                  className="text-sm font-medium text-slate-700"
+                  htmlFor="project-subtitle"
+                >
+                  Project / Module Subtitle{" "}
+                  <span className="font-normal text-slate-400">(optional)</span>
+                </label>
+                <input
+                  className={FIELD_CLASS}
+                  id="project-subtitle"
+                  onChange={updateForm("subtitle")}
+                  placeholder="e.g. Identity & Access"
+                  value={form.subtitle}
+                />
+              </div>
+
+              <div>
+                <label
+                  className="text-sm font-medium text-slate-700"
+                  htmlFor="purpose"
+                >
+                  Purpose &amp; Goal
+                </label>
+                <textarea
+                  className={TEXTAREA_CLASS}
+                  id="purpose"
+                  onChange={updateForm("purpose")}
+                  placeholder="What should this feature help users accomplish?"
+                  value={form.purpose}
+                />
+              </div>
+
+              <div>
+                <label
+                  className="text-sm font-medium text-slate-700"
+                  htmlFor="constraints"
+                >
+                  Problems / Constraints
+                </label>
+                <textarea
+                  className={TEXTAREA_CLASS}
+                  id="constraints"
+                  onChange={updateForm("constraints")}
+                  placeholder="List known limitations, risks, or rules."
+                  value={form.constraints}
+                />
+              </div>
+
+              <div>
+                <label
+                  className="text-sm font-medium text-slate-700"
+                  htmlFor="ideas"
+                >
+                  Ideas / Solutions / Steps
+                </label>
+                <textarea
+                  className={`${TEXTAREA_CLASS} min-h-28`}
+                  id="ideas"
+                  onChange={updateForm("ideas")}
+                  placeholder={"Enter one step per line\n1. Review request\n2. Approve access"}
+                  value={form.ideas}
+                />
+                <p className="mt-1 text-xs text-slate-400">
+                  Use a new line or semicolon between steps.
+                </p>
+              </div>
+
+              <div>
+                <label
+                  className="text-sm font-medium text-slate-700"
+                  htmlFor="roles"
+                >
+                  Target Platforms / Roles
+                </label>
+                <input
+                  className={FIELD_CLASS}
+                  id="roles"
+                  onChange={updateForm("roles")}
+                  placeholder="Portal Admin, Mobile App, Backend"
+                  value={form.roles}
+                />
+                <p className="mt-1 text-xs text-slate-400">
+                  Separate platforms or roles with commas.
+                </p>
+              </div>
+
+              <button
+                className="flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-200 disabled:cursor-wait disabled:opacity-70"
+                disabled={isGenerating}
+                type="submit"
+              >
+                {isGenerating ? (
+                  <>
+                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+                    Building your flowchart…
+                  </>
+                ) : (
+                  <>
+                    <Sparkles aria-hidden="true" className="h-4 w-4" />
+                    Generate &amp; Analyze Flowchart
+                  </>
+                )}
+              </button>
+            </form>
+          </aside>
+
+          <main className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-4 py-3 sm:px-5">
+              <div className="flex items-center gap-1 rounded-lg bg-slate-100 p-1">
+                <button
+                  aria-pressed={activeTab === "flowchart"}
+                  className={`rounded-md px-3 py-2 text-sm font-medium transition ${
+                    activeTab === "flowchart"
+                      ? "bg-white text-slate-900 shadow-sm"
+                      : "text-slate-500 hover:text-slate-700"
+                  }`}
+                  onClick={() => setActiveTab("flowchart")}
+                  type="button"
+                >
+                  Flowchart View
+                </button>
+                <button
+                  aria-pressed={activeTab === "analysis"}
+                  className={`rounded-md px-3 py-2 text-sm font-medium transition ${
+                    activeTab === "analysis"
+                      ? "bg-white text-slate-900 shadow-sm"
+                      : "text-slate-500 hover:text-slate-700"
+                  }`}
+                  onClick={() => setActiveTab("analysis")}
+                  type="button"
+                >
+                  AI Analysis
+                </button>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-60"
+                  disabled={!flowchart || isExporting}
+                  onClick={downloadPng}
+                  type="button"
+                >
+                  {isExporting ? (
+                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-slate-300 border-t-indigo-600" />
+                  ) : (
+                    <Download aria-hidden="true" className="h-4 w-4" />
+                  )}
+                  {isExporting ? "Exporting…" : "Download PNG"}
+                </button>
+                <button
+                  className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-50"
+                  onClick={resetWorkspace}
+                  type="button"
+                >
+                  <RotateCcw aria-hidden="true" className="h-4 w-4" />
+                  <span className="hidden sm:inline">Reset</span>
+                </button>
+              </div>
+            </div>
+
+            {errorMessage && (
+              <div
+                className="mx-4 mt-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700 sm:mx-5"
+                role="alert"
+              >
+                {errorMessage}
+              </div>
+            )}
+
+            <div
+              aria-hidden={activeTab !== "flowchart"}
+              className={activeTab === "flowchart" ? "block" : "hidden"}
+            >
+              <div
+                className="min-h-[520px] bg-slate-50 p-4 sm:p-6"
+                ref={flowchartRef}
+              >
+                {flowchart ? (
+                  <>
+                    <div className="mb-6 text-center">
+                      <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-medium text-slate-500 shadow-sm ring-1 ring-slate-200">
+                        <FileImage aria-hidden="true" className="h-3.5 w-3.5" />
+                        System &amp; Feature Flow
+                      </div>
+                      <h2 className="text-xl font-semibold text-slate-900">
+                        {flowchart.title}
+                      </h2>
+                      {flowchart.subtitle && (
+                        <p className="mt-1 text-sm text-slate-500">
+                          {flowchart.subtitle}
+                        </p>
+                      )}
+                    </div>
+                    <div className={gridClass}>
+                      {flowchart.lanes.map((lane, laneIndex) => (
+                        <FlowchartLane
+                          key={`${laneIndex}-${lane.name}`}
+                          lane={lane}
+                          laneIndex={laneIndex}
+                          onEdit={updateFlowchartText}
+                        />
+                      ))}
+                    </div>
+                    <p className="mt-5 text-center text-xs text-slate-400">
+                      Click any lane or step label to edit it.
+                    </p>
+                  </>
+                ) : (
+                  <div className="flex min-h-[472px] flex-col items-center justify-center px-6 text-center">
+                    <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-100 text-indigo-600">
+                      <Workflow aria-hidden="true" className="h-6 w-6" />
+                    </div>
+                    <h2 className="text-base font-semibold text-slate-800">
+                      Your flowchart will appear here
+                    </h2>
+                    <p className="mt-2 max-w-sm text-sm leading-6 text-slate-500">
+                      Submit the feature brief to generate a flowchart and
+                      analysis with Gemini.
+                    </p>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {activeTab === "analysis" && flowchart && (
+              <div className="min-h-[520px] space-y-4 bg-slate-50 p-4 sm:p-6">
+                <div className="mb-5">
+                  <h2 className="text-lg font-semibold text-slate-900">
+                    AI Analysis
+                  </h2>
+                  <p className="mt-1 text-sm text-slate-500">
+                    Review potential risks, edge cases, and implementation tasks.
+                  </p>
+                </div>
+                <AnalysisCard
+                  items={flowchart.analysis.security_gaps}
+                  theme="bg-rose-500"
+                  title="Security gaps"
+                />
+                <AnalysisCard
+                  items={flowchart.analysis.missing_edge_cases}
+                  theme="bg-amber-500"
+                  title="Missing edge cases"
+                />
+                <AnalysisCard
+                  items={flowchart.analysis.dev_checklist}
+                  theme="bg-emerald-500"
+                  title="Development checklist"
+                />
+              </div>
+            )}
+            {activeTab === "analysis" && !flowchart && (
+              <div className="flex min-h-[520px] flex-col items-center justify-center bg-slate-50 px-6 text-center">
+                <h2 className="text-base font-semibold text-slate-800">
+                  No analysis available yet
+                </h2>
+                <p className="mt-2 max-w-sm text-sm leading-6 text-slate-500">
+                  Generate a flowchart first to see the Gemini analysis.
+                </p>
+              </div>
+            )}
+          </main>
         </div>
-      </section>
+      </div>
     </div>
   );
 }

@@ -79,6 +79,11 @@ export const apiService = {
         return response.data.data || response.data;
     },
 
+    generateFlowchart: async (flowchartInput) => {
+        const response = await apiClient.post('/flowcharts/generate', flowchartInput);
+        return response.data;
+    },
+
     getWeeklyPlan: async (planId) => {
         const response = await apiClient.get(`/weekly-plans/${planId}`);
         return response.data.data;
