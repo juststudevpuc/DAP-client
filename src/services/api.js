@@ -159,6 +159,11 @@ export const apiService = {
         return response.data;
     },
 
+    clearUserTelegram: async (userId) => {
+        const response = await apiClient.patch(`/admin/users/${userId}/clear-telegram`);
+        return response.data;
+    },
+
     // --- Public Endpoints ---
     getPublicStats: async () => {
         const response = await apiClient.get('/public/stats');

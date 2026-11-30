@@ -132,10 +132,12 @@ const Avatar = ({ id, name }) => {
 
 export const ManageUsersPage = () => {
   const currentUser = useAuthStore((state) => state.user);
+  const isSuperAdmin = currentUser?.role === "super_admin";
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [updatingId, setUpdatingId] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
+  const [clearingTelegramId, setClearingTelegramId] = useState(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [roleFilter, setRoleFilter] = useState("all");
 
@@ -306,6 +308,52 @@ export const ManageUsersPage = () => {
       });
     } finally {
       setDeletingId(null);
+    }
+  };
+
+  const handleClearTelegram = async (user) => {
+    if (!isSuperAdmin) return;
+
+    const result = await Swal.fire({
+      title: "Clear Telegram link?",
+      text: `${user.name} will need to re-link a new Telegram account with the bot.`,
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#ef4444",
+      cancelButtonColor: "#6b7280",
+      confirmButtonText: "Yes, clear Telegram",
+    });
+
+    if (!result.isConfirmed) return;
+
+    setClearingTelegramId(user.id);
+    try {
+      await apiService.clearUserTelegram(user.id);
+      setUsers((prev) =>
+        prev.map((item) =>
+          item.id === user.id
+            ? { ...item, telegram_chat_id: null, telegram_notifications_enabled: null }
+            : item,
+        ),
+      );
+
+      Swal.fire({
+        icon: "success",
+        title: "Telegram Cleared",
+        text: `${user.name}'s Telegram link was cleared successfully.`,
+        showConfirmButton: false,
+        timer: 1500,
+      });
+    } catch (error) {
+      console.error("Failed to clear Telegram link", error);
+      Swal.fire({
+        icon: "error",
+        title: "Clear Failed",
+        text: error.response?.data?.message || "Failed to clear the Telegram link.",
+        confirmButtonColor: "#ef4444",
+      });
+    } finally {
+      setClearingTelegramId(null);
     }
   };
 
@@ -489,6 +537,22 @@ export const ManageUsersPage = () => {
                       </td>
                       <td className="px-5 py-3.5">
                         <div className="flex items-center justify-end gap-2">
+                          {isSuperAdmin && (
+                            item.telegram_chat_id ? (
+                              <button
+                                disabled={clearingTelegramId === item.id}
+                                onClick={() => handleClearTelegram(item)}
+                                title="Clear Telegram link"
+                                className="flex items-center gap-1.5 rounded-lg border border-amber-100 bg-amber-50 px-2.5 py-1.5 text-[11px] font-semibold text-amber-700 transition-colors hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-50"
+                              >
+                                {clearingTelegramId === item.id ? "Clearing…" : "Clear Telegram"}
+                              </button>
+                            ) : (
+                              <span className="px-2.5 py-1.5 text-[11px] font-medium text-gray-400">
+                                Not linked
+                              </span>
+                            )
+                          )}
                           <button
                             onClick={() => setResetModalUser(item)}
                             title="Reset password"
@@ -554,6 +618,22 @@ export const ManageUsersPage = () => {
                 </div>
 
                 <div className="mt-3 flex items-center gap-2 border-t border-gray-100 pt-3">
+                  {isSuperAdmin && (
+                    item.telegram_chat_id ? (
+                      <button
+                        disabled={clearingTelegramId === item.id}
+                        onClick={() => handleClearTelegram(item)}
+                        title="Clear Telegram link"
+                        className="rounded-lg border border-amber-100 bg-amber-50 px-2.5 py-2 text-[11px] font-semibold text-amber-700 hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        {clearingTelegramId === item.id ? "Clearing…" : "Clear Telegram"}
+                      </button>
+                    ) : (
+                      <span className="px-2.5 py-2 text-[11px] font-medium text-gray-400">
+                        Not linked
+                      </span>
+                    )
+                  )}
                   <select
                     value={item.role || "user"}
                     disabled={updatingId === item.id || isCurrent}
