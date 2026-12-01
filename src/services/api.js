@@ -29,7 +29,11 @@ apiClient.interceptors.request.use(
 apiClient.interceptors.response.use(
     (response) => response,
     (error) => {
-        if (error.response && error.response.status === 401) {
+        if (
+            error.response &&
+            error.response.status === 401 &&
+            error.config?.url !== '/flowcharts/generate'
+        ) {
             if (!Swal.isVisible()) {
                 Swal.fire({
                     icon: 'warning',
@@ -80,7 +84,10 @@ export const apiService = {
     },
 
     generateFlowchart: async (flowchartInput) => {
-        const response = await apiClient.post('/flowcharts/generate', flowchartInput);
+        const apiKey = localStorage.getItem('flowchart_gemini_api_key');
+        const response = await apiClient.post('/flowcharts/generate', flowchartInput, {
+            headers: apiKey ? { 'X-Gemini-Api-Key': apiKey } : {},
+        });
         return response.data;
     },
 

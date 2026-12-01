@@ -2,12 +2,16 @@ import { useRef, useState } from "react";
 import {
   ArrowDown,
   Download,
+  Eye,
+  EyeOff,
   FileImage,
   RotateCcw,
   Sparkles,
   Workflow,
 } from "lucide-react";
 import { apiService } from "../services/api";
+
+const GEMINI_API_KEY_STORAGE = "flowchart_gemini_api_key";
 
 const INITIAL_FORM = {
   title: "Secure account recovery",
@@ -118,11 +122,13 @@ function EditableText({ value, onSave, className = "", multiline = false }) {
   );
 }
 
-function FlowchartLane({ lane, laneIndex, onEdit }) {
+function FlowchartLane({ lane, laneIndex, onEdit, className = "" }) {
   const theme = THEME_STYLES[lane.theme] || THEME_STYLES.blue;
 
   return (
-    <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+    <section
+      className={`overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm ${className}`}
+    >
       <header className={`${theme.header} flex items-center gap-2 px-4 py-3 text-white`}>
         <Workflow aria-hidden="true" className="h-4 w-4 shrink-0" />
         <EditableText
@@ -236,9 +242,45 @@ function AnalysisCard({ title, items, theme }) {
   );
 }
 
+function normalizeFlowchartResponse(response) {
+  const source = response || {};
+  const data =
+    source.data &&
+    (Array.isArray(source.data.pages) || Array.isArray(source.data.lanes))
+      ? { ...source, ...source.data }
+      : source;
+  const pages =
+    Array.isArray(data.pages) && data.pages.length > 0
+      ? data.pages
+      : [
+          {
+            name: data.title || "Overview",
+            title: data.title,
+            lanes: Array.isArray(data.lanes) ? data.lanes : [],
+          },
+        ];
+
+  return {
+    ...data,
+    pages: pages.map((page, index) => ({
+      ...page,
+      name: page.name || page.title || `Page ${index + 1}`,
+      lanes: Array.isArray(page.lanes) ? page.lanes : [],
+    })),
+  };
+}
+
 export default function FlowchartAnalyze() {
   const [form, setForm] = useState(INITIAL_FORM);
+  const [savedApiKey, setSavedApiKey] = useState(
+    () => localStorage.getItem(GEMINI_API_KEY_STORAGE) || "",
+  );
+  const [apiKeyDraft, setApiKeyDraft] = useState(
+    () => localStorage.getItem(GEMINI_API_KEY_STORAGE) || "",
+  );
+  const [showApiKey, setShowApiKey] = useState(false);
   const [flowchart, setFlowchart] = useState(null);
+  const [activePageIndex, setActivePageIndex] = useState(0);
   const [activeTab, setActiveTab] = useState("flowchart");
   const [isGenerating, setIsGenerating] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
@@ -249,7 +291,39 @@ export default function FlowchartAnalyze() {
     setForm((current) => ({ ...current, [field]: event.target.value }));
   };
 
+  const saveApiKey = () => {
+    const key = apiKeyDraft.trim();
+    try {
+      if (key) {
+        localStorage.setItem(GEMINI_API_KEY_STORAGE, key);
+      } else {
+        localStorage.removeItem(GEMINI_API_KEY_STORAGE);
+      }
+      setSavedApiKey(key);
+      setApiKeyDraft(key);
+      setErrorMessage("");
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error ? error.message : "Unable to save the API key.",
+      );
+    }
+  };
+
+  const clearApiKey = () => {
+    try {
+      localStorage.removeItem(GEMINI_API_KEY_STORAGE);
+      setSavedApiKey("");
+      setApiKeyDraft("");
+      setErrorMessage("");
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error ? error.message : "Unable to clear the API key.",
+      );
+    }
+  };
+
   const updateFlowchartText = ({
+    pageIndex,
     laneIndex,
     stepIndex,
     branchIndex,
@@ -257,26 +331,36 @@ export default function FlowchartAnalyze() {
     value,
   }) => {
     setFlowchart((current) => {
-      const lanes = current.lanes.map((lane, currentLaneIndex) => {
-        if (currentLaneIndex !== laneIndex) return lane;
-        if (field === "name") return { ...lane, name: value };
-        return {
-          ...lane,
-          steps: lane.steps.map((step, currentStepIndex) => {
-            if (currentStepIndex !== stepIndex) return step;
-            if (field === "branch") {
+      if (!current) return current;
+      return {
+        ...current,
+        pages: current.pages.map((page, currentPageIndex) => {
+          if (currentPageIndex !== pageIndex) return page;
+          return {
+            ...page,
+            lanes: page.lanes.map((lane, currentLaneIndex) => {
+              if (currentLaneIndex !== laneIndex) return lane;
+              if (field === "name") return { ...lane, name: value };
               return {
-                ...step,
-                branches: step.branches.map((branch, currentBranchIndex) =>
-                  currentBranchIndex === branchIndex ? value : branch,
-                ),
+                ...lane,
+                steps: lane.steps.map((step, currentStepIndex) => {
+                  if (currentStepIndex !== stepIndex) return step;
+                  if (field === "branch") {
+                    return {
+                      ...step,
+                      branches: step.branches.map(
+                        (branch, currentBranchIndex) =>
+                          currentBranchIndex === branchIndex ? value : branch,
+                      ),
+                    };
+                  }
+                  return { ...step, text: value };
+                }),
               };
-            }
-            return { ...step, text: value };
-          }),
-        };
-      });
-      return { ...current, lanes };
+            }),
+          };
+        }),
+      };
     });
   };
 
@@ -295,12 +379,16 @@ export default function FlowchartAnalyze() {
         solutions: form.ideas,
         platforms: form.roles,
       });
-      setFlowchart(result);
+      setFlowchart(normalizeFlowchartResponse(result));
+      setActivePageIndex(0);
     } catch (error) {
       const backendMessage = error?.response?.data?.message;
+      const status = error?.response?.status;
       setErrorMessage(
         typeof backendMessage === "string" && backendMessage
           ? backendMessage
+          : status === 401 || status === 403
+            ? `Gemini rejected the API key (HTTP ${status}). Check your saved key or use the default key.`
           : error instanceof Error
             ? error.message
             : String(error),
@@ -334,7 +422,11 @@ export default function FlowchartAnalyze() {
         pixelRatio: 2,
       });
       const link = document.createElement("a");
-      link.download = `${flowchart.title || "system-flowchart"}`
+      const filenameParts = [
+        flowchart.title,
+        activePage?.name !== flowchart.title ? activePage?.name : "",
+      ].filter(Boolean);
+      link.download = `${filenameParts.join("-") || "system-flowchart"}`
         .trim()
         .replace(/[^\w-]+/g, "-")
         .replace(/^-|-$/g, "")
@@ -354,17 +446,54 @@ export default function FlowchartAnalyze() {
   const resetWorkspace = () => {
     setForm(INITIAL_FORM);
     setFlowchart(null);
+    setActivePageIndex(0);
     setActiveTab("flowchart");
     setErrorMessage("");
     setIsGenerating(false);
   };
 
+  const activePage = flowchart?.pages[activePageIndex];
+  const activeLanes = activePage?.lanes || [];
   const gridClass =
-    flowchart?.lanes.length === 1
-      ? "mx-auto grid max-w-md grid-cols-1 gap-4"
-      : flowchart?.lanes.length === 2
-        ? "grid grid-cols-1 gap-4 md:grid-cols-2"
-        : "grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3";
+    activeLanes.length === 1
+      ? "mx-auto grid max-w-lg grid-cols-1 gap-4"
+      : activeLanes.length === 2
+        ? "grid grid-cols-1 gap-4 lg:grid-cols-2"
+        : activeLanes.length === 3
+          ? "grid grid-cols-1 gap-4 xl:grid-cols-3"
+          : "flex gap-6 overflow-x-auto pb-4";
+  const addPage = () => {
+    if (!flowchart) return;
+    let pageNumber = flowchart.pages.length + 1;
+    const existingNames = new Set(flowchart.pages.map((page) => page.name));
+    while (existingNames.has(`Page ${pageNumber}`)) pageNumber += 1;
+    const page = {
+      name: `Page ${pageNumber}`,
+      title: `Page ${pageNumber}`,
+      lanes: [],
+    };
+    setFlowchart((current) =>
+      current ? { ...current, pages: [...current.pages, page] } : current,
+    );
+    setActivePageIndex(flowchart.pages.length);
+  };
+  const deletePage = (pageIndex) => {
+    setFlowchart((current) =>
+      current
+        ? {
+            ...current,
+            pages: current.pages.filter((_, index) => index !== pageIndex),
+          }
+        : current,
+    );
+    setActivePageIndex((current) =>
+      current === pageIndex
+        ? Math.max(0, pageIndex - 1)
+        : current > pageIndex
+          ? current - 1
+          : current,
+    );
+  };
 
   return (
     <div className="min-h-full bg-slate-50 p-4 sm:p-6">
@@ -399,6 +528,80 @@ export default function FlowchartAnalyze() {
               </p>
             </div>
             <form className="space-y-4" onSubmit={generateFlowchart}>
+              <details className="group rounded-lg border border-slate-200 bg-slate-50">
+                <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2 px-3 py-2.5 text-sm font-medium text-slate-700">
+                  <span>API Key Settings</span>
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-xs font-medium ${
+                      savedApiKey
+                        ? "bg-emerald-100 text-emerald-700"
+                        : "bg-slate-200 text-slate-600"
+                    }`}
+                  >
+                    {savedApiKey ? "Using your API key" : "Using default key"}
+                  </span>
+                </summary>
+                <div className="space-y-3 border-t border-slate-200 px-3 py-3">
+                  <label
+                    className="block text-xs font-medium text-slate-600"
+                    htmlFor="gemini-api-key"
+                  >
+                    Gemini API key
+                  </label>
+                  <div className="flex gap-2">
+                    <div className="relative min-w-0 flex-1">
+                      <input
+                        autoComplete="off"
+                        className={`${FIELD_CLASS} mt-0 pr-10`}
+                        id="gemini-api-key"
+                        onChange={(event) => setApiKeyDraft(event.target.value)}
+                        placeholder="Paste your API key"
+                        type={showApiKey ? "text" : "password"}
+                        value={apiKeyDraft}
+                      />
+                      <button
+                        aria-label={showApiKey ? "Hide API key" : "Show API key"}
+                        className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 hover:text-slate-700"
+                        onClick={() => setShowApiKey((visible) => !visible)}
+                        type="button"
+                      >
+                        {showApiKey ? (
+                          <EyeOff aria-hidden="true" className="h-4 w-4" />
+                        ) : (
+                          <Eye aria-hidden="true" className="h-4 w-4" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <a
+                      className="text-xs text-indigo-600 underline-offset-2 hover:underline"
+                      href="https://aistudio.google.com/apikey"
+                      rel="noopener noreferrer"
+                      target="_blank"
+                    >
+                      Get a free key from Google AI Studio
+                    </a>
+                    <div className="flex gap-2">
+                      <button
+                        className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                        onClick={clearApiKey}
+                        type="button"
+                      >
+                        Clear
+                      </button>
+                      <button
+                        className="rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700"
+                        onClick={saveApiKey}
+                        type="button"
+                      >
+                        Save
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </details>
+
               <div>
                 <label
                   className="text-sm font-medium text-slate-700"
@@ -589,11 +792,57 @@ export default function FlowchartAnalyze() {
               aria-hidden={activeTab !== "flowchart"}
               className={activeTab === "flowchart" ? "block" : "hidden"}
             >
+              {flowchart && (
+                <div
+                  aria-label="Flowchart pages"
+                  className="flex items-center gap-2 overflow-x-auto border-b border-slate-200 px-4 py-2 sm:px-5"
+                >
+                  {flowchart.pages.map((page, pageIndex) => {
+                    const pageName =
+                      page.name || page.title || `Page ${pageIndex + 1}`;
+                    return (
+                      <div
+                        className="flex shrink-0 items-center gap-1"
+                        key={`${pageIndex}-${pageName}`}
+                      >
+                        <button
+                          aria-pressed={activePageIndex === pageIndex}
+                          className={`rounded-lg px-3 py-2 text-sm font-medium transition ${
+                            activePageIndex === pageIndex
+                              ? "bg-indigo-50 text-indigo-700"
+                              : "text-slate-500 hover:bg-slate-100 hover:text-slate-700"
+                          }`}
+                          onClick={() => setActivePageIndex(pageIndex)}
+                          type="button"
+                        >
+                          {pageIndex + 1}. {pageName}
+                        </button>
+                        <button
+                          aria-label={`Delete ${pageName}`}
+                          className="rounded p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-40"
+                          disabled={flowchart.pages.length === 1}
+                          onClick={() => deletePage(pageIndex)}
+                          type="button"
+                        >
+                          <span aria-hidden="true">&times;</span>
+                        </button>
+                      </div>
+                    );
+                  })}
+                  <button
+                    className="shrink-0 rounded-lg border border-dashed border-slate-300 px-3 py-2 text-sm font-medium text-slate-600 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
+                    onClick={addPage}
+                    type="button"
+                  >
+                    + Add Page
+                  </button>
+                </div>
+              )}
               <div
                 className="min-h-[520px] bg-slate-50 p-4 sm:p-6"
                 ref={flowchartRef}
               >
-                {flowchart ? (
+                {flowchart && activePage ? (
                   <>
                     <div className="mb-6 text-center">
                       <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-medium text-slate-500 shadow-sm ring-1 ring-slate-200">
@@ -601,24 +850,38 @@ export default function FlowchartAnalyze() {
                         System &amp; Feature Flow
                       </div>
                       <h2 className="text-xl font-semibold text-slate-900">
-                        {flowchart.title}
+                        {activePage.title || activePage.name || flowchart.title}
                       </h2>
-                      {flowchart.subtitle && (
+                      {(activePage.subtitle || flowchart.subtitle) && (
                         <p className="mt-1 text-sm text-slate-500">
-                          {flowchart.subtitle}
+                          {activePage.subtitle || flowchart.subtitle}
                         </p>
                       )}
                     </div>
-                    <div className={gridClass}>
-                      {flowchart.lanes.map((lane, laneIndex) => (
-                        <FlowchartLane
-                          key={`${laneIndex}-${lane.name}`}
-                          lane={lane}
-                          laneIndex={laneIndex}
-                          onEdit={updateFlowchartText}
-                        />
-                      ))}
-                    </div>
+                    {activeLanes.length > 0 ? (
+                      <div className={gridClass}>
+                        {activeLanes.map((lane, laneIndex) => (
+                          <FlowchartLane
+                            className={
+                              activeLanes.length >= 4 ? "min-w-[320px] flex-1" : ""
+                            }
+                            key={`${laneIndex}-${lane.name}`}
+                            lane={lane}
+                            laneIndex={laneIndex}
+                            onEdit={(edit) =>
+                              updateFlowchartText({
+                                ...edit,
+                                pageIndex: activePageIndex,
+                              })
+                            }
+                          />
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="py-12 text-center text-sm text-slate-500">
+                        This page has no lanes yet.
+                      </p>
+                    )}
                     <p className="mt-5 text-center text-xs text-slate-400">
                       Click any lane or step label to edit it.
                     </p>
