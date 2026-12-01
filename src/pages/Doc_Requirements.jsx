@@ -36,7 +36,7 @@ const FIELD_MAP = {
   requirementSummary: "requirement_summary",
   impactOfRequirement: "impact_of_requirement",
   purpose: "purpose",
-  proposedSolutionByClients: "proposed_solution_by_clients",
+  proposedSolutionByClients: "proposed_solution",
   preparedByName: "prepared_by_name",
   preparedByDate: "prepared_by_date",
   confirmedByName: "confirmed_by_name",
@@ -67,9 +67,20 @@ const SIGN_OFFS = [
   ["approvedBy", "Approved By"],
 ];
 
-const INPUT_CLASS =
-  "mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100";
-const TEXTAREA_CLASS = `${INPUT_CLASS} min-h-24 resize-y leading-5`;
+const INPUT_BASE_CLASS =
+  "mt-1.5 w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-800 shadow-sm outline-none transition placeholder:text-slate-400 focus:ring-4";
+const INPUT_CLASS = `${INPUT_BASE_CLASS} border-slate-200 focus:border-indigo-400 focus:ring-indigo-100`;
+const ERROR_INPUT_CLASS = `${INPUT_BASE_CLASS} border-red-500 focus:border-red-500 focus:ring-red-500`;
+
+function getInputClass(error) {
+  return error ? ERROR_INPUT_CLASS : INPUT_CLASS;
+}
+
+function getFieldError(fieldErrors, name) {
+  const messages = fieldErrors[FIELD_MAP[name] || name] || fieldErrors[name];
+  if (Array.isArray(messages)) return messages[0] || "";
+  return typeof messages === "string" ? messages : "";
+}
 
 function getToday() {
   const date = new Date();
@@ -132,17 +143,24 @@ function printableDate(value, placeholder = ".... / .... / .........") {
   return year && month && day ? `${day}/${month}/${year}` : value;
 }
 
-function TextInput({ name, label, value, onChange, type = "text" }) {
+function TextInput({ name, label, value, onChange, type = "text", error }) {
   return (
     <label className="block min-w-0 text-xs font-medium text-slate-600">
       {label}
       <input
-        className={INPUT_CLASS}
+        aria-describedby={error ? `${name}-error` : undefined}
+        aria-invalid={Boolean(error)}
+        className={getInputClass(error)}
         name={name}
         onChange={onChange}
         type={type}
         value={value}
       />
+      {error && (
+        <span className="mt-1 text-xs text-red-600" id={`${name}-error`}>
+          {error}
+        </span>
+      )}
     </label>
   );
 }
@@ -294,6 +312,7 @@ export default function Doc_Requirements() {
   const [deletingId, setDeletingId] = useState(null);
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
+  const [fieldErrors, setFieldErrors] = useState({});
 
   useEffect(() => {
     document.body.classList.add("doc-requirements-print");
@@ -303,6 +322,29 @@ export default function Doc_Requirements() {
   const updateForm = (event) => {
     const { name, value } = event.target;
     setForm((current) => ({ ...current, [name]: value }));
+    const apiField = FIELD_MAP[name] || name;
+    setFieldErrors((current) => {
+      if (!current[apiField] && !current[name]) return current;
+      const next = { ...current };
+      delete next[apiField];
+      delete next[name];
+      return next;
+    });
+  };
+
+  const set422FieldErrors = (error) => {
+    const errors = error?.response?.data?.errors;
+    if (
+      error?.response?.status !== 422 ||
+      !errors ||
+      typeof errors !== "object" ||
+      Array.isArray(errors)
+    ) {
+      return false;
+    }
+
+    setFieldErrors(errors);
+    return true;
   };
 
   const loadSavedRecords = async () => {
@@ -334,6 +376,7 @@ export default function Doc_Requirements() {
   const startNewForm = () => {
     setForm(createEmptyForm());
     setSelectedId(null);
+    setFieldErrors({});
     setErrorMessage("");
     setSuccessMessage("");
   };
@@ -341,6 +384,7 @@ export default function Doc_Requirements() {
   const loadRecord = (record) => {
     setForm({ ...createEmptyForm(), ...record });
     setSelectedId(record.id);
+    setFieldErrors({});
     setErrorMessage("");
     setSuccessMessage("");
     setIsSavedOpen(false);
@@ -358,6 +402,7 @@ export default function Doc_Requirements() {
       const savedRecord = normalizeRecord(unwrapResponse(response));
       const id = savedRecord.id ?? selectedId;
       const nextRecord = { ...form, id };
+      setFieldErrors({});
       setSelectedId(id);
       setSavedRecords((current) => {
         const existingIndex = current.findIndex((record) => record.id === id);
@@ -368,11 +413,13 @@ export default function Doc_Requirements() {
       });
       setSuccessMessage("Requirement saved.");
     } catch (error) {
-      setErrorMessage(
-        error?.response?.data?.message ||
-          error.message ||
-          "Unable to save this requirement.",
-      );
+      if (!set422FieldErrors(error)) {
+        setErrorMessage(
+          error?.response?.data?.message ||
+            error.message ||
+            "Unable to save this requirement.",
+        );
+      }
     } finally {
       setIsSaving(false);
     }
@@ -392,18 +439,26 @@ export default function Doc_Requirements() {
       if (response?.success === false) {
         throw new Error(response.message || "Unable to send the requirement.");
       }
+      setFieldErrors({});
       await Toast.fire({
         icon: "success",
         title: response?.message || "Requirement sent to Telegram.",
       });
     } catch (error) {
-      await Toast.fire({
-        icon: "error",
-        title:
-          error?.response?.data?.message ||
-          error.message ||
-          "Unable to send the requirement to Telegram.",
-      });
+      if (set422FieldErrors(error)) {
+        await Toast.fire({
+          icon: "error",
+          title: "Please correct the highlighted fields.",
+        });
+      } else {
+        await Toast.fire({
+          icon: "error",
+          title:
+            error?.response?.data?.message ||
+            error.message ||
+            "Unable to send the requirement to Telegram.",
+        });
+      }
     } finally {
       setIsSendingTelegram(false);
     }
@@ -546,7 +601,15 @@ export default function Doc_Requirements() {
                     >
                       {label}
                       <select
-                        className={INPUT_CLASS}
+                        aria-describedby={
+                          getFieldError(fieldErrors, name)
+                            ? `${name}-error`
+                            : undefined
+                        }
+                        aria-invalid={Boolean(getFieldError(fieldErrors, name))}
+                        className={getInputClass(
+                          getFieldError(fieldErrors, name),
+                        )}
                         name={name}
                         onChange={updateForm}
                         value={form[name]}
@@ -557,9 +620,18 @@ export default function Doc_Requirements() {
                           </option>
                         ))}
                       </select>
+                      {getFieldError(fieldErrors, name) && (
+                        <span
+                          className="mt-1 text-xs text-red-600"
+                          id={`${name}-error`}
+                        >
+                          {getFieldError(fieldErrors, name)}
+                        </span>
+                      )}
                     </label>
                   ) : (
                     <TextInput
+                      error={getFieldError(fieldErrors, name)}
                       key={name}
                       label={label}
                       name={name}
@@ -600,12 +672,28 @@ export default function Doc_Requirements() {
                   >
                     {label}
                     <textarea
-                      className={TEXTAREA_CLASS}
+                      aria-describedby={
+                        getFieldError(fieldErrors, name)
+                          ? `${name}-error`
+                          : undefined
+                      }
+                      aria-invalid={Boolean(getFieldError(fieldErrors, name))}
+                      className={`${getInputClass(
+                        getFieldError(fieldErrors, name),
+                      )} min-h-24 resize-y leading-5`}
                       id={name}
                       name={name}
                       onChange={updateForm}
                       value={form[name]}
                     />
+                    {getFieldError(fieldErrors, name) && (
+                      <span
+                        className="mt-1 text-xs text-red-600"
+                        id={`${name}-error`}
+                      >
+                        {getFieldError(fieldErrors, name)}
+                      </span>
+                    )}
                   </label>
                 ))}
               </div>
@@ -636,12 +724,20 @@ export default function Doc_Requirements() {
                     </legend>
                     <div className="space-y-2">
                       <TextInput
+                        error={getFieldError(
+                          fieldErrors,
+                          `${prefix}Name`,
+                        )}
                         label="Name"
                         name={`${prefix}Name`}
                         onChange={updateForm}
                         value={form[`${prefix}Name`]}
                       />
                       <TextInput
+                        error={getFieldError(
+                          fieldErrors,
+                          `${prefix}Date`,
+                        )}
                         label="Date"
                         name={`${prefix}Date`}
                         onChange={updateForm}
