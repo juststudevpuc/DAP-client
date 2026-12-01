@@ -261,12 +261,11 @@ export const Sidebar = ({ isOpen }) => {
           disabled
         />
 
-        {/* Disabled: shows warning popup */}
         <NavItem
           to="/doc-requirements"
           label="Doc Requirements"
           icon="doc"
-          disabled
+          active={isActive("/doc-requirements")}
         />
 
         <NavItem

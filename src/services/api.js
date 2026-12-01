@@ -91,6 +91,34 @@ export const apiService = {
         return response.data;
     },
 
+    getDocRequirements: async () => {
+        const response = await apiClient.get('/doc-requirements');
+        return response.data.data || response.data;
+    },
+
+    createDocRequirement: async (data) => {
+        const response = await apiClient.post('/doc-requirements', data);
+        return response.data;
+    },
+
+    updateDocRequirement: async (id, data) => {
+        const response = await apiClient.put(`/doc-requirements/${id}`, data);
+        return response.data;
+    },
+
+    deleteDocRequirement: async (id) => {
+        const response = await apiClient.delete(`/doc-requirements/${id}`);
+        return response.data;
+    },
+
+    sendDocRequirementToTelegram: async (id, data) => {
+        const endpoint = id == null
+            ? '/doc-requirements/send-telegram'
+            : `/doc-requirements/${id}/send-telegram`;
+        const response = await apiClient.post(endpoint, data);
+        return response.data;
+    },
+
     getWeeklyPlan: async (planId) => {
         const response = await apiClient.get(`/weekly-plans/${planId}`);
         return response.data.data;
