@@ -1,32 +1,56 @@
 import { DailyRow } from './DailyRow';
 
-const WEEKDAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const WEEKDAY_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-const getWeekdayForOffset = (startDate, offset, fallback) => {
-    // Treat start_date as a calendar date so its weekday is independent of host timezone.
-    const dateParts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(startDate || '').slice(0, 10));
-    if (!dateParts) return fallback;
-
-    const year = Number(dateParts[1]);
-    const month = Number(dateParts[2]);
-    const day = Number(dateParts[3]);
-    const date = new Date(Date.UTC(year, month - 1, day));
-    if (
-        month < 1 ||
-        month > 12 ||
-        date.getUTCFullYear() !== year ||
-        date.getUTCMonth() !== month - 1 ||
-        date.getUTCDate() !== day
-    ) {
-        return fallback;
-    }
-
-    date.setUTCDate(date.getUTCDate() + offset);
-    return WEEKDAY_NAMES[date.getUTCDay()];
+const WEEKDAY_ALIASES = {
+    mon: 'Mon',
+    monday: 'Mon',
+    tue: 'Tue',
+    tues: 'Tue',
+    tuesday: 'Tue',
+    wed: 'Wed',
+    wednesday: 'Wed',
+    thu: 'Thu',
+    thur: 'Thu',
+    thurs: 'Thu',
+    thursday: 'Thu',
+    fri: 'Fri',
+    friday: 'Fri',
+    sat: 'Sat',
+    saturday: 'Sat',
 };
 
-export const ActionPlanGrid = ({ dailyMetrics, startDate }) => {
-    if (!dailyMetrics) return null;
+const getMetricDay = (metric) => {
+    const rawDay = String(metric.day_name || metric.day || '').trim().toLowerCase();
+    if (WEEKDAY_ALIASES[rawDay]) return WEEKDAY_ALIASES[rawDay];
+
+    const recordDate = metric.record_date || metric.date;
+    const dateParts = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(recordDate || ''));
+    if (!dateParts) return null;
+
+    const [, year, month, day] = dateParts;
+    const date = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)));
+    if (
+        date.getUTCFullYear() !== Number(year) ||
+        date.getUTCMonth() !== Number(month) - 1 ||
+        date.getUTCDate() !== Number(day)
+    ) {
+        return null;
+    }
+
+    return ['Sun', ...WEEKDAY_NAMES][date.getUTCDay()] || null;
+};
+
+export const ActionPlanGrid = ({ dailyMetrics }) => {
+    if (!Array.isArray(dailyMetrics)) return null;
+
+    const orderedMetrics = dailyMetrics
+        .map((dayData) => ({ dayData, dayName: getMetricDay(dayData) }))
+        .filter(({ dayName }) => WEEKDAY_NAMES.includes(dayName))
+        .sort(
+            (a, b) =>
+                WEEKDAY_NAMES.indexOf(a.dayName) - WEEKDAY_NAMES.indexOf(b.dayName),
+        );
 
     return (
         <div className="w-full border border-gray-800 mb-8">
@@ -41,11 +65,11 @@ export const ActionPlanGrid = ({ dailyMetrics, startDate }) => {
                     </tr>
                 </thead>
                 <tbody>
-                    {dailyMetrics.map((dayData, index) => (
+                    {orderedMetrics.map(({ dayData, dayName }) => (
                         <DailyRow 
-                            key={dayData.id ?? `metric-${dayData.day_name || index}`} 
+                            key={dayData.id ?? `metric-${dayName}`}
                             dayData={dayData} 
-                            dayName={getWeekdayForOffset(startDate, index, dayData.day_name)}
+                            dayName={dayName}
                         />
                     ))}
                 </tbody>

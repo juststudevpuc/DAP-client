@@ -695,7 +695,6 @@ export const WeeklyPlanDashboard = () => {
           <WeeklyHeader planData={planData} currentWeekNumber={selectedWeek} />
           <ActionPlanGrid
             dailyMetrics={planData.daily_metrics}
-            startDate={planData.start_date}
           />
 
           <div id="weekly-footer-container">

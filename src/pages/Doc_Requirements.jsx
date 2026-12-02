@@ -36,7 +36,7 @@ const FIELD_MAP = {
   requirementSummary: "requirement_summary",
   impactOfRequirement: "impact_of_requirement",
   purpose: "purpose",
-  proposedSolutionByClients: "proposed_solution",
+   proposedSolutionByClients: "proposed_solution",
   preparedByName: "prepared_by_name",
   preparedByDate: "prepared_by_date",
   confirmedByName: "confirmed_by_name",
