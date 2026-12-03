@@ -8,19 +8,49 @@ import { CompanySummaryTemplate } from "../../components/CompanySummaryTemplate"
 import { RingLoader } from "react-spinners";
 import Swal from "sweetalert2";
 
+const getMondayOfWeek = (year, month, weekNumber) => {
+  const firstOfMonth = new Date(Number(year), Number(month) - 1, 1);
+  if (firstOfMonth.getDay() === 0) {
+    firstOfMonth.setDate(2);
+  }
+
+  const week1Monday = new Date(firstOfMonth);
+  week1Monday.setDate(firstOfMonth.getDate() + 1 - firstOfMonth.getDay());
+
+  const targetMonday = new Date(week1Monday);
+  targetMonday.setDate(week1Monday.getDate() + (Number(weekNumber) - 1) * 7);
+
+  return [
+    targetMonday.getFullYear(),
+    String(targetMonday.getMonth() + 1).padStart(2, "0"),
+    String(targetMonday.getDate()).padStart(2, "0"),
+  ].join("-");
+};
+
+const formatDate = (date) =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+
+const getWeekDateRange = (year, month, weekNumber) => {
+  const startDate = getMondayOfWeek(year, month, weekNumber);
+  const [startYear, startMonth, startDay] = startDate.split("-").map(Number);
+  const endDate = new Date(startYear, startMonth - 1, startDay + 6);
+
+  return { startDate, endDate: formatDate(endDate) };
+};
+
 export const CompanySummaryDashboard = () => {
-  const currentYear = new Date().getFullYear();
-  const currentMonth = new Date().getMonth() + 1;
+  const now = new Date();
+  const currentYear = now.getFullYear();
+  const currentMonth = now.getMonth() + 1;
+  const initialDateRange = getWeekDateRange(currentYear, currentMonth, 1);
 
   const [year, setYear] = useState(currentYear);
   const [month, setMonth] = useState(currentMonth);
   const [weekNumber, setWeekNumber] = useState(1);
-
-  // Custom date range states
-  const [startDate, setStartDate] = useState("2026-09-22");
-  const [endDate, setEndDate] = useState("2026-09-27");
-
-  const [loading, setLoading] = useState(false);
+  const [dateRange, setDateRange] = useState(initialDateRange);
+  const { startDate, endDate } = dateRange;
+  const [loading, setLoading] = useState(true);
+  const [refreshKey, setRefreshKey] = useState(0);
   const [data, setData] = useState(null);
   const [isExporting, setIsExporting] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -33,46 +63,41 @@ export const CompanySummaryDashboard = () => {
   });
 
   const templateRef = useRef(null);
-
-  const fetchSummary = async () => {
-    setLoading(true);
-    try {
-      const payload = { year };
-      if (month !== "all") payload.month = month;
-      if (weekNumber !== "all") payload.week_number = weekNumber;
-      if (startDate) payload.start_date = startDate;
-      if (endDate) payload.end_date = endDate;
-
-      const res = await apiService.getCompanySummary(payload);
-      setData(res);
-
-      // Pre-fill notes from backend response if available
-      if (res?.notes) {
-        setNotes({
-          what_worked: res.notes.what_worked || "",
-          what_didnt_work: res.notes.what_didnt_work || "",
-          what_to_improve: res.notes.what_to_improve || "",
-          what_is_next: res.notes.what_is_next || "",
-        });
-      } else {
-        setNotes({
-          what_worked: "",
-          what_didnt_work: "",
-          what_to_improve: "",
-          what_is_next: "",
-        });
-      }
-    } catch (err) {
-      console.error("Failed to load company summary", err);
-      setData(null);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const summaryRequestId = useRef(0);
 
   useEffect(() => {
-    fetchSummary();
-  }, [year, month, weekNumber, startDate, endDate]);
+    const requestId = ++summaryRequestId.current;
+    const payload = { year };
+    if (month !== "all") payload.month = month;
+    if (weekNumber !== "all") payload.week_number = weekNumber;
+    if (startDate) payload.start_date = startDate;
+    if (endDate) payload.end_date = endDate;
+
+    apiService
+      .getCompanySummary(payload)
+      .then((res) => {
+        if (requestId !== summaryRequestId.current) return;
+
+        setData(res);
+        setNotes({
+          what_worked: res?.notes?.what_worked || "",
+          what_didnt_work: res?.notes?.what_didnt_work || "",
+          what_to_improve: res?.notes?.what_to_improve || "",
+          what_is_next: res?.notes?.what_is_next || "",
+        });
+      })
+      .catch((err) => {
+        if (requestId !== summaryRequestId.current) return;
+
+        console.error("Failed to load company summary", err);
+        setData(null);
+      })
+      .finally(() => {
+        if (requestId === summaryRequestId.current) {
+          setLoading(false);
+        }
+      });
+  }, [year, month, weekNumber, startDate, endDate, refreshKey]);
 
   const handleNotesChange = (field, value) => {
     setNotes((prev) => ({ ...prev, [field]: value }));
@@ -238,30 +263,6 @@ export const CompanySummaryDashboard = () => {
   const summary = data?.summary;
   const members = data?.members || [];
 
-  // Add this right above the return (...) statement
-  const getMondayOfWeek = (y, m, w) => {
-    const yearNum = Number(y);
-    const monthNum = Number(m);
-
-    const firstOfMonth = new Date(yearNum, monthNum - 1, 1);
-    if (firstOfMonth.getDay() === 0) {
-      firstOfMonth.setDate(2);
-    }
-
-    const dayOfWeek = firstOfMonth.getDay();
-    const diffToMonday = 1 - dayOfWeek;
-    const week1Monday = new Date(firstOfMonth);
-    week1Monday.setDate(firstOfMonth.getDate() + diffToMonday);
-
-    const targetMonday = new Date(week1Monday);
-    targetMonday.setDate(week1Monday.getDate() + (Number(w) - 1) * 7);
-
-    const yyyy = targetMonday.getFullYear();
-    const mm = String(targetMonday.getMonth() + 1).padStart(2, "0");
-    const dd = String(targetMonday.getDate()).padStart(2, "0");
-    return `${yyyy}-${mm}-${dd}`;
-  };
-
   // 3. Only calculate the 5th week if a specific month is selected
   let hasFifthWeek = false;
   if (month !== "all") {
@@ -273,26 +274,13 @@ export const CompanySummaryDashboard = () => {
       getMondayOfWeek(nextMonthYear, nextMonth, 1);
   }
 
-  // Auto-update the From Date and To Date pickers whenever dropdowns change
-  useEffect(() => {
-    if (month !== "all" && weekNumber !== "all") {
-      const monday = getMondayOfWeek(year, month, weekNumber);
-
-      const startObj = new Date(monday);
-      const endObj = new Date(startObj);
-      endObj.setDate(startObj.getDate() + 6); // Add 6 days to get to Sunday
-
-      const formatDate = (date) => {
-        const yyyy = date.getFullYear();
-        const mm = String(date.getMonth() + 1).padStart(2, "0");
-        const dd = String(date.getDate()).padStart(2, "0");
-        return `${yyyy}-${mm}-${dd}`;
-      };
-
-      setStartDate(monday);
-      setEndDate(formatDate(endObj));
+  const updateWeekDates = (selectedYear, selectedMonth, selectedWeekNumber) => {
+    if (selectedMonth !== "all" && selectedWeekNumber !== "all") {
+      setDateRange(
+        getWeekDateRange(selectedYear, selectedMonth, selectedWeekNumber),
+      );
     }
-  }, [year, month, weekNumber]);
+  };
 
   return (
     <div className="p-6 w-full mx-auto space-y-6 bg-white min-h-screen">
@@ -315,7 +303,12 @@ export const CompanySummaryDashboard = () => {
             </span>
             <select
               value={year}
-              onChange={(e) => setYear(Number(e.target.value))}
+              onChange={(e) => {
+                const nextYear = Number(e.target.value);
+                setYear(nextYear);
+                setLoading(true);
+                updateWeekDates(nextYear, month, weekNumber);
+              }}
               className="h-9 px-2.5 text-xs border border-gray-300 rounded-md bg-white"
             >
               <option value={2025}>2025</option>
@@ -333,8 +326,13 @@ export const CompanySummaryDashboard = () => {
               value={month}
               onChange={(e) => {
                 const val = e.target.value;
-                setMonth(val === "all" ? "all" : Number(val));
-                if (val === "all") setWeekNumber("all"); // Auto-select all weeks if all months is chosen
+                const nextMonth = val === "all" ? "all" : Number(val);
+                setMonth(nextMonth);
+                if (nextMonth === "all") {
+                  setWeekNumber("all");
+                }
+                setLoading(true);
+                updateWeekDates(year, nextMonth, weekNumber);
               }}
               className="h-9 px-2.5 text-xs border border-gray-300 rounded-md bg-white"
             >
@@ -354,11 +352,13 @@ export const CompanySummaryDashboard = () => {
             </span>
             <select
               value={weekNumber}
-              onChange={(e) =>
-                setWeekNumber(
-                  e.target.value === "all" ? "all" : Number(e.target.value),
-                )
-              }
+              onChange={(e) => {
+                const nextWeekNumber =
+                  e.target.value === "all" ? "all" : Number(e.target.value);
+                setWeekNumber(nextWeekNumber);
+                setLoading(true);
+                updateWeekDates(year, month, nextWeekNumber);
+              }}
               disabled={month === "all"} // Disable week selection if viewing entire year
               className="h-9 px-2.5 text-xs border border-gray-300 rounded-md bg-white disabled:opacity-50"
             >
@@ -379,7 +379,13 @@ export const CompanySummaryDashboard = () => {
             <input
               type="date"
               value={startDate}
-              onChange={(e) => setStartDate(e.target.value)}
+              onChange={(e) => {
+                setDateRange((current) => ({
+                  ...current,
+                  startDate: e.target.value,
+                }));
+                setLoading(true);
+              }}
               className="h-9 px-2.5 text-xs border border-gray-300 rounded-md bg-white"
             />
           </div>
@@ -392,7 +398,13 @@ export const CompanySummaryDashboard = () => {
             <input
               type="date"
               value={endDate}
-              onChange={(e) => setEndDate(e.target.value)}
+              onChange={(e) => {
+                setDateRange((current) => ({
+                  ...current,
+                  endDate: e.target.value,
+                }));
+                setLoading(true);
+              }}
               className="h-9 px-2.5 text-xs border border-gray-300 rounded-md bg-white"
             />
           </div>
@@ -401,7 +413,10 @@ export const CompanySummaryDashboard = () => {
             <Button
               variant="outline"
               size="sm"
-              onClick={fetchSummary}
+              onClick={() => {
+                setLoading(true);
+                setRefreshKey((key) => key + 1);
+              }}
               className="h-9 text-xs"
             >
               🔄 Refresh
