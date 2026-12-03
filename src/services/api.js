@@ -167,7 +167,12 @@ export const apiService = {
 
     getCompanySummary: async (params) => {
         const response = await apiClient.get('/admin/company-summary', { params });
-        return response.data.data || response.data;
+        const raw = response.data;
+        const unwrapped = raw?.data ?? raw;
+        return {
+            ...unwrapped,
+            notes: raw?.notes ?? unwrapped?.notes ?? null,
+        };
     },
 
     // --- Super Admin Endpoints ---
