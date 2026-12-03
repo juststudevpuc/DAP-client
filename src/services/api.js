@@ -2,11 +2,16 @@ import axios from 'axios';
 import useAuthStore from '../store/useAuthStore';
 import Swal from 'sweetalert2';
 
+const configuredApiBaseUrl = import.meta.env.VITE_API_BASE_URL?.replace(/\/+$/, '');
+const apiBaseUrl = configuredApiBaseUrl
+    ? (/\/api$/i.test(configuredApiBaseUrl)
+        ? configuredApiBaseUrl
+        : `${configuredApiBaseUrl}/api`)
+    : 'http://localhost:8000/api';
+
 // 1. Configure the base connection
 const apiClient = axios.create({
-    baseURL: import.meta.env.VITE_API_BASE_URL
-        ? `${import.meta.env.VITE_API_BASE_URL}/api`
-        : "http://localhost:8000/api",
+    baseURL: apiBaseUrl,
     headers: {
         'Accept': 'application/json',
         'Content-Type': 'application/json',
