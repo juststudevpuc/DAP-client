@@ -18,6 +18,12 @@ const apiClient = axios.create({
     }
 });
 
+export const GEMINI_API_KEY_STORAGE = 'flowchart_gemini_api_key';
+
+export const getSavedGeminiApiKey = () => {
+    return localStorage.getItem(GEMINI_API_KEY_STORAGE)?.trim() || '';
+};
+
 // 2. Request Interceptor: Automatically attach the token
 apiClient.interceptors.request.use(
     (config) => {
@@ -37,7 +43,8 @@ apiClient.interceptors.response.use(
         if (
             error.response &&
             error.response.status === 401 &&
-            error.config?.url !== '/flowcharts/generate'
+            error.config?.url !== '/flowcharts/generate' &&
+            error.config?.url !== '/doc-requirements/ai-generate'
         ) {
             if (!Swal.isVisible()) {
                 Swal.fire({
@@ -89,8 +96,16 @@ export const apiService = {
     },
 
     generateFlowchart: async (flowchartInput) => {
-        const apiKey = localStorage.getItem('flowchart_gemini_api_key');
+        const apiKey = getSavedGeminiApiKey();
         const response = await apiClient.post('/flowcharts/generate', flowchartInput, {
+            headers: apiKey ? { 'X-Gemini-Api-Key': apiKey } : {},
+        });
+        return response.data;
+    },
+
+    generateDocRequirement: async (data) => {
+        const apiKey = getSavedGeminiApiKey();
+        const response = await apiClient.post('/doc-requirements/ai-generate', data, {
             headers: apiKey ? { 'X-Gemini-Api-Key': apiKey } : {},
         });
         return response.data;

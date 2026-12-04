@@ -7,12 +7,14 @@ import {
   LoaderCircle,
   Save,
   Send,
+  Sparkles,
   Trash2,
   X,
 } from "lucide-react";
+import { Link } from "react-router-dom";
 import "@fontsource/noto-sans-khmer";
 import Swal from "sweetalert2";
-import { apiService } from "../services/api";
+import { apiService, getSavedGeminiApiKey } from "../services/api";
 
 const Toast = Swal.mixin({
   toast: true,
@@ -65,6 +67,25 @@ const SIGN_OFFS = [
   ["confirmedBy", "Confirmed By"],
   ["checkedBy", "Checked By"],
   ["approvedBy", "Approved By"],
+];
+
+const AI_REQUIREMENT_FIELDS = [
+  {
+    apiField: "requirement_summary",
+    formField: "requirementSummary",
+    label: "Requirement Summary",
+  },
+  {
+    apiField: "impact_of_requirement",
+    formField: "impactOfRequirement",
+    label: "Impact Of The Requirement",
+  },
+  { apiField: "purpose", formField: "purpose", label: "Purpose" },
+  {
+    apiField: "proposed_solution",
+    formField: "proposedSolutionByClients",
+    label: "Proposed Solution by Clients",
+  },
 ];
 
 const INPUT_BASE_CLASS =
@@ -141,6 +162,34 @@ function printableDate(value, placeholder = ".... / .... / .........") {
   if (!value) return placeholder;
   const [year, month, day] = value.split("-");
   return year && month && day ? `${day}/${month}/${year}` : value;
+}
+
+function getGeneratedRequirement(response) {
+  const result = response?.data?.data || response?.data || response || {};
+  const generated = Object.fromEntries(
+    AI_REQUIREMENT_FIELDS.map(({ apiField }) => [apiField, result[apiField]]),
+  );
+  if (
+    AI_REQUIREMENT_FIELDS.some(
+      ({ apiField }) => typeof generated[apiField] !== "string",
+    )
+  ) {
+    throw new Error("The AI response did not include all four requirement details.");
+  }
+  return generated;
+}
+
+function getAiGenerationError(error) {
+  const status = error?.response?.status;
+  const message =
+    error?.response?.data?.message || error?.response?.data?.error;
+  if (typeof message === "string" && message) return message;
+  if (status === 401 || status === 403) {
+    return `The Gemini API key was rejected (HTTP ${status}). Check your saved key or use the default key.`;
+  }
+  if (status === 429) return "The AI service rate limit has been reached. Please try again shortly.";
+  if (status === 503) return "The AI service is busy right now. Please try again shortly.";
+  return error?.message || "Unable to generate requirement details.";
 }
 
 function TextInput({ name, label, value, onChange, type = "text", error }) {
@@ -313,6 +362,13 @@ export default function Doc_Requirements() {
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
   const [fieldErrors, setFieldErrors] = useState({});
+  const [isAiModalOpen, setIsAiModalOpen] = useState(false);
+  const [hasSavedGeminiApiKey, setHasSavedGeminiApiKey] = useState(false);
+  const [aiPrompt, setAiPrompt] = useState("");
+  const [aiLanguage, setAiLanguage] = useState("auto");
+  const [aiGenerated, setAiGenerated] = useState(null);
+  const [aiError, setAiError] = useState("");
+  const [isGeneratingAi, setIsGeneratingAi] = useState(false);
 
   useEffect(() => {
     document.body.classList.add("doc-requirements-print");
@@ -487,6 +543,60 @@ export default function Doc_Requirements() {
     }
   };
 
+  const openAiGenerator = () => {
+    setHasSavedGeminiApiKey(Boolean(getSavedGeminiApiKey()));
+    setAiError("");
+    setIsAiModalOpen(true);
+  };
+
+  const generateAiRequirement = async (event) => {
+    event?.preventDefault();
+    if (!aiPrompt.trim()) {
+      setAiError("Describe the requirement you want to generate.");
+      return;
+    }
+
+    setIsGeneratingAi(true);
+    setAiError("");
+    try {
+      const response = await apiService.generateDocRequirement({
+        prompt: aiPrompt.trim(),
+        language: aiLanguage,
+        company: form.company,
+        business_type: form.businessType,
+        package: form.package,
+        request_name: form.requestName,
+      });
+      setAiGenerated(getGeneratedRequirement(response));
+    } catch (error) {
+      setAiError(getAiGenerationError(error));
+    } finally {
+      setIsGeneratingAi(false);
+    }
+  };
+
+  const acceptGeneratedRequirement = () => {
+    if (!aiGenerated) return;
+    setForm((current) => ({
+      ...current,
+      ...Object.fromEntries(
+        AI_REQUIREMENT_FIELDS.map(({ apiField, formField }) => [
+          formField,
+          aiGenerated[apiField],
+        ]),
+      ),
+    }));
+    setFieldErrors((current) => {
+      const next = { ...current };
+      for (const { apiField, formField } of AI_REQUIREMENT_FIELDS) {
+        delete next[apiField];
+        delete next[formField];
+      }
+      return next;
+    });
+    setIsAiModalOpen(false);
+  };
+
   return (
     <div className="min-h-full bg-slate-50 p-4 sm:p-6">
       <div className="mx-auto max-w-[1800px]">
@@ -507,6 +617,13 @@ export default function Doc_Requirements() {
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            <button
+              className="inline-flex items-center gap-2 rounded-lg bg-violet-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-violet-700"
+              onClick={openAiGenerator}
+              type="button"
+            >
+              ✨ AI Generate
+            </button>
             <button
               className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50"
               onClick={toggleSavedRecords}
@@ -769,6 +886,205 @@ export default function Doc_Requirements() {
           </section>
         </div>
       </div>
+
+      {isAiModalOpen && (
+        <div className="doc-requirements-no-print fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto p-4">
+          <button
+            aria-label="Close AI Requirement Generator"
+            className="absolute inset-0 bg-slate-900/50"
+            onClick={() => setIsAiModalOpen(false)}
+            type="button"
+          />
+          <section
+            aria-labelledby="ai-requirement-generator-title"
+            aria-modal="true"
+            className="relative my-auto max-h-[calc(100vh-2rem)] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white shadow-2xl"
+            role="dialog"
+          >
+            <header className="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4 sm:px-6">
+              <div>
+                <h2
+                  className="text-lg font-semibold text-slate-900"
+                  id="ai-requirement-generator-title"
+                >
+                  AI Requirement Generator
+                </h2>
+                <p className="mt-1 text-sm text-slate-500">
+                  Turn a rough idea into editable requirement details.
+                </p>
+              </div>
+              <div className="flex shrink-0 items-center gap-2">
+                <span
+                  className={`rounded-full px-2.5 py-1 text-xs font-medium ${
+                    hasSavedGeminiApiKey
+                      ? "bg-emerald-100 text-emerald-700"
+                      : "bg-slate-100 text-slate-600"
+                  }`}
+                >
+                  {hasSavedGeminiApiKey
+                    ? "Using your saved API key"
+                    : "Using default API key"}
+                </span>
+                <button
+                  aria-label="Close modal"
+                  className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"
+                  onClick={() => setIsAiModalOpen(false)}
+                  type="button"
+                >
+                  <X aria-hidden="true" className="h-4 w-4" />
+                </button>
+              </div>
+            </header>
+
+            <div className="space-y-5 px-5 py-5 sm:px-6">
+              {!hasSavedGeminiApiKey && (
+                <p className="text-xs text-slate-500">
+                  You can add your own key in{" "}
+                  <Link
+                    className="font-medium text-indigo-600 underline-offset-2 hover:underline"
+                    to="/flowchart-analyze#api-key-settings"
+                  >
+                    Flowchart Analyze API Key Settings
+                  </Link>
+                  .
+                </p>
+              )}
+
+              <form className="space-y-4" onSubmit={generateAiRequirement}>
+                <h3 className="text-sm font-semibold text-slate-900">
+                  Step 1 — Input Form
+                </h3>
+                <div>
+                  <label
+                    className="block text-sm font-medium text-slate-700"
+                    htmlFor="ai-requirement-prompt"
+                  >
+                    Describe the requirement you want...
+                  </label>
+                  <textarea
+                    className="mt-1.5 min-h-32 w-full resize-y rounded-lg border border-slate-200 px-3 py-2 text-sm leading-5 text-slate-800 shadow-sm outline-none placeholder:text-slate-400 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100 disabled:bg-slate-50"
+                    disabled={isGeneratingAi}
+                    id="ai-requirement-prompt"
+                    onChange={(event) => {
+                      setAiPrompt(event.target.value);
+                      setAiGenerated(null);
+                    }}
+                    placeholder="Share your idea in Khmer or English..."
+                    value={aiPrompt}
+                  />
+                </div>
+                <div className="flex flex-wrap items-end justify-between gap-3">
+                  <label className="block text-xs font-medium text-slate-600">
+                    Language
+                    <select
+                      className="mt-1 block rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100 disabled:bg-slate-50"
+                      disabled={isGeneratingAi}
+                      onChange={(event) => {
+                        setAiLanguage(event.target.value);
+                        setAiGenerated(null);
+                      }}
+                      value={aiLanguage}
+                    >
+                      <option value="auto">Auto</option>
+                      <option value="english">English</option>
+                      <option value="khmer">Khmer</option>
+                    </select>
+                  </label>
+                  <button
+                    className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:cursor-wait disabled:opacity-70"
+                    disabled={isGeneratingAi}
+                    type="submit"
+                  >
+                    {isGeneratingAi ? (
+                      <LoaderCircle
+                        aria-hidden="true"
+                        className="h-4 w-4 animate-spin"
+                      />
+                    ) : (
+                      <Sparkles aria-hidden="true" className="h-4 w-4" />
+                    )}
+                    {isGeneratingAi ? "Generating…" : "Generate"}
+                  </button>
+                </div>
+              </form>
+
+              {aiError && (
+                <div
+                  className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
+                  role="alert"
+                >
+                  {aiError}
+                </div>
+              )}
+
+              {aiGenerated && (
+                <section aria-label="Generated requirement preview" className="space-y-3">
+                  <div>
+                    <h3 className="text-sm font-semibold text-slate-900">
+                      Step 2 — Review Preview
+                    </h3>
+                    <p className="mt-1 text-xs text-slate-500">
+                      Review the generated content before filling the form.
+                    </p>
+                  </div>
+                  {AI_REQUIREMENT_FIELDS.some(
+                    ({ formField }) => form[formField]?.trim(),
+                  ) && (
+                    <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+                      Accepting will replace the current text in the 4 requirement detail fields.
+                    </p>
+                  )}
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    {AI_REQUIREMENT_FIELDS.map(({ apiField, label }) => (
+                      <article
+                        className="min-w-0 rounded-xl border border-slate-200 bg-slate-50 p-3"
+                        key={apiField}
+                      >
+                        <h4 className="text-xs font-semibold text-slate-700">
+                          {label}
+                        </h4>
+                        <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-5 text-slate-600">
+                          {aiGenerated[apiField]}
+                        </p>
+                      </article>
+                    ))}
+                  </div>
+                </section>
+              )}
+            </div>
+
+            <footer className="flex flex-wrap justify-end gap-2 border-t border-slate-200 px-5 py-4 sm:px-6">
+              <button
+                className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                onClick={() => setIsAiModalOpen(false)}
+                type="button"
+              >
+                Cancel
+              </button>
+              {aiGenerated && (
+                <>
+                  <button
+                    className="rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-2 text-sm font-medium text-indigo-700 hover:bg-indigo-100 disabled:cursor-wait disabled:opacity-70"
+                    disabled={isGeneratingAi}
+                    onClick={() => void generateAiRequirement()}
+                    type="button"
+                  >
+                    Regenerate
+                  </button>
+                  <button
+                    className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:cursor-wait disabled:opacity-70"
+                    disabled={isGeneratingAi}
+                    onClick={acceptGeneratedRequirement}
+                    type="button"
+                  >
+                    Accept &amp; Fill Form
+                  </button>
+                </>
+              )}
+            </footer>
+          </section>
+        </div>
+      )}
 
       {isSavedOpen && (
         <div className="doc-requirements-no-print fixed inset-0 z-50 flex justify-end">

@@ -9,9 +9,11 @@ import {
   Sparkles,
   Workflow,
 } from "lucide-react";
-import { apiService } from "../services/api";
-
-const GEMINI_API_KEY_STORAGE = "flowchart_gemini_api_key";
+import {
+  apiService,
+  GEMINI_API_KEY_STORAGE,
+  getSavedGeminiApiKey,
+} from "../services/api";
 
 const INITIAL_FORM = {
   title: "Secure account recovery",
@@ -272,12 +274,8 @@ function normalizeFlowchartResponse(response) {
 
 export default function FlowchartAnalyze() {
   const [form, setForm] = useState(INITIAL_FORM);
-  const [savedApiKey, setSavedApiKey] = useState(
-    () => localStorage.getItem(GEMINI_API_KEY_STORAGE) || "",
-  );
-  const [apiKeyDraft, setApiKeyDraft] = useState(
-    () => localStorage.getItem(GEMINI_API_KEY_STORAGE) || "",
-  );
+  const [savedApiKey, setSavedApiKey] = useState(getSavedGeminiApiKey);
+  const [apiKeyDraft, setApiKeyDraft] = useState(getSavedGeminiApiKey);
   const [showApiKey, setShowApiKey] = useState(false);
   const [flowchart, setFlowchart] = useState(null);
   const [activePageIndex, setActivePageIndex] = useState(0);
@@ -528,7 +526,10 @@ export default function FlowchartAnalyze() {
               </p>
             </div>
             <form className="space-y-4" onSubmit={generateFlowchart}>
-              <details className="group rounded-lg border border-slate-200 bg-slate-50">
+              <details
+                className="group rounded-lg border border-slate-200 bg-slate-50"
+                id="api-key-settings"
+              >
                 <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2 px-3 py-2.5 text-sm font-medium text-slate-700">
                   <span>API Key Settings</span>
                   <span
