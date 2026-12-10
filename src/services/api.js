@@ -191,6 +191,11 @@ export const apiService = {
     },
 
     // --- Super Admin Endpoints ---
+    getSuperAdminOverview: async () => {
+        const response = await apiClient.get('/super-admin/overview');
+        return response.data;
+    },
+
     getAllUsers: async () => {
         const response = await apiClient.get('/admin/users');
         return response.data.data || response.data;
@@ -221,6 +226,81 @@ export const apiService = {
 
     deleteUser: async (userId) => {
         const response = await apiClient.delete(`/super-admin/users/${userId}`);
+        return response.data;
+    },
+
+    getDepartments: async () => {
+        const response = await apiClient.get('/super-admin/departments');
+        return response.data;
+    },
+
+    createDepartment: async (department) => {
+        const response = await apiClient.post('/super-admin/departments', department);
+        return response.data;
+    },
+
+    updateDepartment: async (departmentId, department) => {
+        const response = await apiClient.put(`/super-admin/departments/${departmentId}`, department);
+        return response.data;
+    },
+
+    deleteDepartment: async (departmentId) => {
+        const response = await apiClient.delete(`/super-admin/departments/${departmentId}`);
+        return response.data;
+    },
+
+    getSuperAdminSettings: async () => {
+        const response = await apiClient.get('/super-admin/settings');
+        return response.data;
+    },
+
+    updateSuperAdminSettings: async (settings) => {
+        const response = await apiClient.put('/super-admin/settings', settings);
+        return response.data;
+    },
+
+    getSuperAdminIntegrations: async () => {
+        const response = await apiClient.get('/super-admin/integrations');
+        return response.data;
+    },
+
+    testTelegramIntegration: async () => {
+        const response = await apiClient.post('/super-admin/integrations/telegram/test');
+        return response.data;
+    },
+
+    testGeminiIntegration: async () => {
+        const response = await apiClient.post('/super-admin/integrations/gemini/test');
+        return response.data;
+    },
+
+    getSuperAdminAnnouncements: async () => {
+        const response = await apiClient.get('/super-admin/announcements');
+        return response.data;
+    },
+
+    createSuperAdminAnnouncement: async (announcement) => {
+        const response = await apiClient.post('/super-admin/announcements', announcement);
+        return response.data;
+    },
+
+    getSuperAdminAuditLogs: async (params) => {
+        const response = await apiClient.get('/super-admin/audit-logs', { params });
+        return response.data;
+    },
+
+    getSuperAdminHealth: async () => {
+        const response = await apiClient.get('/super-admin/health');
+        return response.data;
+    },
+
+    getSuperAdminSessions: async () => {
+        const response = await apiClient.get('/super-admin/sessions');
+        return response.data;
+    },
+
+    revokeSuperAdminSession: async (sessionId) => {
+        const response = await apiClient.delete(`/super-admin/sessions/${sessionId}`);
         return response.data;
     },
 

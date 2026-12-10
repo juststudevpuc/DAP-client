@@ -20,6 +20,7 @@ import Dashboard from "./pages/Dashboard";
 import Ai_Analyze from "./pages/Ai_Analyze"; // Import the new Ai_Analyze page
 import Doc_Requirements from "./pages/Doc_Requirements"; // Import the new Doc_Requirements page
 import FlowchartAnalyze from "./pages/FlowchartAnalyze";
+import SuperAdminDashboard from "./pages/super-admin/SuperAdminDashboard"; // Import the new SuperAdminDashboard page
 // Placeholder Pages (Replace with dedicated component files when ready)
 
 
@@ -70,6 +71,7 @@ export default function App() {
                 path="/super-admin/manage-users"
                 element={<ManageUsersPage />}
               />
+              <Route path="/super-admin/dashboard" element={<SuperAdminDashboard />} />
               <Route path="/admin/settings" element={<AdminSettingsPage />} />
             </Route>
           </Route>

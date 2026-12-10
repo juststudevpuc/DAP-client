@@ -322,6 +322,14 @@ export const Sidebar = ({ isOpen }) => {
               active={isActive("/admin/settings")}
               className="mt-1"
             />
+            <NavItem
+              to="/super-admin/dashboard"
+              label="Super Admin Dashboard"
+              icon="dashboard"
+              theme="purple"
+              active={isActive("/super-admin/dashboard")}
+              className="mt-1"
+            />
           </div>
         )}
       </nav>
