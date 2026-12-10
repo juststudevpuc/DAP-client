@@ -304,6 +304,16 @@ export const apiService = {
         return response.data;
     },
 
+    getSuperAdminSecurityOverview: async () => {
+        const response = await apiClient.get('/super-admin/security');
+        return response.data;
+    },
+
+    updateSuperAdminSecuritySettings: async (settings) => {
+        const response = await apiClient.put('/super-admin/security/settings', settings);
+        return response.data;
+    },
+
     clearUserTelegram: async (userId) => {
         const response = await apiClient.patch(`/admin/users/${userId}/clear-telegram`);
         return response.data;

@@ -43,6 +43,10 @@ export function LoginForm({ className, ...props }) {
     } catch (error) {
       if (error.response?.status === 401) {
         setError("root", { message: "Invalid email or password" });
+      } else if (error.response?.status === 429) {
+        setError("root", {
+          message: error.response.data?.message || "Too many login attempts. Please try again later.",
+        });
       } else {
         setError("root", {
           message: "Something went wrong. Please try again.",

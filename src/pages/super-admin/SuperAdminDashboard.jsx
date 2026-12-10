@@ -100,7 +100,7 @@ const MODULE_LIST = [
   { id: "notifications", label: "Notification Center", icon: IconBell, description: "Announcements & alerts" },
   { id: "logs", label: "Activity Logs", icon: IconLogs, description: "Audit trail & events" },
   { id: "health", label: "System Health", icon: IconHealth, description: "API, DB & server metrics" },
-  { id: "security", label: "Backup & Security", icon: IconShield, description: "Sessions; backups unavailable" },
+  { id: "security", label: "Security Center", icon: IconShield, description: "Login monitoring & sessions" },
 ];
 const EMPTY_ARRAY = [];
 
@@ -139,6 +139,7 @@ export function SuperAdminDashboard() {
   const [testingIntegration, setTestingIntegration] = useState("");
   const [integrationTestResult, setIntegrationTestResult] = useState(null);
   const [deliveryResult, setDeliveryResult] = useState(null);
+  const [savingSecuritySettings, setSavingSecuritySettings] = useState(false);
 
   const users = moduleData.people || EMPTY_ARRAY;
   const departments = moduleData.organization?.departments || [];
@@ -148,7 +149,8 @@ export function SuperAdminDashboard() {
   const announcements = moduleData.notifications || [];
   const auditLogs = moduleData.logs?.data || [];
   const auditLastPage = moduleData.logs?.last_page || 1;
-  const sessions = moduleData.security || [];
+  const security = moduleData.security || {};
+  const sessions = security.sessions || EMPTY_ARRAY;
 
   useEffect(() => {
     let active = true;
@@ -203,8 +205,7 @@ export function SuperAdminDashboard() {
             value = await apiService.getSuperAdminHealth();
             break;
           case "security": {
-            const response = await apiService.getSuperAdminSessions();
-            value = Array.isArray(response) ? response : response?.data || [];
+            value = await apiService.getSuperAdminSecurityOverview();
             break;
           }
           default:
@@ -241,6 +242,12 @@ export function SuperAdminDashboard() {
       if (timer !== undefined) window.clearTimeout(timer);
     };
   }, [activeModule, auditPage, auditSearch, refreshKey]);
+
+  useEffect(() => {
+    if (activeModule !== "security") return undefined;
+    const timer = window.setInterval(() => setRefreshKey((key) => key + 1), 30000);
+    return () => window.clearInterval(timer);
+  }, [activeModule]);
 
   const filteredUsers = useMemo(() => {
     return users.filter((u) => {
@@ -376,6 +383,18 @@ export function SuperAdminDashboard() {
       Swal.fire({ icon: "success", title: "Session Revoked", timer: 1500, showConfirmButton: false });
     } catch (error) {
       Swal.fire({ icon: "error", title: "Revoke Failed", text: getApiErrorMessage(error) });
+    }
+  };
+
+  const updateSecurityAlerts = async (enabled) => {
+    setSavingSecuritySettings(true);
+    try {
+      await apiService.updateSuperAdminSecuritySettings({ telegram_alerts_enabled: enabled });
+      setRefreshKey((key) => key + 1);
+    } catch (error) {
+      Swal.fire({ icon: "error", title: "Security Setting Failed", text: getApiErrorMessage(error) });
+    } finally {
+      setSavingSecuritySettings(false);
     }
   };
 
@@ -1007,43 +1026,165 @@ export function SuperAdminDashboard() {
             </div>
           )}
 
-          {/* 9. BACKUP & SECURITY MODULE */}
+          {/* 9. SECURITY CENTER MODULE */}
           {activeModule === "security" && (
-            <Card className="p-6 border-slate-200/80 bg-white shadow-sm rounded-2xl space-y-6">
-              <div>
-                <h2 className="text-lg font-bold text-slate-900">Security & Backup Management</h2>
-                <p className="text-xs text-slate-400">Database snapshots, session tokens, and security policies</p>
+            <div className="space-y-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                {[
+                  { label: "Failed logins · 24h", value: security.stats?.failed_logins_24h, color: "text-red-600" },
+                  { label: "New registrations · 7d", value: security.stats?.new_registrations_7d, color: "text-blue-600" },
+                  { label: "Active sessions", value: security.stats?.active_sessions, color: "text-indigo-600" },
+                  { label: "Security alerts · 24h", value: security.stats?.security_alerts_24h, color: "text-amber-600" },
+                ].map((stat) => (
+                  <Card key={stat.label} className="p-5 border-slate-200/80 bg-white shadow-sm rounded-2xl">
+                    <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">{stat.label}</p>
+                    <p className={`mt-2 text-3xl font-black ${stat.color}`}>{stat.value ?? "—"}</p>
+                  </Card>
+                ))}
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="p-4 border border-slate-100 bg-slate-50 rounded-xl space-y-3">
-                  <h4 className="text-xs font-bold uppercase text-slate-700">Database Snapshots</h4>
-                  <p className="text-xs text-slate-500">Backup management is unavailable and not connected to an API.</p>
-                  <span className="inline-block px-2 py-1 rounded bg-amber-50 text-amber-700 text-[10px] font-bold">Unavailable</span>
+              <Card className="p-6 border-slate-200/80 bg-white shadow-sm rounded-2xl space-y-5">
+                <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+                  <div>
+                    <h2 className="text-lg font-bold text-slate-900">Telegram Security Alerts</h2>
+                    <p className="text-xs text-slate-500 mt-1">
+                      New registrations, unfamiliar sign-ins, and repeated failed logins are sent to linked Admin and Super Admin chats.
+                    </p>
+                  </div>
+                  <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(security.settings?.telegram_alerts_enabled)}
+                      onChange={(event) => updateSecurityAlerts(event.target.checked)}
+                      disabled={savingSecuritySettings}
+                      className="h-4 w-4 rounded text-blue-600"
+                    />
+                    {savingSecuritySettings ? "Saving..." : "Enable alerts"}
+                  </label>
                 </div>
-
-                <div className="p-4 border border-slate-100 bg-slate-50 rounded-xl space-y-3">
-                  <h4 className="text-xs font-bold uppercase text-slate-700">Sessions & Tokens</h4>
-                  <p className="text-xs text-slate-500">Session metadata only. Token secrets are never displayed.</p>
-                  <div className="space-y-3">
-                    {sessions.map((session) => (
-                      <div key={session.id} className="p-3 bg-white border border-slate-200 rounded-xl">
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="min-w-0">
-                            <p className="text-xs font-bold text-slate-800">{session.name || session.device_name || `Session ${session.id}`}</p>
-                            <p className="text-[11px] text-slate-500 mt-1">IP: {session.ip_address || "—"}</p>
-                            <p className="text-[11px] text-slate-500 break-words">{session.user_agent || "Client metadata unavailable"}</p>
-                            <p className="text-[11px] text-slate-400 mt-1">Last activity: {formatDate(session.last_activity || session.last_used_at || session.created_at)}</p>
-                          </div>
-                          <Button size="sm" variant="destructive" className="text-xs shrink-0" onClick={() => revokeSession(session)}>Revoke</Button>
-                        </div>
-                      </div>
+                <div className={`rounded-xl border p-3 text-xs ${
+                  security.settings?.telegram_configured
+                    ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                    : "border-amber-200 bg-amber-50 text-amber-800"
+                }`}>
+                  {security.settings?.telegram_configured
+                    ? "Telegram bot is configured. Alerts are delivered server-side."
+                    : "Telegram bot is not configured. Set TELEGRAM_BOT_TOKEN on the API server to deliver alerts."}
+                </div>
+                <div>
+                  <h3 className="text-xs font-bold uppercase tracking-wide text-slate-500 mb-2">Authorized recipients</h3>
+                  <p className="text-[11px] text-slate-500 mb-3">Only Telegram accounts linked to current Admins and Super Admins can receive security alerts.</p>
+                  <div className="flex flex-wrap gap-2">
+                    {(security.settings?.recipients || []).map((recipient) => (
+                      <span key={recipient.id} className="px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs text-slate-700">
+                        {recipient.name} · {recipient.chat_id_masked}
+                      </span>
                     ))}
-                    {!sessions.length && <p className="text-xs text-slate-400">No active sessions found.</p>}
+                    {!security.settings?.recipients?.length && (
+                      <span className="text-xs text-slate-400">No linked admin Telegram chats.</span>
+                    )}
                   </div>
                 </div>
-              </div>
-            </Card>
+              </Card>
+
+              <Card className="p-6 border-slate-200/80 bg-white shadow-sm rounded-2xl space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                  <div>
+                    <h2 className="text-lg font-bold text-slate-900">Security Events</h2>
+                    <p className="text-xs text-slate-400">Latest server-recorded registrations, login failures, and unfamiliar sign-ins. Refreshes every 30 seconds.</p>
+                  </div>
+                  <Button size="sm" variant="outline" onClick={() => setActiveModule("logs")} className="text-xs">
+                    Review admin activity logs
+                  </Button>
+                </div>
+                <div className="overflow-x-auto rounded-xl border border-slate-100">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-slate-50 text-slate-400 font-bold uppercase">
+                      <tr>
+                        <th className="p-3">Event</th>
+                        <th className="p-3">Account</th>
+                        <th className="p-3">Device / IP</th>
+                        <th className="p-3">Time</th>
+                        <th className="p-3">Severity</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {(security.events || []).map((event) => (
+                        <tr key={event.id} className="hover:bg-slate-50/60">
+                          <td className="p-3">
+                            <p className="font-semibold text-slate-800">{event.event_type?.replace(/[._]/g, " ") || "Security event"}</p>
+                            <p className="text-[11px] text-slate-500 mt-1">{event.description}</p>
+                          </td>
+                          <td className="p-3 text-slate-600">{event.user?.email || event.email || "—"}</td>
+                          <td className="p-3 text-slate-500">
+                            <p>{[event.device_type, event.browser, event.operating_system].filter(Boolean).join(" · ") || "—"}</p>
+                            <p className="text-[11px] mt-1">{event.ip_address || "IP unavailable"}</p>
+                          </td>
+                          <td className="p-3 text-slate-400 text-[11px]">{formatDate(event.created_at)}</td>
+                          <td className="p-3">
+                            <span className={`px-2 py-0.5 rounded font-bold text-[10px] uppercase ${
+                              event.severity === "high"
+                                ? "bg-red-50 text-red-700"
+                                : event.severity === "warning"
+                                ? "bg-amber-50 text-amber-700"
+                                : "bg-slate-100 text-slate-600"
+                            }`}>{event.severity || "info"}</span>
+                          </td>
+                        </tr>
+                      ))}
+                      {!security.events?.length && (
+                        <tr><td colSpan="5" className="p-8 text-center text-slate-400">No security events have been recorded.</td></tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </Card>
+
+              <Card className="p-6 border-slate-200/80 bg-white shadow-sm rounded-2xl space-y-4">
+                <div>
+                  <h2 className="text-lg font-bold text-slate-900">Devices & Active Sessions</h2>
+                  <p className="text-xs text-slate-400">Server-recorded session metadata. Revoking a session immediately invalidates its access token.</p>
+                </div>
+                <div className="overflow-x-auto rounded-xl border border-slate-100">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-slate-50 text-slate-400 font-bold uppercase">
+                      <tr>
+                        <th className="p-3">Account</th>
+                        <th className="p-3">Device</th>
+                        <th className="p-3">IP address</th>
+                        <th className="p-3">Login / Activity</th>
+                        <th className="p-3 text-right">Control</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {sessions.map((session) => (
+                        <tr key={session.id} className="hover:bg-slate-50/60">
+                          <td className="p-3">
+                            <p className="font-semibold text-slate-800">{session.user_name || "Unknown user"}</p>
+                            <p className="text-[11px] text-slate-500">{session.user_email || "—"} · {session.user_role || "user"}</p>
+                          </td>
+                          <td className="p-3 text-slate-600">
+                            <p>{[session.device_type, session.browser, session.operating_system].filter(Boolean).join(" · ") || "Device details unavailable"}</p>
+                            <p className="text-[11px] text-slate-400 mt-1">{session.name || "Session"}</p>
+                          </td>
+                          <td className="p-3 text-slate-600">{session.ip_address || "Unavailable"}</td>
+                          <td className="p-3 text-slate-500">
+                            <p>Login: {formatDate(session.created_at)}</p>
+                            <p className="text-[11px] mt-1">Last activity: {formatDate(session.last_activity)}</p>
+                          </td>
+                          <td className="p-3 text-right">
+                            <Button size="sm" variant="destructive" className="text-xs" onClick={() => revokeSession(session)}>Force logout</Button>
+                          </td>
+                        </tr>
+                      ))}
+                      {!sessions.length && (
+                        <tr><td colSpan="5" className="p-8 text-center text-slate-400">No active sessions found.</td></tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </Card>
+            </div>
           )}
         </div>
       )}
