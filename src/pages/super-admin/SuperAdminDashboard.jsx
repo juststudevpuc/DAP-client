@@ -5,6 +5,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Swal from "sweetalert2";
 import { RingLoader } from "react-spinners";
+import { SystemActivityLogs } from "./SystemActivityLogs";
 
 // SVG Icons
 const IconOverview = (props) => (
@@ -941,60 +942,16 @@ export function SuperAdminDashboard() {
 
           {/* 7. ACTIVITY LOGS MODULE */}
           {activeModule === "logs" && (
-            <Card className="p-6 border-slate-200/80 bg-white shadow-sm rounded-2xl space-y-4">
-              <h2 className="text-lg font-bold text-slate-900">System Activity Logs</h2>
-              <p className="text-xs text-slate-400">Audit events returned by the workspace API</p>
-              <div className="relative max-w-sm">
-                <IconSearch className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
-                <input
-                  type="search"
-                  placeholder="Search activity..."
-                  value={auditSearch}
-                  onChange={(e) => {
-                    setAuditSearch(e.target.value);
-                    setAuditPage(1);
-                  }}
-                  className="w-full pl-9 pr-3 py-2 text-xs border border-slate-200 rounded-xl"
-                />
-              </div>
-
-              <div className="overflow-x-auto rounded-xl border border-slate-100">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-50 text-slate-400 font-bold uppercase">
-                    <tr>
-                      <th className="p-3">User</th>
-                      <th className="p-3">Action</th>
-                      <th className="p-3">Target Details</th>
-                      <th className="p-3">Time</th>
-                      <th className="p-3">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {auditLogs.map((log) => (
-                      <tr key={log.id} className="hover:bg-slate-50/60">
-                        <td className="p-3 font-bold text-slate-800">{log.user?.name || log.user_name || log.actor?.name || (typeof log.user === "string" ? log.user : "—")}</td>
-                        <td className="p-3 text-slate-700 font-medium">{log.action || log.event || log.description || "—"}</td>
-                        <td className="p-3 text-slate-500">{log.target || log.subject || "—"}</td>
-                        <td className="p-3 text-slate-400 text-[11px]">{formatDate(log.created_at || log.timestamp)}</td>
-                        <td className="p-3">
-                          <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-bold text-[10px]">
-                            {log.status || "Recorded"}
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
-                    {!auditLogs.length && <tr><td colSpan="5" className="p-8 text-center text-slate-400">No activity logs found.</td></tr>}
-                  </tbody>
-                </table>
-              </div>
-              <div className="flex items-center justify-between text-xs text-slate-500">
-                <span>Page {moduleData.logs?.page || auditPage} of {auditLastPage} · {moduleData.logs?.total ?? auditLogs.length} results</span>
-                <div className="flex gap-2">
-                  <Button size="sm" variant="outline" disabled={auditPage <= 1} onClick={() => setAuditPage((page) => page - 1)}>Previous</Button>
-                  <Button size="sm" variant="outline" disabled={auditPage >= auditLastPage} onClick={() => setAuditPage((page) => page + 1)}>Next</Button>
-                </div>
-              </div>
-            </Card>
+            <SystemActivityLogs
+              logsData={moduleData.logs}
+              loading={moduleLoading}
+              error={moduleErrors.logs}
+              search={auditSearch}
+              setSearch={setAuditSearch}
+              page={auditPage}
+              setPage={setAuditPage}
+              onRefresh={() => setRefreshKey((k) => k + 1)}
+            />
           )}
 
           {/* 8. SYSTEM HEALTH MODULE */}
