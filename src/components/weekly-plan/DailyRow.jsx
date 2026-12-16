@@ -2,8 +2,8 @@ import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { apiService } from "../../services/api";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
 import Swal from "sweetalert2";
+import { LineLimitedTextarea } from "./LineLimitedTextarea";
 
 // 1. Updated Field: 3x4 Numpad with 2-digit limit and Delete
 const Field = ({ label, name, register, watch, setValue }) => {
@@ -95,6 +95,7 @@ const Field = ({ label, name, register, watch, setValue }) => {
 
 export const DailyRow = ({ dayData, dayName = dayData.day_name }) => {
   const {
+    control,
     register,
     handleSubmit,
     formState: { isDirty, isSubmitting },
@@ -280,13 +281,14 @@ export const DailyRow = ({ dayData, dayName = dayData.day_name }) => {
       </td>
 
       {/* Comment Column */}
-      <td className="p-1 text-center align-middle relative w-[320px]">
-        <div className="flex flex-col h-full w-full relative group">
-          <Textarea
-            {...register("comment")}
-            wrap="soft"
-            className="h-[90px] min-h-[90px] max-h-[90px] w-full p-1 text-[7px] text-left align-top break-all overflow-y-auto overflow-x-hidden resize-none bg-transparent border-0 border-b border-gray-300 rounded-none shadow-none focus-visible:ring-0 focus-visible:border-blue-500"
+      <td className="w-[320px] p-1 text-center align-middle">
+        <div className="flex w-full flex-col">
+          <LineLimitedTextarea
+            control={control}
+            name="comment"
+            label={`${dayName} notes`}
             placeholder="Notes..."
+            className="border-solid border-gray-300"
           />
 
           {isDirty && (
@@ -294,7 +296,7 @@ export const DailyRow = ({ dayData, dayName = dayData.day_name }) => {
               type="button"
               disabled={isSubmitting}
               onClick={handleSubmit(onSubmit)}
-              className="absolute bottom-2 right-2 h-6 px-3 text-[10px] font-medium bg-blue-600 hover:bg-blue-700 text-white rounded-md shadow-md hover:shadow-lg transition-all print:hidden z-10 flex items-center gap-1"
+              className="mt-1 flex h-6 items-center gap-1 self-end rounded-md bg-blue-600 px-3 text-[10px] font-medium text-white shadow-md transition-all hover:bg-blue-700 hover:shadow-lg print:hidden"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
