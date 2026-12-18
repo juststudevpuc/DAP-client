@@ -761,7 +761,7 @@ export default function Ai_Analyze() {
                 <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#5146E5] to-[#12A7DE] text-white shadow-md">
                   <Icon name="spark" className="h-6 w-6" />
                 </div>
-                <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Solve AI for CheckinMe</h2>
+                <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Solve AI</h2>
                 <p className="mx-auto mt-2 max-w-xl text-sm text-[#64748B]">
                   Tell me about your concerns, problems, or new feature ideas for the CheckinMe System.
                 </p>
