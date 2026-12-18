@@ -55,13 +55,13 @@ export const ManageWeeksModal = ({ isOpen, onClose, history, onDeleted }) => {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-lg overflow-hidden flex flex-col max-h-[80vh]">
-        <div className="p-4 border-b border-gray-100 flex items-center justify-between bg-gray-50">
-          <h3 className="text-sm font-bold text-gray-800">Manage & Delete Weekly Plans</h3>
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 dark:bg-black/70">
+      <div className="bg-white rounded-lg shadow-xl w-full max-w-lg overflow-hidden flex flex-col max-h-[80vh] dark:bg-slate-900">
+        <div className="p-4 border-b border-gray-100 flex items-center justify-between bg-gray-50 dark:border-slate-800 dark:bg-slate-800/60">
+          <h3 className="text-sm font-bold text-gray-800 dark:text-slate-100">Manage & Delete Weekly Plans</h3>
           <button 
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 text-xs font-semibold px-2 py-1"
+            className="text-gray-400 hover:text-gray-600 text-xs font-semibold px-2 py-1 dark:text-slate-400 dark:hover:text-slate-200"
           >
             ✕ Close
           </button>
@@ -69,18 +69,18 @@ export const ManageWeeksModal = ({ isOpen, onClose, history, onDeleted }) => {
 
         <div className="p-4 overflow-y-auto space-y-2 flex-1">
           {history.length === 0 ? (
-            <p className="text-xs text-gray-500 text-center py-6">No historical weekly plans found.</p>
+            <p className="text-xs text-gray-500 text-center py-6 dark:text-slate-400">No historical weekly plans found.</p>
           ) : (
             history.map((plan) => (
               <div 
                 key={plan.id}
-                className="flex items-center justify-between p-3 bg-gray-50 rounded-md border border-gray-200"
+                className="flex items-center justify-between p-3 bg-gray-50 rounded-md border border-gray-200 dark:border-slate-800 dark:bg-slate-800/40"
               >
                 <div>
-                  <p className="text-xs font-bold text-gray-800">
+                  <p className="text-xs font-bold text-gray-800 dark:text-slate-100">
                     Week {plan.week_number}
                   </p>
-                  <p className="text-[10px] text-gray-500">
+                  <p className="text-[10px] text-gray-500 dark:text-slate-400">
                     {plan.start_date} to {plan.end_date}
                   </p>
                 </div>
@@ -90,7 +90,7 @@ export const ManageWeeksModal = ({ isOpen, onClose, history, onDeleted }) => {
                   size="sm"
                   disabled={deletingId === plan.id}
                   onClick={() => handleDelete(plan.id, plan.week_number)}
-                  className="h-7 text-xs text-red-600 border-red-200 hover:bg-red-50 hover:text-red-700"
+                  className="h-7 text-xs text-red-600 border-red-200 hover:bg-red-50 hover:text-red-700 dark:border-rose-500/30 dark:text-rose-300 dark:hover:bg-rose-500/10 dark:hover:text-rose-200"
                 >
                   {deletingId === plan.id ? "Deleting..." : "🗑️ Delete"}
                 </Button>
@@ -99,7 +99,7 @@ export const ManageWeeksModal = ({ isOpen, onClose, history, onDeleted }) => {
           )}
         </div>
 
-        <div className="p-3 border-t border-gray-100 bg-gray-50 flex justify-end">
+        <div className="p-3 border-t border-gray-100 bg-gray-50 flex justify-end dark:border-slate-800 dark:bg-slate-800/60">
           <Button
             variant="outline"
             size="sm"

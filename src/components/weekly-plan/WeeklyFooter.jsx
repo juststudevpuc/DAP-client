@@ -99,7 +99,7 @@ export const WeeklyFooter = ({ planData, onComplete, currentWeekNumber }) => {
     <div className="ml-2 grid grid-cols-1 gap-8 text-sm sm:ml-4 md:grid-cols-[minmax(0,7fr)_minmax(0,13fr)] print:ml-0 print:mt-2 print:break-inside-avoid print:grid-cols-[minmax(0,7fr)_minmax(0,13fr)] print:gap-6">
       {/* Left Side: Summary Statistics */}
       <div className="pt-8 print:pt-4">
-        <h3 className="font-bold text-[14px] mb-6 print:mb-4">
+        <h3 className="font-bold text-[14px] mb-6 print:mb-4 text-slate-900 dark:text-slate-100">
           Last week summary/សេចក្តីសង្ខេបកាលពីសប្តាហ៍មុន:
         </h3>
 
@@ -107,7 +107,7 @@ export const WeeklyFooter = ({ planData, onComplete, currentWeekNumber }) => {
           {SUMMARY_STATS.map(({ label, qtyKey, pctKey }) => (
             <div key={qtyKey} className="flex justify-between items-end">
               <span>{label}</span>
-              <div className="border-b border-dotted border-gray-500 w-24 flex justify-between px-2 pb-1 tabular-nums">
+              <div className="border-b border-dotted border-gray-500 w-24 flex justify-between px-2 pb-1 tabular-nums dark:border-slate-600">
                 <span>{planData?.[qtyKey] || 0}</span>
                 <span>{planData?.[pctKey] || 0}%</span>
               </div>
@@ -122,7 +122,7 @@ export const WeeklyFooter = ({ planData, onComplete, currentWeekNumber }) => {
           <div key={name} className="flex flex-col gap-1">
             <label
               htmlFor={name}
-              className="text-[12px] font-semibold text-gray-800"
+              className="text-[12px] font-semibold text-gray-800 dark:text-slate-200"
             >
               {label}
             </label>
@@ -136,7 +136,7 @@ export const WeeklyFooter = ({ planData, onComplete, currentWeekNumber }) => {
               type="button"
               onClick={handleSubmit(onSubmit)}
               disabled={isSubmitting}
-              className="h-6 px-4 text-[10px] font-medium bg-blue-600 hover:bg-blue-700 text-white rounded-md shadow-sm disabled:opacity-60 transition-all"
+              className="h-6 px-4 text-[10px] font-medium bg-blue-600 hover:bg-blue-700 text-white rounded-md shadow-sm disabled:opacity-60 transition-all dark:hover:bg-blue-500"
             >
               {isSubmitting ? "Saving..." : "Save summary"}
             </Button>

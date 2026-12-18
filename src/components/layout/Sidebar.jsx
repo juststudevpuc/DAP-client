@@ -122,18 +122,18 @@ const NavItem = ({
   const base = `w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium transition-all relative group text-left ${className}`;
 
   const activeCls = isPurple
-    ? "bg-purple-50/80 text-purple-700 font-semibold"
-    : "bg-blue-50/80 text-blue-600 font-semibold";
+    ? "bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-purple-700 dark:text-purple-300 font-semibold"
+    : "bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-blue-600 dark:text-blue-400 font-semibold";
 
   const idleCls = isPurple
-    ? "text-gray-600 hover:bg-purple-50/40 hover:text-purple-700"
-    : "text-gray-600 hover:bg-gray-50 hover:text-gray-900";
+    ? "border border-transparent text-gray-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:border-slate-200 dark:hover:border-slate-700 hover:text-purple-700 dark:hover:text-purple-300"
+    : "border border-transparent text-gray-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:border-slate-200 dark:hover:border-slate-700 hover:text-gray-900 dark:hover:text-slate-100";
 
-  const barCls = isPurple ? "bg-purple-600" : "bg-blue-600";
-  const iconActive = isPurple ? "text-purple-600" : "text-blue-600";
+  const barCls = isPurple ? "bg-purple-600 dark:bg-purple-400" : "bg-blue-600 dark:bg-blue-400";
+  const iconActive = isPurple ? "text-purple-600 dark:text-purple-300" : "text-blue-600 dark:text-blue-400";
   const iconIdle = isPurple
-    ? "text-gray-400 group-hover:text-purple-600"
-    : "text-gray-400 group-hover:text-gray-600";
+    ? "text-gray-400 dark:text-slate-500 group-hover:text-purple-600 dark:group-hover:text-purple-300"
+    : "text-gray-400 dark:text-slate-500 group-hover:text-gray-600 dark:group-hover:text-slate-300";
 
   const content = (
     <>
@@ -147,7 +147,7 @@ const NavItem = ({
       </Icon>
       <span className="flex-1">{label}</span>
       {disabled && (
-        <span className="text-[9px] font-semibold uppercase px-1.5 py-0.5 rounded bg-amber-100 text-amber-700">
+        <span className="text-[9px] font-semibold uppercase px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">
           Soon
         </span>
       )}
@@ -212,19 +212,19 @@ export const Sidebar = ({ isOpen }) => {
     <aside
       className={`${
         isOpen ? "w-64" : "w-0 -translate-x-full"
-      } bg-white border-r border-gray-100 flex flex-col transition-all duration-300 ease-in-out z-20 print:hidden overflow-hidden shadow-sm`}
+      } bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transition-all duration-300 ease-in-out z-20 print:hidden overflow-hidden shadow-sm`}
     >
       {/* Brand Header */}
-      <div className="p-5 border-b border-gray-100 flex items-center justify-between">
+      <div className="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white font-bold text-sm shadow-md shadow-blue-200">
+          <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white font-bold text-sm shadow-md shadow-blue-200 dark:shadow-none">
             C
           </div>
           <div>
-            <h1 className="text-sm font-bold text-gray-900 tracking-tight">
+            <h1 className="text-sm font-bold text-gray-900 dark:text-slate-100 tracking-tight">
               SOLVE
             </h1>
-            <p className="text-[10px] font-medium text-gray-400 uppercase tracking-wider">
+            <p className="text-[10px] font-medium text-gray-400 dark:text-slate-500 uppercase tracking-wider">
               Workspace
             </p>
           </div>
@@ -233,7 +233,7 @@ export const Sidebar = ({ isOpen }) => {
 
       {/* Navigation Links */}
       <nav className="flex-1 px-3 py-4 space-y-1.5 overflow-y-auto">
-        <div className="px-3 pb-2 text-[10px] font-semibold text-gray-400 uppercase tracking-wider">
+        <div className="px-3 pb-2 text-[10px] font-semibold text-gray-400 dark:text-slate-500 uppercase tracking-wider">
           Menu
         </div>
 
@@ -242,7 +242,7 @@ export const Sidebar = ({ isOpen }) => {
           to="/dashboard"
           label="Dashboard Overview"
           icon="dashboard"
-          
+          active={isActive("/dashboard")}
         />
 
         {/* Working link */}
@@ -284,8 +284,8 @@ export const Sidebar = ({ isOpen }) => {
 
         {/* Admin & Super Admin Section */}
         {isAdmin && (
-          <div className="pt-4 mt-3 border-t border-gray-100">
-            <div className="px-3 pb-2 text-[10px] font-semibold text-blue-600 uppercase tracking-wider">
+          <div className="pt-4 mt-3 border-t border-slate-200 dark:border-slate-800">
+            <div className="px-3 pb-2 text-[10px] font-semibold text-blue-600 dark:text-blue-400 uppercase tracking-wider">
               Admin Controls
             </div>
 
@@ -308,8 +308,8 @@ export const Sidebar = ({ isOpen }) => {
 
         {/* Super Admin Exclusive Section */}
         {isSuperAdmin && (
-          <div className="pt-4 mt-3 border-t border-gray-100">
-            <div className="px-3 pb-2 text-[10px] font-semibold text-purple-600 uppercase tracking-wider">
+          <div className="pt-4 mt-3 border-t border-slate-200 dark:border-slate-800">
+            <div className="px-3 pb-2 text-[10px] font-semibold text-purple-600 dark:text-purple-400 uppercase tracking-wider">
               Super Admin
             </div>
 
@@ -342,14 +342,14 @@ export const Sidebar = ({ isOpen }) => {
       </nav>
 
       {/* User Profile & Role Badge */}
-      <div className="p-3 border-t border-gray-100 bg-gray-50/50">
+      <div className="p-3 border-t border-slate-200 dark:border-slate-800 bg-gray-50/50 dark:bg-slate-900/60">
         <div className="flex items-center gap-3 px-2 py-2 mb-2">
-          <div className="w-7 h-7 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0">
+          <div className="w-7 h-7 rounded-full bg-blue-100 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300 flex items-center justify-center text-xs font-bold shrink-0">
             {user?.name ? user.name.charAt(0).toUpperCase() : "U"}
           </div>
           <div className="overflow-hidden flex-1">
             <div className="flex items-center gap-1.5">
-              <p className="text-xs font-semibold text-gray-800 truncate">
+              <p className="text-xs font-semibold text-gray-800 dark:text-slate-200 truncate">
                 {user?.name || "Workspace User"}
               </p>
             </div>
@@ -357,15 +357,15 @@ export const Sidebar = ({ isOpen }) => {
               <span
                 className={`text-[9px] font-bold uppercase px-1.5 py-0.5 rounded leading-none ${
                   user?.role === "super_admin"
-                    ? "bg-purple-100 text-purple-700 border border-purple-200"
+                    ? "bg-purple-100 text-purple-700 border border-purple-200 dark:bg-purple-500/15 dark:text-purple-300 dark:border-purple-500/30"
                     : user?.role === "admin"
-                      ? "bg-blue-100 text-blue-700 border border-blue-200"
-                      : "bg-gray-100 text-gray-600 border border-gray-200"
+                      ? "bg-blue-100 text-blue-700 border border-blue-200 dark:bg-blue-500/15 dark:text-blue-300 dark:border-blue-500/30"
+                      : "bg-gray-100 text-gray-600 border border-gray-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700"
                 }`}
               >
                 {user?.role ? user.role.replace("_", " ") : "member"}
               </span>
-              <p className="text-[10px] text-gray-400 truncate">
+              <p className="text-[10px] text-gray-400 dark:text-slate-500 truncate">
                 {user?.email || "Connected"}
               </p>
             </div>
@@ -376,7 +376,7 @@ export const Sidebar = ({ isOpen }) => {
           variant="ghost"
           size="sm"
           onClick={handleLogout}
-          className="w-full h-8 text-xs text-red-600 hover:bg-red-50 hover:text-red-700 justify-start gap-2 font-medium"
+          className="w-full h-8 text-xs text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 hover:text-red-700 dark:hover:text-red-300 justify-start gap-2 font-medium"
         >
           <Icon className="w-3.5 h-3.5">{ICONS.logout}</Icon>
           Sign Out

@@ -85,9 +85,9 @@ export function LineLimitedTextarea({ control, name, id, label, placeholder, cla
           setCompositionValue(null);
         }}
         aria-describedby={limitId}
-        className={`field-sizing-fixed h-[calc(4.5rem+1px)] resize-none overflow-y-auto rounded-none border-0 border-b border-dotted border-gray-500 bg-transparent p-0 shadow-none text-base/6 md:text-base/6 data-[compact]:text-[0.8125rem]/[1.125rem] text-left ${className}`}
+        className={`field-sizing-fixed h-[calc(4.5rem+1px)] resize-none overflow-y-auto rounded-none border-0 border-b border-dotted border-gray-500 bg-transparent p-0 shadow-none text-base/6 md:text-base/6 data-[compact]:text-[0.8125rem]/[1.125rem] text-left dark:border-slate-600 dark:bg-transparent dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus-visible:border-slate-500 ${className}`}
       />
-      <span id={limitId} role="status" className="text-xs text-gray-600 print:hidden">
+      <span id={limitId} role="status" className="text-xs text-gray-600 print:hidden dark:text-slate-400">
         {limitReached ? "This field fits up to four lines. Shorten the text to add more." : ""}
       </span>
     </>

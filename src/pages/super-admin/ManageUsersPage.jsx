@@ -20,7 +20,7 @@ const strengthColor = (score) => {
   if (score === 1) return "bg-red-500";
   if (score === 2) return "bg-amber-500";
   if (score === 3) return "bg-emerald-500";
-  return "bg-gray-200";
+  return "bg-gray-200 dark:bg-slate-700";
 };
 
 const strengthLabel = (score) => {
@@ -31,18 +31,18 @@ const strengthLabel = (score) => {
 };
 
 const ROLE_STYLES = {
-  super_admin: { badge: "bg-violet-50 text-violet-700 border-violet-200", dot: "bg-violet-500" },
-  admin: { badge: "bg-indigo-50 text-indigo-700 border-indigo-200", dot: "bg-indigo-500" },
-  user: { badge: "bg-gray-100 text-gray-600 border-gray-200", dot: "bg-gray-400" },
+  super_admin: { badge: "bg-violet-50 dark:bg-violet-500/15 text-violet-700 dark:text-violet-300 border-violet-200 dark:border-violet-500/30", dot: "bg-violet-500" },
+  admin: { badge: "bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-500/30", dot: "bg-indigo-500" },
+  user: { badge: "bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-slate-300 border-gray-200 dark:border-slate-700", dot: "bg-gray-400 dark:bg-slate-500" },
 };
 
 const AVATAR_PALETTE = [
-  { ring: "ring-indigo-200", bg: "bg-indigo-50", text: "text-indigo-600" },
-  { ring: "ring-violet-200", bg: "bg-violet-50", text: "text-violet-600" },
-  { ring: "ring-teal-200", bg: "bg-teal-50", text: "text-teal-700" },
-  { ring: "ring-amber-200", bg: "bg-amber-50", text: "text-amber-700" },
-  { ring: "ring-rose-200", bg: "bg-rose-50", text: "text-rose-600" },
-  { ring: "ring-sky-200", bg: "bg-sky-50", text: "text-sky-700" },
+  { ring: "ring-indigo-200 dark:ring-indigo-500/30", bg: "bg-indigo-50 dark:bg-indigo-500/15", text: "text-indigo-600 dark:text-indigo-300" },
+  { ring: "ring-violet-200 dark:ring-violet-500/30", bg: "bg-violet-50 dark:bg-violet-500/15", text: "text-violet-600 dark:text-violet-300" },
+  { ring: "ring-teal-200 dark:ring-teal-500/30", bg: "bg-teal-50 dark:bg-teal-500/15", text: "text-teal-700 dark:text-teal-300" },
+  { ring: "ring-amber-200 dark:ring-amber-500/30", bg: "bg-amber-50 dark:bg-amber-500/15", text: "text-amber-700 dark:text-amber-300" },
+  { ring: "ring-rose-200 dark:ring-rose-500/30", bg: "bg-rose-50 dark:bg-rose-500/15", text: "text-rose-600 dark:text-rose-300" },
+  { ring: "ring-sky-200 dark:ring-sky-500/30", bg: "bg-sky-50 dark:bg-sky-500/15", text: "text-sky-700 dark:text-sky-300" },
 ];
 
 function hashCode(str) {
@@ -390,33 +390,33 @@ export const ManageUsersPage = () => {
   const adminCount = users.filter((u) => u.role === "admin").length;
 
   return (
-    <div className="mx-auto max-w-[1200px] p-6 md:p-8">
+    <div className="mx-auto max-w-[1200px] bg-slate-50 dark:bg-slate-950 p-6 text-slate-900 dark:text-slate-100 md:p-8">
       {/* Header */}
-      <div className="mb-6 flex flex-col gap-5 border-b border-gray-100 pb-6 lg:flex-row lg:items-end lg:justify-between">
+      <div className="mb-6 flex flex-col gap-5 border-b border-gray-100 dark:border-slate-800 pb-6 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-gray-900">Staff &amp; role management</h1>
-          <p className="mt-1 text-xs text-gray-500">
+          <h1 className="text-2xl font-extrabold tracking-tight text-gray-900 dark:text-slate-100">Staff &amp; role management</h1>
+          <p className="mt-1 text-xs text-gray-500 dark:text-slate-400">
             Assign workspace roles, reset passwords, or remove team members.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 text-right">
-          <div className="flex items-center gap-2.5 rounded-2xl border border-gray-100 bg-gray-50/60 px-3.5 py-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gray-100 text-gray-600">
+          <div className="flex items-center gap-2.5 rounded-2xl border border-gray-100 dark:border-slate-800 bg-gray-50/60 dark:bg-slate-800/40 px-3.5 py-2.5">
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-slate-300">
               <IconUsers className="h-4 w-4" />
             </div>
             <div className="text-left leading-tight">
-              <div className="text-base font-extrabold tabular-nums text-gray-900">{users.length}</div>
-              <div className="text-[11px] font-medium text-gray-400">staff</div>
+              <div className="text-base font-extrabold tabular-nums text-gray-900 dark:text-slate-100">{users.length}</div>
+              <div className="text-[11px] font-medium text-gray-400 dark:text-slate-500">staff</div>
             </div>
           </div>
-          <div className="flex items-center gap-2.5 rounded-2xl border border-gray-100 bg-gray-50/60 px-3.5 py-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
+          <div className="flex items-center gap-2.5 rounded-2xl border border-gray-100 dark:border-slate-800 bg-gray-50/60 dark:bg-slate-800/40 px-3.5 py-2.5">
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-violet-50 dark:bg-violet-500/15 text-violet-600 dark:text-violet-300">
               <IconShield className="h-4 w-4" />
             </div>
             <div className="text-left leading-tight">
-              <div className="text-base font-extrabold tabular-nums text-gray-900">{superAdminCount + adminCount}</div>
-              <div className="text-[11px] font-medium text-gray-400">admins</div>
+              <div className="text-base font-extrabold tabular-nums text-gray-900 dark:text-slate-100">{superAdminCount + adminCount}</div>
+              <div className="text-[11px] font-medium text-gray-400 dark:text-slate-500">admins</div>
             </div>
           </div>
         </div>
@@ -425,13 +425,13 @@ export const ManageUsersPage = () => {
       {/* Toolbar */}
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative">
-          <IconSearch className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-300" />
+          <IconSearch className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-300 dark:text-slate-500" />
           <input
             type="text"
             placeholder="Search member or email"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="h-9 w-full rounded-xl border border-gray-200 bg-white pl-9 pr-3 text-xs text-gray-700 placeholder:text-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-100 focus:border-indigo-300 sm:w-72"
+            className="h-9 w-full rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-900 pl-9 pr-3 text-xs text-gray-700 dark:text-slate-200 placeholder:text-gray-300 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-100 dark:focus:ring-indigo-500/20 focus:border-indigo-300 dark:focus:border-indigo-500/50 sm:w-72"
           />
         </div>
         <Button
@@ -439,7 +439,7 @@ export const ManageUsersPage = () => {
           size="sm"
           onClick={fetchUsers}
           disabled={loading}
-          className="h-9 w-fit gap-1.5 text-xs text-gray-600"
+          className="h-9 w-fit gap-1.5 text-xs text-gray-600 dark:text-slate-300 border-gray-200 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-800/60"
         >
           <IconRefresh className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
           Refresh
@@ -447,7 +447,7 @@ export const ManageUsersPage = () => {
       </div>
 
       {/* Role filter */}
-      <div className="mb-4 flex flex-wrap items-center gap-1 rounded-xl bg-gray-50 p-1">
+      <div className="mb-4 flex flex-wrap items-center gap-1 rounded-xl bg-gray-50 dark:bg-slate-800/60 p-1">
         {[
           { key: "all", label: "All" },
           { key: "user", label: "User" },
@@ -458,7 +458,7 @@ export const ManageUsersPage = () => {
             key={f.key}
             onClick={() => setRoleFilter(f.key)}
             className={`rounded-lg px-3 py-1.5 text-[11px] font-semibold transition-colors ${
-              roleFilter === f.key ? "bg-white text-indigo-600 shadow-sm ring-1 ring-gray-200" : "text-gray-500 hover:text-gray-800"
+              roleFilter === f.key ? "bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm ring-1 ring-gray-200 dark:ring-slate-600" : "text-gray-500 dark:text-slate-400 hover:text-gray-800 dark:hover:text-slate-200"
             }`}
           >
             {f.label}
@@ -467,11 +467,11 @@ export const ManageUsersPage = () => {
       </div>
 
       {/* Desktop table */}
-      <Card className="hidden overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm md:block">
+      <Card className="hidden overflow-hidden rounded-2xl border border-gray-100 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm md:block">
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left">
             <thead>
-              <tr className="border-b border-gray-100 bg-gray-50/80 text-[11px] font-bold uppercase tracking-wider text-gray-400">
+              <tr className="border-b border-gray-100 dark:border-slate-800 bg-gray-50/80 dark:bg-slate-800/60 text-[11px] font-bold uppercase tracking-wider text-gray-400 dark:text-slate-500">
                 <th className="px-5 py-3.5">User</th>
                 <th className="px-5 py-3.5">Email</th>
                 <th className="px-5 py-3.5">Current role</th>
@@ -479,13 +479,13 @@ export const ManageUsersPage = () => {
                 <th className="px-5 py-3.5 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100 text-xs">
+            <tbody className="divide-y divide-gray-100 dark:divide-slate-800 text-xs">
               {loading ? (
                 <tr>
                   <td colSpan={5} className="py-14">
                     <div className="flex flex-col items-center justify-center gap-3">
                       <RingLoader color="#4f46e5" size={36} />
-                      <span className="text-sm font-medium text-gray-400">Loading users directory…</span>
+                      <span className="text-sm font-medium text-gray-400 dark:text-slate-500">Loading users directory…</span>
                     </div>
                   </td>
                 </tr>
@@ -493,11 +493,11 @@ export const ManageUsersPage = () => {
                 <tr>
                   <td colSpan={5}>
                     <div className="flex flex-col items-center justify-center gap-2 px-6 py-14 text-center">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-50 text-gray-300">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-50 dark:bg-slate-800/60 text-gray-300 dark:text-slate-600">
                         <IconUsers className="h-5 w-5" />
                       </div>
-                      <p className="text-sm font-semibold text-gray-700">No matching users found</p>
-                      <p className="text-xs text-gray-400">Try a different name or email.</p>
+                      <p className="text-sm font-semibold text-gray-700 dark:text-slate-300">No matching users found</p>
+                      <p className="text-xs text-gray-400 dark:text-slate-500">Try a different name or email.</p>
                     </div>
                   </td>
                 </tr>
@@ -505,21 +505,21 @@ export const ManageUsersPage = () => {
                 filteredUsers.map((item) => {
                   const isCurrent = item.id === currentUser?.id;
                   return (
-                    <tr key={item.id} className="transition-colors hover:bg-gray-50/60">
+                    <tr key={item.id} className="transition-colors hover:bg-gray-50/60 dark:hover:bg-slate-800/60">
                       <td className="px-5 py-3.5">
                         <div className="flex items-center gap-2.5">
                           <Avatar id={item.id} name={item.name} />
-                          <div className="flex items-center gap-1.5 font-bold text-gray-900">
+                          <div className="flex items-center gap-1.5 font-bold text-gray-900 dark:text-slate-100">
                             {item.name}
                             {isCurrent && (
-                              <span className="rounded-md bg-indigo-50 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-600">
+                              <span className="rounded-md bg-indigo-50 dark:bg-indigo-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-600 dark:text-indigo-300">
                                 You
                               </span>
                             )}
                           </div>
                         </div>
                       </td>
-                      <td className="px-5 py-3.5 text-gray-500">{item.email}</td>
+                      <td className="px-5 py-3.5 text-gray-500 dark:text-slate-400">{item.email}</td>
                       <td className="px-5 py-3.5">
                         <RoleBadge role={item.role} />
                       </td>
@@ -528,7 +528,7 @@ export const ManageUsersPage = () => {
                           value={item.role || "user"}
                           disabled={updatingId === item.id || isCurrent}
                           onChange={(e) => handleRoleSelect(item, e.target.value)}
-                          className="h-8 rounded-lg border border-gray-200 bg-white px-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-100 focus:border-indigo-300 disabled:cursor-not-allowed disabled:opacity-50"
+                          className="h-8 rounded-lg border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-gray-700 dark:text-slate-200 dark:[&>option]:bg-slate-900 px-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-100 dark:focus:ring-indigo-500/20 focus:border-indigo-300 dark:focus:border-indigo-500/50 disabled:cursor-not-allowed disabled:opacity-50"
                         >
                           <option value="user">User (Standard)</option>
                           <option value="admin">Admin (Team Lead)</option>
@@ -543,12 +543,12 @@ export const ManageUsersPage = () => {
                                 disabled={clearingTelegramId === item.id}
                                 onClick={() => handleClearTelegram(item)}
                                 title="Clear Telegram link"
-                                className="flex items-center gap-1.5 rounded-lg border border-amber-100 bg-amber-50 px-2.5 py-1.5 text-[11px] font-semibold text-amber-700 transition-colors hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-50"
+                                className="flex items-center gap-1.5 rounded-lg border border-amber-100 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/15 px-2.5 py-1.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300 transition-colors hover:bg-amber-100 dark:hover:bg-amber-500/25 disabled:cursor-not-allowed disabled:opacity-50"
                               >
                                 {clearingTelegramId === item.id ? "Clearing…" : "Clear Telegram"}
                               </button>
                             ) : (
-                              <span className="px-2.5 py-1.5 text-[11px] font-medium text-gray-400">
+                              <span className="px-2.5 py-1.5 text-[11px] font-medium text-gray-400 dark:text-slate-500">
                                 Not linked
                               </span>
                             )
@@ -556,7 +556,7 @@ export const ManageUsersPage = () => {
                           <button
                             onClick={() => setResetModalUser(item)}
                             title="Reset password"
-                            className="flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-gray-500 transition-colors hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-600"
+                            className="flex items-center gap-1.5 rounded-lg border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-[11px] font-semibold text-gray-500 dark:text-slate-400 transition-colors hover:border-indigo-200 dark:hover:border-indigo-500/40 hover:bg-indigo-50 dark:hover:bg-indigo-500/15 hover:text-indigo-600 dark:hover:text-indigo-300"
                           >
                             <IconKey className="h-3.5 w-3.5" />
                             Reset
@@ -565,7 +565,7 @@ export const ManageUsersPage = () => {
                             disabled={isCurrent || deletingId === item.id}
                             onClick={() => handleDeleteUser(item.id, item.name)}
                             title="Delete user"
-                            className="flex items-center gap-1.5 rounded-lg border border-red-100 bg-red-50 px-2.5 py-1.5 text-[11px] font-semibold text-red-600 transition-colors hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-40"
+                            className="flex items-center gap-1.5 rounded-lg border border-red-100 dark:border-rose-500/30 bg-red-50 dark:bg-rose-500/15 px-2.5 py-1.5 text-[11px] font-semibold text-red-600 dark:text-rose-300 transition-colors hover:bg-red-100 dark:hover:bg-rose-500/25 disabled:cursor-not-allowed disabled:opacity-40"
                           >
                             <IconTrash className="h-3.5 w-3.5" />
                             {deletingId === item.id ? "Deleting…" : "Delete"}
@@ -584,52 +584,52 @@ export const ManageUsersPage = () => {
       {/* Mobile cards */}
       <div className="space-y-2.5 md:hidden">
         {loading ? (
-          <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-gray-100 py-14">
+          <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-gray-100 dark:border-slate-800 py-14">
             <RingLoader color="#4f46e5" size={36} />
-            <span className="text-sm font-medium text-gray-400">Loading users directory…</span>
+            <span className="text-sm font-medium text-gray-400 dark:text-slate-500">Loading users directory…</span>
           </div>
         ) : filteredUsers.length === 0 ? (
-          <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-gray-100 px-6 py-14 text-center">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-50 text-gray-300">
+          <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-gray-100 dark:border-slate-800 px-6 py-14 text-center">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-50 dark:bg-slate-800/60 text-gray-300 dark:text-slate-600">
               <IconUsers className="h-5 w-5" />
             </div>
-            <p className="text-sm font-semibold text-gray-700">No matching users found</p>
-            <p className="text-xs text-gray-400">Try a different name or email.</p>
+            <p className="text-sm font-semibold text-gray-700 dark:text-slate-300">No matching users found</p>
+            <p className="text-xs text-gray-400 dark:text-slate-500">Try a different name or email.</p>
           </div>
         ) : (
           filteredUsers.map((item) => {
             const isCurrent = item.id === currentUser?.id;
             return (
-              <div key={item.id} className="rounded-2xl border border-gray-100 p-4">
+              <div key={item.id} className="rounded-2xl border border-gray-100 dark:border-slate-800 p-4">
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-2.5">
                     <Avatar id={item.id} name={item.name} />
                     <div className="min-w-0">
-                      <div className="flex items-center gap-1.5 truncate font-bold text-gray-900">
+                      <div className="flex items-center gap-1.5 truncate font-bold text-gray-900 dark:text-slate-100">
                         {item.name}
                         {isCurrent && (
-                          <span className="rounded-md bg-indigo-50 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-600">You</span>
+                          <span className="rounded-md bg-indigo-50 dark:bg-indigo-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-600 dark:text-indigo-300">You</span>
                         )}
                       </div>
-                      <div className="truncate text-[11px] text-gray-400">{item.email}</div>
+                      <div className="truncate text-[11px] text-gray-400 dark:text-slate-500">{item.email}</div>
                     </div>
                   </div>
                   <RoleBadge role={item.role} />
                 </div>
 
-                <div className="mt-3 flex items-center gap-2 border-t border-gray-100 pt-3">
+                <div className="mt-3 flex items-center gap-2 border-t border-gray-100 dark:border-slate-800 pt-3">
                   {isSuperAdmin && (
                     item.telegram_chat_id ? (
                       <button
                         disabled={clearingTelegramId === item.id}
                         onClick={() => handleClearTelegram(item)}
                         title="Clear Telegram link"
-                        className="rounded-lg border border-amber-100 bg-amber-50 px-2.5 py-2 text-[11px] font-semibold text-amber-700 hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="rounded-lg border border-amber-100 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/15 px-2.5 py-2 text-[11px] font-semibold text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-500/25 disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         {clearingTelegramId === item.id ? "Clearing…" : "Clear Telegram"}
                       </button>
                     ) : (
-                      <span className="px-2.5 py-2 text-[11px] font-medium text-gray-400">
+                      <span className="px-2.5 py-2 text-[11px] font-medium text-gray-400 dark:text-slate-500">
                         Not linked
                       </span>
                     )
@@ -638,7 +638,7 @@ export const ManageUsersPage = () => {
                     value={item.role || "user"}
                     disabled={updatingId === item.id || isCurrent}
                     onChange={(e) => handleRoleSelect(item, e.target.value)}
-                    className="h-8 flex-1 rounded-lg border border-gray-200 bg-white px-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-100 focus:border-indigo-300 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="h-8 flex-1 rounded-lg border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-gray-700 dark:text-slate-200 dark:[&>option]:bg-slate-900 px-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-100 dark:focus:ring-indigo-500/20 focus:border-indigo-300 dark:focus:border-indigo-500/50 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <option value="user">User (Standard)</option>
                     <option value="admin">Admin (Team Lead)</option>
@@ -647,7 +647,7 @@ export const ManageUsersPage = () => {
                   <button
                     onClick={() => setResetModalUser(item)}
                     title="Reset password"
-                    className="flex items-center justify-center rounded-lg border border-gray-200 bg-white p-2 text-gray-500 hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-600"
+                    className="flex items-center justify-center rounded-lg border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-2 text-gray-500 dark:text-slate-400 hover:border-indigo-200 dark:hover:border-indigo-500/40 hover:bg-indigo-50 dark:hover:bg-indigo-500/15 hover:text-indigo-600 dark:hover:text-indigo-300"
                   >
                     <IconKey className="h-3.5 w-3.5" />
                   </button>
@@ -655,7 +655,7 @@ export const ManageUsersPage = () => {
                     disabled={isCurrent || deletingId === item.id}
                     onClick={() => handleDeleteUser(item.id, item.name)}
                     title="Delete user"
-                    className="flex items-center justify-center rounded-lg border border-red-100 bg-red-50 p-2 text-red-600 hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-40"
+                    className="flex items-center justify-center rounded-lg border border-red-100 dark:border-rose-500/30 bg-red-50 dark:bg-rose-500/15 p-2 text-red-600 dark:text-rose-300 hover:bg-red-100 dark:hover:bg-rose-500/25 disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <IconTrash className="h-3.5 w-3.5" />
                   </button>
@@ -669,17 +669,17 @@ export const ManageUsersPage = () => {
       {/* 🔑 RESET PASSWORD MODAL POPUP */}
       {resetModalUser && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
-          <div className="w-full max-w-md space-y-4 rounded-2xl bg-white p-6 shadow-xl animate-in fade-in zoom-in-95 duration-200">
-            <div className="flex items-center justify-between border-b border-gray-100 pb-3">
+          <div className="w-full max-w-md space-y-4 rounded-2xl bg-white dark:bg-slate-900 border border-transparent dark:border-slate-700 p-6 shadow-xl animate-in fade-in zoom-in-95 duration-200">
+            <div className="flex items-center justify-between border-b border-gray-100 dark:border-slate-800 pb-3">
               <div>
-                <h3 className="text-sm font-bold text-gray-900">Reset password</h3>
-                <p className="mt-0.5 text-xs text-gray-400">
-                  for <span className="font-semibold text-indigo-600">{resetModalUser.name}</span>
+                <h3 className="text-sm font-bold text-gray-900 dark:text-slate-100">Reset password</h3>
+                <p className="mt-0.5 text-xs text-gray-400 dark:text-slate-500">
+                  for <span className="font-semibold text-indigo-600 dark:text-indigo-400">{resetModalUser.name}</span>
                 </p>
               </div>
               <button
                 onClick={() => setResetModalUser(null)}
-                className="rounded-lg p-1.5 text-gray-400 hover:bg-gray-50 hover:text-gray-600"
+                className="rounded-lg p-1.5 text-gray-400 dark:text-slate-500 hover:bg-gray-50 dark:hover:bg-slate-800/60 hover:text-gray-600 dark:hover:text-slate-300"
               >
                 <IconClose className="h-4 w-4" />
               </button>
@@ -687,7 +687,7 @@ export const ManageUsersPage = () => {
 
             <form onSubmit={handlePasswordResetSubmit} className="space-y-3 text-xs">
               <div>
-                <label className="mb-1 block font-bold text-gray-700">New password</label>
+                <label className="mb-1 block font-bold text-gray-700 dark:text-slate-300">New password</label>
                 <div className="relative">
                   <input
                     type={showPassword ? "text" : "password"}
@@ -695,13 +695,13 @@ export const ManageUsersPage = () => {
                     onChange={(e) => setNewPassword(e.target.value)}
                     required
                     placeholder="At least 8 characters"
-                    className="w-full rounded-xl border border-gray-200 bg-gray-50 p-2.5 pr-9 focus:outline-none focus:ring-2 focus:ring-indigo-200 focus:border-indigo-300"
+                    className="w-full rounded-xl border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-800/60 text-gray-700 dark:text-slate-200 dark:placeholder:text-slate-500 p-2.5 pr-9 focus:outline-none focus:ring-2 focus:ring-indigo-200 dark:focus:ring-indigo-500/20 focus:border-indigo-300 dark:focus:border-indigo-500/50"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((v) => !v)}
                     tabIndex={-1}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 dark:text-slate-500 hover:text-gray-600 dark:hover:text-slate-300"
                   >
                     {showPassword ? <IconEyeOff className="h-4 w-4" /> : <IconEye className="h-4 w-4" />}
                   </button>
@@ -713,34 +713,34 @@ export const ManageUsersPage = () => {
                         <span
                           key={i}
                           className={`h-full flex-1 rounded-full ${
-                            i < passwordStrength(newPassword) ? strengthColor(passwordStrength(newPassword)) : "bg-gray-100"
+                            i < passwordStrength(newPassword) ? strengthColor(passwordStrength(newPassword)) : "bg-gray-100 dark:bg-slate-800"
                           }`}
                         />
                       ))}
                     </div>
-                    <span className="text-[10px] font-semibold text-gray-400">{strengthLabel(passwordStrength(newPassword))}</span>
+                    <span className="text-[10px] font-semibold text-gray-400 dark:text-slate-500">{strengthLabel(passwordStrength(newPassword))}</span>
                   </div>
                 )}
               </div>
 
               <div>
-                <label className="mb-1 block font-bold text-gray-700">Confirm new password</label>
+                <label className="mb-1 block font-bold text-gray-700 dark:text-slate-300">Confirm new password</label>
                 <input
                   type={showPassword ? "text" : "password"}
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   required
                   placeholder="Re-enter new password"
-                  className="w-full rounded-xl border border-gray-200 bg-gray-50 p-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-200 focus:border-indigo-300"
+                  className="w-full rounded-xl border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-800/60 text-gray-700 dark:text-slate-200 dark:placeholder:text-slate-500 p-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-200 dark:focus:ring-indigo-500/20 focus:border-indigo-300 dark:focus:border-indigo-500/50"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 border-t border-gray-100 pt-3">
+              <div className="flex items-center justify-end gap-2 border-t border-gray-100 dark:border-slate-800 pt-3">
                 <button
                   type="button"
                   onClick={() => setResetModalUser(null)}
                   disabled={isResetting}
-                  className="rounded-xl border border-gray-200 px-4 py-2 font-semibold text-gray-600 hover:bg-gray-50"
+                  className="rounded-xl border border-gray-200 dark:border-slate-700 px-4 py-2 font-semibold text-gray-600 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-800/60"
                 >
                   Cancel
                 </button>

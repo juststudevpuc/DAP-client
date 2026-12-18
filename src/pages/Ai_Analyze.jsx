@@ -25,18 +25,18 @@ const SUGGESTIONS = [
 ]
 
 const SEVERITY = {
-  critical: { label: 'Critical', badge: 'bg-red-50 text-red-700 border-red-200', dot: 'bg-red-500' },
-  high: { label: 'High', badge: 'bg-orange-50 text-orange-700 border-orange-200', dot: 'bg-orange-500' },
-  medium: { label: 'Medium', badge: 'bg-amber-50 text-amber-700 border-amber-200', dot: 'bg-amber-500' },
-  low: { label: 'Low', badge: 'bg-blue-50 text-blue-700 border-blue-200', dot: 'bg-blue-500' },
-  info: { label: 'Info', badge: 'bg-slate-50 text-slate-600 border-slate-200', dot: 'bg-slate-400' },
+  critical: { label: 'Critical', badge: 'bg-red-50 text-red-700 border-red-200 dark:bg-red-500/15 dark:text-red-300 dark:border-red-500/30', dot: 'bg-red-500' },
+  high: { label: 'High', badge: 'bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-500/15 dark:text-orange-300 dark:border-orange-500/30', dot: 'bg-orange-500' },
+  medium: { label: 'Medium', badge: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30', dot: 'bg-amber-500' },
+  low: { label: 'Low', badge: 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-500/15 dark:text-blue-300 dark:border-blue-500/30', dot: 'bg-blue-500' },
+  info: { label: 'Info', badge: 'bg-slate-50 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700', dot: 'bg-slate-400' },
 }
 
 const PRIORITY_BADGE = {
-  critical: 'bg-red-50 text-red-700 border-red-200',
-  high: 'bg-orange-50 text-orange-700 border-orange-200',
-  medium: 'bg-amber-50 text-amber-700 border-amber-200',
-  low: 'bg-blue-50 text-blue-700 border-blue-200',
+  critical: 'bg-red-50 text-red-700 border-red-200 dark:bg-red-500/15 dark:text-red-300 dark:border-red-500/30',
+  high: 'bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-500/15 dark:text-orange-300 dark:border-orange-500/30',
+  medium: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30',
+  low: 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-500/15 dark:text-blue-300 dark:border-blue-500/30',
 }
 
 const PATHS = {
@@ -101,7 +101,7 @@ function CodeBlock({ code, file }) {
     }
   }
   return (
-    <div className="overflow-hidden rounded-xl border border-[#E5E7EB] bg-[#0F172A]">
+    <div className="overflow-hidden rounded-xl border border-[#E5E7EB] dark:border-slate-800 bg-[#0F172A]">
       <div className="flex items-center justify-between bg-[#172033] px-3 py-2 text-xs text-slate-300">
         <span className="truncate font-mono">{file || 'Suggested snippet'}</span>
         <button type="button" onClick={copy} className={`inline-flex items-center gap-1 rounded-md px-2 py-1 hover:bg-white/10 ${focusRing}`}>
@@ -119,8 +119,8 @@ function CodeBlock({ code, file }) {
 function Field({ title, children }) {
   return (
     <div>
-      <div className="mb-1 text-xs font-semibold uppercase tracking-wide text-[#64748B]">{title}</div>
-      <div className="text-sm leading-relaxed text-[#172033]">{children}</div>
+      <div className="mb-1 text-xs font-semibold uppercase tracking-wide text-[#64748B] dark:text-slate-400">{title}</div>
+      <div className="text-sm leading-relaxed text-[#172033] dark:text-slate-100">{children}</div>
     </div>
   )
 }
@@ -129,10 +129,10 @@ function FileList({ files }) {
   return (
     <ul className="space-y-1">
       {files.map((f, i) => (
-        <li key={`${f.path}-${i}`} className="flex items-center gap-2 rounded-lg bg-[#F7F9FC] px-2.5 py-1.5 font-mono text-xs text-[#172033]">
-          <Icon name="file" className="h-3.5 w-3.5 shrink-0 text-[#12A7DE]" />
+        <li key={`${f.path}-${i}`} className="flex items-center gap-2 rounded-lg bg-[#F7F9FC] dark:bg-slate-800/60 px-2.5 py-1.5 font-mono text-xs text-[#172033] dark:text-slate-100">
+          <Icon name="file" className="h-3.5 w-3.5 shrink-0 text-[#12A7DE] dark:text-sky-400" />
           <span className="truncate">{f.path}</span>
-          {f.line ? <span className="ml-auto shrink-0 text-[#64748B]">line {String(f.line)}</span> : null}
+          {f.line ? <span className="ml-auto shrink-0 text-[#64748B] dark:text-slate-400">line {String(f.line)}</span> : null}
         </li>
       ))}
     </ul>
@@ -145,25 +145,25 @@ function IssueCard({ issue }) {
   const files = issue.files || []
   const policyIds = issue.policyIds || []
   return (
-    <div className="rounded-2xl border border-[#E5E7EB] bg-white shadow-sm transition-shadow hover:shadow-md">
+    <div className="rounded-2xl border border-[#E5E7EB] dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm transition-shadow hover:shadow-md">
       <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className={`flex w-full items-start gap-3 rounded-2xl p-4 text-left ${focusRing}`}>
         <span className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${sev.dot}`} />
         <span className="min-w-0 flex-1">
-          <span className="block font-semibold text-[#172033]">{issue.title}</span>
-          {!open && (issue.description || issue.rootCause) ? <span className="mt-0.5 line-clamp-2 block text-sm text-[#64748B]">{issue.description || issue.rootCause}</span> : null}
+          <span className="block font-semibold text-[#172033] dark:text-slate-100">{issue.title}</span>
+          {!open && (issue.description || issue.rootCause) ? <span className="mt-0.5 line-clamp-2 block text-sm text-[#64748B] dark:text-slate-400">{issue.description || issue.rootCause}</span> : null}
           {policyIds.length ? (
             <span className="mt-1.5 flex flex-wrap gap-1">
               {policyIds.map((policyId) => (
-                <span key={policyId} className="rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-medium text-indigo-700">{policyId}</span>
+                <span key={policyId} className="rounded-full bg-indigo-50 dark:bg-indigo-500/15 px-2 py-0.5 text-[11px] font-medium text-indigo-700 dark:text-indigo-300">{policyId}</span>
               ))}
             </span>
           ) : null}
         </span>
         <span className={`shrink-0 rounded-full border px-2 py-0.5 text-xs font-medium ${sev.badge}`}>{sev.label}</span>
-        <Icon name="chevron" className={`mt-1 h-4 w-4 shrink-0 text-[#64748B] transition-transform ${open ? 'rotate-180' : ''}`} />
+        <Icon name="chevron" className={`mt-1 h-4 w-4 shrink-0 text-[#64748B] dark:text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
       {open ? (
-        <div className="space-y-4 border-t border-[#E5E7EB] p-4">
+        <div className="space-y-4 border-t border-[#E5E7EB] dark:border-slate-800 p-4">
           {issue.description ? <Field title="Description">{issue.description}</Field> : null}
           {files.length ? (
             <Field title="Affected areas">
@@ -225,16 +225,16 @@ function ResultView({ report }) {
   return (
     <div className="space-y-4">
       {report.summary ? (
-        <section className="rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-sm">
-          <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold text-[#172033]">
-            <Icon name="spark" className="h-4 w-4 text-[#5146E5]" /> Summary
+        <section className="rounded-2xl border border-[#E5E7EB] dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm">
+          <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold text-[#172033] dark:text-slate-100">
+            <Icon name="spark" className="h-4 w-4 text-[#5146E5] dark:text-indigo-400" /> Summary
           </h3>
-          <p className="whitespace-pre-wrap text-sm leading-relaxed text-[#172033]">{report.summary}</p>
+          <p className="whitespace-pre-wrap text-sm leading-relaxed text-[#172033] dark:text-slate-100">{report.summary}</p>
           {knowledgeIds.length ? (
             <div className="mt-3 flex flex-wrap items-center gap-1.5">
-              <span className="text-[11px] font-medium uppercase tracking-wide text-[#64748B]">Verified knowledge</span>
+              <span className="text-[11px] font-medium uppercase tracking-wide text-[#64748B] dark:text-slate-400">Verified knowledge</span>
               {knowledgeIds.map((id) => (
-                <span key={id} className="rounded-full bg-indigo-50 px-2 py-0.5 font-mono text-[11px] font-medium text-indigo-700">{id}</span>
+                <span key={id} className="rounded-full bg-indigo-50 dark:bg-indigo-500/15 px-2 py-0.5 font-mono text-[11px] font-medium text-indigo-700 dark:text-indigo-300">{id}</span>
               ))}
             </div>
           ) : null}
@@ -242,18 +242,18 @@ function ResultView({ report }) {
       ) : null}
 
       {requirement ? (
-        <section className="rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-sm">
+        <section className="rounded-2xl border border-[#E5E7EB] dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm">
           <div className="mb-4 flex flex-wrap items-start justify-between gap-2">
-            <h3 className="flex items-center gap-2 text-sm font-semibold text-[#172033]">
-              <Icon name="spark" className="h-4 w-4 text-[#5146E5]" /> IT Requirement
+            <h3 className="flex items-center gap-2 text-sm font-semibold text-[#172033] dark:text-slate-100">
+              <Icon name="spark" className="h-4 w-4 text-[#5146E5] dark:text-indigo-400" /> IT Requirement
             </h3>
             {requirement.priority ? (
-              <span className={`rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${PRIORITY_BADGE[requirement.priority] || 'bg-slate-50 text-slate-600 border-slate-200'}`}>
+              <span className={`rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${PRIORITY_BADGE[requirement.priority] || 'bg-slate-50 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700'}`}>
                 {requirement.priority} priority
               </span>
             ) : null}
           </div>
-          <h4 className="text-base font-semibold text-[#172033]">{requirement.title}</h4>
+          <h4 className="text-base font-semibold text-[#172033] dark:text-slate-100">{requirement.title}</h4>
           <div className="mt-4 space-y-4">
             {requirement.background ? <Field title="Background">{requirement.background}</Field> : null}
             {requirement.objective ? <Field title="Objective">{requirement.objective}</Field> : null}
@@ -264,10 +264,10 @@ function ResultView({ report }) {
             {renderItems('Assumptions', requirement.assumptions)}
             {renderItems('Open questions', requirement.openQuestions)}
             {requirement.knowledgeIds?.length ? (
-              <div className="flex flex-wrap items-center gap-1.5 border-t border-[#E5E7EB] pt-3">
-                <span className="text-[11px] font-medium uppercase tracking-wide text-[#64748B]">Knowledge used</span>
+              <div className="flex flex-wrap items-center gap-1.5 border-t border-[#E5E7EB] dark:border-slate-800 pt-3">
+                <span className="text-[11px] font-medium uppercase tracking-wide text-[#64748B] dark:text-slate-400">Knowledge used</span>
                 {requirement.knowledgeIds.map((id) => (
-                  <span key={id} className="rounded-full bg-indigo-50 px-2 py-0.5 font-mono text-[11px] font-medium text-indigo-700">{id}</span>
+                  <span key={id} className="rounded-full bg-indigo-50 dark:bg-indigo-500/15 px-2 py-0.5 font-mono text-[11px] font-medium text-indigo-700 dark:text-indigo-300">{id}</span>
                 ))}
               </div>
             ) : null}
@@ -276,9 +276,9 @@ function ResultView({ report }) {
       ) : null}
 
       {prompt ? (
-        <section className="rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-sm">
-          <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-[#172033]">
-            <Icon name="spark" className="h-4 w-4 text-[#5146E5]" /> Generated execution prompt
+        <section className="rounded-2xl border border-[#E5E7EB] dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm">
+          <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-[#172033] dark:text-slate-100">
+            <Icon name="spark" className="h-4 w-4 text-[#5146E5] dark:text-indigo-400" /> Generated execution prompt
           </h3>
           <div className="space-y-3">
             {prompt.role ? <Field title="Role">{prompt.role}</Field> : null}
@@ -287,8 +287,8 @@ function ResultView({ report }) {
               <Field title="Policy lock">
                 <ul className="space-y-1">
                   {prompt.policy_lock.map((item, index) => (
-                    <li key={`${item.policy_id}-${index}`} className="rounded-lg bg-[#F7F9FC] px-2.5 py-1.5">
-                      <span className="mr-2 font-mono text-xs font-semibold text-indigo-700">{item.policy_id}</span>
+                    <li key={`${item.policy_id}-${index}`} className="rounded-lg bg-[#F7F9FC] dark:bg-slate-800/60 px-2.5 py-1.5">
+                      <span className="mr-2 font-mono text-xs font-semibold text-indigo-700 dark:text-indigo-300">{item.policy_id}</span>
                       {item.rule}
                     </li>
                   ))}
@@ -305,16 +305,16 @@ function ResultView({ report }) {
       ) : null}
 
       {text && !requirement && (prompt || issues.length === 0) ? (
-        <section className="rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-sm">
-          <h3 className="mb-2 text-sm font-semibold text-[#172033]">{prompt ? 'Rendered prompt' : 'Full analysis'}</h3>
-          <pre className="whitespace-pre-wrap break-words font-sans text-sm leading-relaxed text-[#172033]">{text}</pre>
+        <section className="rounded-2xl border border-[#E5E7EB] dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm">
+          <h3 className="mb-2 text-sm font-semibold text-[#172033] dark:text-slate-100">{prompt ? 'Rendered prompt' : 'Full analysis'}</h3>
+          <pre className="whitespace-pre-wrap break-words font-sans text-sm leading-relaxed text-[#172033] dark:text-slate-100">{text}</pre>
         </section>
       ) : null}
 
       {observations.length ? (
-        <section className="rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-sm">
-          <h3 className="mb-2 text-sm font-semibold text-[#172033]">Observations</h3>
-          <ul className="list-disc space-y-1 pl-5 text-sm text-[#172033]">
+        <section className="rounded-2xl border border-[#E5E7EB] dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm">
+          <h3 className="mb-2 text-sm font-semibold text-[#172033] dark:text-slate-100">Observations</h3>
+          <ul className="list-disc space-y-1 pl-5 text-sm text-[#172033] dark:text-slate-100">
             {observations.map((observation, index) => (
               <li key={index}>{observation}</li>
             ))}
@@ -323,13 +323,13 @@ function ResultView({ report }) {
       ) : null}
 
       {nextActions.length ? (
-        <section className="rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-sm">
-          <h3 className="mb-3 text-sm font-semibold text-[#172033]">Next actions</h3>
+        <section className="rounded-2xl border border-[#E5E7EB] dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm">
+          <h3 className="mb-3 text-sm font-semibold text-[#172033] dark:text-slate-100">Next actions</h3>
           <ul className="space-y-2">
             {nextActions.map((action, index) => (
-              <li key={`${action.label}-${index}`} className="rounded-lg border border-[#E5E7EB] bg-[#F7F9FC] px-3 py-2">
-                <span className="block text-sm font-medium text-[#172033]">{action.label}</span>
-                {action.followUpPrompt ? <span className="mt-0.5 block text-xs text-[#64748B]">{action.followUpPrompt}</span> : null}
+              <li key={`${action.label}-${index}`} className="rounded-lg border border-[#E5E7EB] dark:border-slate-800 bg-[#F7F9FC] dark:bg-slate-800/60 px-3 py-2">
+                <span className="block text-sm font-medium text-[#172033] dark:text-slate-100">{action.label}</span>
+                {action.followUpPrompt ? <span className="mt-0.5 block text-xs text-[#64748B] dark:text-slate-400">{action.followUpPrompt}</span> : null}
               </li>
             ))}
           </ul>
@@ -337,7 +337,7 @@ function ResultView({ report }) {
       ) : null}
 
       {issues.length === 0 && !prompt && !requirement && !text ? (
-        <div className="rounded-2xl border border-dashed border-[#E5E7EB] bg-white p-6 text-center text-sm text-[#64748B]">
+        <div className="rounded-2xl border border-dashed border-[#E5E7EB] dark:border-slate-800 bg-white dark:bg-slate-800/40 p-6 text-center text-sm text-[#64748B] dark:text-slate-400">
           No issues detected.
         </div>
       ) : null}
@@ -353,7 +353,7 @@ function ResultView({ report }) {
                   onClick={() => setFilter(s)}
                   aria-pressed={filter === s}
                   className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${focusRing} ${
-                    filter === s ? 'border-[#2463EB] bg-[#2463EB] text-white' : 'border-[#E5E7EB] bg-white text-[#64748B] hover:border-[#2463EB]/40'
+                    filter === s ? 'border-[#2463EB] bg-[#2463EB] text-white' : 'border-[#E5E7EB] dark:border-slate-800 bg-white dark:bg-slate-900 text-[#64748B] dark:text-slate-400 hover:border-[#2463EB]/40'
                   }`}
                 >
                   {s === 'all' ? 'All' : SEVERITY[s].label} ({counts[s] || 0})
@@ -362,28 +362,28 @@ function ResultView({ report }) {
             )}
             <label className="relative ml-auto w-full sm:w-56">
               <span className="sr-only">Search findings</span>
-              <Icon name="search" className="pointer-events-none absolute left-2.5 top-2 h-4 w-4 text-[#64748B]" />
-              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search findings" className={`w-full rounded-full border border-[#E5E7EB] bg-white py-1.5 pl-8 pr-3 text-sm ${focusRing}`} />
+              <Icon name="search" className="pointer-events-none absolute left-2.5 top-2 h-4 w-4 text-[#64748B] dark:text-slate-400" />
+              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search findings" className={`w-full rounded-full border border-[#E5E7EB] dark:border-slate-700 bg-white dark:bg-slate-900 py-1.5 pl-8 pr-3 text-sm dark:placeholder:text-slate-500 ${focusRing}`} />
             </label>
           </div>
 
           {visible.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-[#E5E7EB] bg-white p-6 text-center text-sm text-[#64748B]">No findings match this filter.</div>
+            <div className="rounded-2xl border border-dashed border-[#E5E7EB] dark:border-slate-800 bg-white dark:bg-slate-800/40 p-6 text-center text-sm text-[#64748B] dark:text-slate-400">No findings match this filter.</div>
           ) : (
             <div className="space-y-3">{visible.map((issue) => <IssueCard key={issue.id} issue={issue} />)}</div>
           )}
 
           {allFiles.length ? (
-            <section className="rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-sm">
-              <h3 className="mb-3 text-sm font-semibold text-[#172033]">Affected areas ({allFiles.length})</h3>
+            <section className="rounded-2xl border border-[#E5E7EB] dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm">
+              <h3 className="mb-3 text-sm font-semibold text-[#172033] dark:text-slate-100">Affected areas ({allFiles.length})</h3>
               <ul className="space-y-2">
                 {allFiles.map(([path, titles]) => (
-                  <li key={path} className="rounded-lg bg-[#F7F9FC] px-3 py-2">
-                    <div className="flex items-center gap-2 font-mono text-xs text-[#172033]">
-                      <Icon name="file" className="h-3.5 w-3.5 text-[#12A7DE]" />
+                  <li key={path} className="rounded-lg bg-[#F7F9FC] dark:bg-slate-800/60 px-3 py-2">
+                    <div className="flex items-center gap-2 font-mono text-xs text-[#172033] dark:text-slate-100">
+                      <Icon name="file" className="h-3.5 w-3.5 text-[#12A7DE] dark:text-sky-400" />
                       <span className="truncate">{path}</span>
                     </div>
-                    <div className="mt-0.5 text-xs text-[#64748B]">{titles.join(' · ')}</div>
+                    <div className="mt-0.5 text-xs text-[#64748B] dark:text-slate-400">{titles.join(' · ')}</div>
                   </li>
                 ))}
               </ul>
@@ -414,7 +414,7 @@ function Message({ message }) {
         {hasReport ? (
           <ResultView report={report} />
         ) : (
-          <div className="whitespace-pre-wrap rounded-2xl border border-[#E5E7EB] bg-white p-4 text-sm leading-relaxed text-[#172033] shadow-sm">
+          <div className="whitespace-pre-wrap rounded-2xl border border-[#E5E7EB] dark:border-slate-800 bg-white dark:bg-slate-900 p-4 text-sm leading-relaxed text-[#172033] dark:text-slate-100 shadow-sm">
             {message.content}
           </div>
         )}
@@ -430,28 +430,28 @@ function HistoryPanel({ open, onClose, items, loading, error, onRetry, activeId,
   return (
     <>
       <div className="absolute inset-0 z-20 bg-slate-900/30 md:hidden" onClick={onClose} aria-hidden="true" />
-      <aside className="absolute inset-y-0 left-0 z-30 flex w-72 shrink-0 flex-col border-r border-[#E5E7EB] bg-white shadow-xl md:static md:z-auto md:shadow-none" aria-label="Conversation history">
+      <aside className="absolute inset-y-0 left-0 z-30 flex w-72 shrink-0 flex-col border-r border-[#E5E7EB] dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xl md:static md:z-auto md:shadow-none" aria-label="Conversation history">
         <div className="flex items-center gap-2 p-3">
           <button type="button" onClick={onNew} className={`flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#2463EB] px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-[#1d52c4] ${focusRing}`}>
             <Icon name="plus" /> New conversation
           </button>
-          <button type="button" onClick={onClose} aria-label="Close history" className={`rounded-lg p-2 text-[#64748B] hover:bg-[#F7F9FC] ${focusRing}`}>
+          <button type="button" onClick={onClose} aria-label="Close history" className={`rounded-lg p-2 text-[#64748B] dark:text-slate-400 hover:bg-[#F7F9FC] dark:hover:bg-slate-800 ${focusRing}`}>
             <Icon name="x" />
           </button>
         </div>
-        <div className="px-4 pb-1 text-xs font-semibold uppercase tracking-wide text-[#64748B]">Conversation history</div>
+        <div className="px-4 pb-1 text-xs font-semibold uppercase tracking-wide text-[#64748B] dark:text-slate-400">Conversation history</div>
         <div className="flex-1 space-y-1 overflow-y-auto px-2 pb-3">
           {loading ? (
-            [0, 1, 2, 3].map((i) => <div key={i} className="mx-1 h-12 animate-pulse rounded-lg bg-[#F7F9FC]" />)
+            [0, 1, 2, 3].map((i) => <div key={i} className="mx-1 h-12 animate-pulse rounded-lg bg-[#F7F9FC] dark:bg-slate-800/60" />)
           ) : error ? (
-            <div className="m-2 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700">
+            <div className="m-2 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
               <p>{error}</p>
-              <button type="button" onClick={onRetry} className={`mt-2 rounded-md border border-red-200 bg-white px-2 py-1 font-medium ${focusRing}`}>
+              <button type="button" onClick={onRetry} className={`mt-2 rounded-md border border-red-200 bg-white dark:bg-slate-900 px-2 py-1 font-medium dark:border-rose-500/30 ${focusRing}`}>
                 Retry
               </button>
             </div>
           ) : items.length === 0 ? (
-            <p className="px-3 py-6 text-center text-sm text-[#64748B]">No conversations yet. Start one and it will appear here.</p>
+            <p className="px-3 py-6 text-center text-sm text-[#64748B] dark:text-slate-400">No conversations yet. Start one and it will appear here.</p>
           ) : (
             items.map((s) => (
               <button
@@ -459,14 +459,14 @@ function HistoryPanel({ open, onClose, items, loading, error, onRetry, activeId,
                 type="button"
                 onClick={() => onSelect(s.id)}
                 aria-current={activeId === s.id ? 'true' : undefined}
-                className={`w-full rounded-lg px-3 py-2 text-left transition-colors ${focusRing} ${activeId === s.id ? 'bg-[#2463EB]/10' : 'hover:bg-[#F7F9FC]'}`}
+                className={`w-full rounded-lg px-3 py-2 text-left transition-colors ${focusRing} ${activeId === s.id ? 'bg-[#2463EB]/10 dark:bg-indigo-500/15' : 'hover:bg-[#F7F9FC] dark:hover:bg-slate-800'}`}
               >
-                <span className="block truncate text-sm font-medium text-[#172033]">{s.title}</span>
-                <span className="mt-0.5 flex items-center gap-1.5 text-xs text-[#64748B]">
+                <span className="block truncate text-sm font-medium text-[#172033] dark:text-slate-100">{s.title}</span>
+                <span className="mt-0.5 flex items-center gap-1.5 text-xs text-[#64748B] dark:text-slate-400">
                   <span className="truncate">{modeLabel(s.mode)}</span>
-                  {s.status ? <span className="shrink-0 rounded bg-[#F7F9FC] px-1.5 py-0.5">{s.status}</span> : null}
+                  {s.status ? <span className="shrink-0 rounded bg-[#F7F9FC] dark:bg-slate-800/60 px-1.5 py-0.5">{s.status}</span> : null}
                 </span>
-                {s.createdAt ? <span className="mt-0.5 flex items-center gap-1 text-[11px] text-[#64748B]"><Icon name="clock" className="h-3 w-3" />{formatTime(s.createdAt)}</span> : null}
+                {s.createdAt ? <span className="mt-0.5 flex items-center gap-1 text-[11px] text-[#64748B] dark:text-slate-400"><Icon name="clock" className="h-3 w-3" />{formatTime(s.createdAt)}</span> : null}
               </button>
             ))
           )}
@@ -490,7 +490,7 @@ function Composer({ text, setText, onSubmit, loading, hasApiKey, hasSession, mod
   }, [text])
 
   const canSend = text.trim().length > 0 && !loading && hasApiKey
-  const selectClass = `max-w-[13rem] truncate rounded-lg border border-[#E5E7EB] bg-white px-2 py-1.5 text-xs text-[#172033] ${focusRing}`
+  const selectClass = `max-w-[13rem] truncate rounded-lg border border-[#E5E7EB] dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs text-[#172033] dark:text-slate-100 ${focusRing}`
 
   return (
     <form
@@ -498,7 +498,7 @@ function Composer({ text, setText, onSubmit, loading, hasApiKey, hasSession, mod
         e.preventDefault()
         if (canSend) onSubmit()
       }}
-      className="w-full rounded-3xl border border-[#E5E7EB] bg-white p-3 shadow-lg shadow-slate-200/60 transition-colors focus-within:border-[#2463EB]/50"
+      className="w-full rounded-3xl border border-[#E5E7EB] dark:border-slate-800 bg-white dark:bg-slate-900 p-3 shadow-lg shadow-slate-200/60 dark:shadow-slate-950/40 transition-colors focus-within:border-[#2463EB]/50"
     >
       <label htmlFor="solve-ai-prompt" className="sr-only">
         Message Solve AI
@@ -516,13 +516,13 @@ function Composer({ text, setText, onSubmit, loading, hasApiKey, hasSession, mod
           }
         }}
         placeholder={hasSession ? 'Ask a follow-up question...' : 'Talk about CheckinMe, a problem, or a new idea...'}
-        className="max-h-52 w-full resize-none border-0 bg-transparent px-2 py-2 text-sm text-[#172033] placeholder-[#64748B] outline-none"
+        className="max-h-52 w-full resize-none border-0 bg-transparent px-2 py-2 text-sm text-[#172033] dark:text-slate-100 placeholder-[#64748B] dark:placeholder:text-slate-500 outline-none"
       />
 
       {files.length ? (
         <div className="flex flex-wrap gap-2 px-2 pb-2">
           {files.map((f, i) => (
-            <span key={`${f.name}-${i}`} className="inline-flex items-center gap-1 rounded-full bg-[#F7F9FC] px-2.5 py-1 text-xs text-[#172033]">
+            <span key={`${f.name}-${i}`} className="inline-flex items-center gap-1 rounded-full bg-[#F7F9FC] dark:bg-slate-800/60 px-2.5 py-1 text-xs text-[#172033] dark:text-slate-100">
               <Icon name="file" className="h-3 w-3" />
               <span className="max-w-[9rem] truncate">{f.name}</span>
               <button type="button" aria-label={`Remove ${f.name}`} onClick={() => setFiles(files.filter((_, n) => n !== i))} className={`rounded-full ${focusRing}`}>
@@ -535,7 +535,7 @@ function Composer({ text, setText, onSubmit, loading, hasApiKey, hasSession, mod
 
       <div className="flex flex-wrap items-center gap-2">
         <input ref={fileRef} type="file" multiple hidden onChange={(e) => setFiles([...files, ...Array.from(e.target.files || [])])} />
-        <button type="button" onClick={() => fileRef.current?.click()} aria-label="Attach files" className={`rounded-full p-2 text-[#64748B] transition-colors hover:bg-[#F7F9FC] hover:text-[#172033] ${focusRing}`}>
+        <button type="button" onClick={() => fileRef.current?.click()} aria-label="Attach files" className={`rounded-full p-2 text-[#64748B] dark:text-slate-400 transition-colors hover:bg-[#F7F9FC] dark:hover:bg-slate-800 hover:text-[#172033] dark:hover:text-slate-100 ${focusRing}`}>
           <Icon name="clip" className="h-5 w-5" />
         </button>
 
@@ -712,7 +712,7 @@ export default function Ai_Analyze() {
         savedApiKey={savedApiKey}
       />
       {!hasApiKey ? (
-        <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800" role="status">
+        <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300" role="status">
           Add your Gemini API key to run analysis
         </p>
       ) : null}
@@ -735,20 +735,20 @@ export default function Ai_Analyze() {
   )
 
   return (
-    <div className="relative flex h-full w-full overflow-hidden bg-[#F7F9FC] font-sans text-[#172033]">
+    <div className="relative flex h-full w-full overflow-hidden bg-[#F7F9FC] dark:bg-slate-950 font-sans text-[#172033] dark:text-slate-100">
       <HistoryPanel open={panelOpen} onClose={() => setPanelOpen(false)} items={history} loading={historyLoading} error={historyError} onRetry={loadHistory} activeId={sessionId} onSelect={openSession} onNew={newConversation} />
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center gap-2 border-b border-[#E5E7EB] bg-white px-4 py-2.5">
+        <header className="flex items-center gap-2 border-b border-[#E5E7EB] dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-2.5">
           {!panelOpen ? (
-            <button type="button" onClick={() => setPanelOpen(true)} aria-label="Open conversation history" className={`rounded-lg p-2 text-[#64748B] hover:bg-[#F7F9FC] ${focusRing}`}>
+            <button type="button" onClick={() => setPanelOpen(true)} aria-label="Open conversation history" className={`rounded-lg p-2 text-[#64748B] dark:text-slate-400 hover:bg-[#F7F9FC] dark:hover:bg-slate-800 ${focusRing}`}>
               <Icon name="menu" className="h-5 w-5" />
             </button>
           ) : null}
           <h1 className="text-sm font-semibold">Solve AI</h1>
-          <span className="hidden text-xs text-[#64748B] sm:inline">CheckinMe Business Assistant</span>
+          <span className="hidden text-xs text-[#64748B] dark:text-slate-400 sm:inline">CheckinMe Business Assistant</span>
           {sessionId != null ? (
-            <button type="button" onClick={newConversation} className={`ml-auto inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] px-3 py-1.5 text-xs font-medium text-[#172033] hover:bg-[#F7F9FC] ${focusRing}`}>
+            <button type="button" onClick={newConversation} className={`ml-auto inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] dark:border-slate-800 px-3 py-1.5 text-xs font-medium text-[#172033] dark:text-slate-100 hover:bg-[#F7F9FC] dark:hover:bg-slate-800 ${focusRing}`}>
               <Icon name="plus" className="h-3.5 w-3.5" /> New conversation
             </button>
           ) : null}
@@ -762,16 +762,16 @@ export default function Ai_Analyze() {
                   <Icon name="spark" className="h-6 w-6" />
                 </div>
                 <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Solve AI</h2>
-                <p className="mx-auto mt-2 max-w-xl text-sm text-[#64748B]">
+                <p className="mx-auto mt-2 max-w-xl text-sm text-[#64748B] dark:text-slate-400">
                   Tell me about your concerns, problems, or new feature ideas for the CheckinMe System.
                 </p>
               </div>
 
-              <div className="mb-5 flex gap-3 rounded-2xl border border-[#E5E7EB] bg-white p-4 shadow-sm">
+              <div className="mb-5 flex gap-3 rounded-2xl border border-[#E5E7EB] dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm">
                 <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#5146E5] to-[#12A7DE] text-white">
                   <Icon name="spark" className="h-4 w-4" />
                 </div>
-                <p className="whitespace-pre-wrap text-sm leading-relaxed text-[#172033]">{greeting}</p>
+                <p className="whitespace-pre-wrap text-sm leading-relaxed text-[#172033] dark:text-slate-100">{greeting}</p>
               </div>
 
               <div className="mb-4">{apiKeyPanel}</div>
@@ -784,10 +784,10 @@ export default function Ai_Analyze() {
                     type="button"
                     onClick={() => setMode(m.id)}
                     aria-pressed={mode === m.id}
-                    className={`rounded-2xl border p-3 text-left transition-all hover:-translate-y-0.5 hover:shadow-md ${focusRing} ${mode === m.id ? 'border-[#2463EB] bg-[#2463EB]/5' : 'border-[#E5E7EB] bg-white'}`}
+                    className={`rounded-2xl border p-3 text-left transition-all hover:-translate-y-0.5 hover:shadow-md ${focusRing} ${mode === m.id ? 'border-[#2463EB] bg-[#2463EB]/5 dark:bg-indigo-500/15' : 'border-[#E5E7EB] dark:border-slate-800 bg-white dark:bg-slate-900'}`}
                   >
                     <span className="block text-sm font-medium">{m.label}</span>
-                    <span className="mt-0.5 block text-xs text-[#64748B]">{m.hint}</span>
+                    <span className="mt-0.5 block text-xs text-[#64748B] dark:text-slate-400">{m.hint}</span>
                   </button>
                 ))}
               </div>
@@ -801,7 +801,7 @@ export default function Ai_Analyze() {
                       setMode(suggestion.mode)
                       setText(suggestion.text)
                     }}
-                    className={`rounded-full border border-[#E5E7EB] bg-white px-3 py-1.5 text-xs text-[#64748B] transition-colors hover:border-[#2463EB]/40 hover:text-[#172033] ${focusRing}`}
+                    className={`rounded-full border border-[#E5E7EB] dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs text-[#64748B] dark:text-slate-400 transition-colors hover:border-[#2463EB]/40 hover:text-[#172033] dark:hover:text-slate-100 ${focusRing}`}
                   >
                     {suggestion.label}
                   </button>
@@ -818,18 +818,18 @@ export default function Ai_Analyze() {
                 ))}
 
                 {loading ? (
-                  <div className="flex items-center gap-3 text-sm text-[#64748B]" aria-live="polite">
+                  <div className="flex items-center gap-3 text-sm text-[#64748B] dark:text-slate-400" aria-live="polite">
                     <Spinner /> Solve AI is thinking...
                   </div>
                 ) : null}
 
                 {status === 'error' ? (
-                  <div className="flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700" role="alert">
+                  <div className="flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300" role="alert">
                     <Icon name="alert" className="mt-0.5 h-4 w-4 shrink-0" />
                     <div className="min-w-0 flex-1">
                       <p className="break-words">{error}</p>
                       {canRetry ? (
-                        <button type="button" onClick={() => run(lastRequest.current)} className={`mt-2 rounded-lg border border-red-200 bg-white px-3 py-1 font-medium ${focusRing}`}>
+                        <button type="button" onClick={() => run(lastRequest.current)} className={`mt-2 rounded-lg border border-red-200 bg-white dark:bg-slate-900 px-3 py-1 font-medium dark:border-rose-500/30 ${focusRing}`}>
                           Retry
                         </button>
                       ) : null}
@@ -840,7 +840,7 @@ export default function Ai_Analyze() {
               </div>
             </div>
 
-            <div className="border-t border-[#E5E7EB] bg-[#F7F9FC] px-4 py-3">
+            <div className="border-t border-[#E5E7EB] dark:border-slate-800 bg-[#F7F9FC] dark:bg-slate-950 px-4 py-3">
               <div className="mx-auto w-full max-w-3xl space-y-3">
                 {apiKeyPanel}
                 {composer}

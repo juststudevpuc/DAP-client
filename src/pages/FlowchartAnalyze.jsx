@@ -43,7 +43,7 @@ const THEME_STYLES = {
 };
 
 const FIELD_CLASS =
-  "mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100";
+  "mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:placeholder:text-slate-500 dark:focus:ring-indigo-500/20";
 const TEXTAREA_CLASS = `${FIELD_CLASS} min-h-20 resize-y leading-5`;
 
 function renderFormattedText(text) {
@@ -84,7 +84,7 @@ function EditableText({ value, onSave, className = "", multiline = false }) {
       <Input
         autoFocus
         aria-label="Edit flowchart text"
-        className={`w-full rounded-md border border-indigo-300 bg-white px-2 py-1 text-sm text-slate-800 outline-none ring-2 ring-indigo-100 ${className}`}
+        className={`w-full rounded-md border border-indigo-300 dark:border-indigo-500/50 bg-white dark:bg-slate-800 px-2 py-1 text-sm text-slate-800 dark:text-slate-100 outline-none ring-2 ring-indigo-100 dark:ring-indigo-500/20 ${className}`}
         onBlur={save}
         onChange={(event) => setDraft(event.target.value)}
         onKeyDown={(event) => {
@@ -106,7 +106,7 @@ function EditableText({ value, onSave, className = "", multiline = false }) {
 
   return (
     <button
-      className={`cursor-text rounded-md text-left outline-none transition hover:ring-2 hover:ring-indigo-200 focus-visible:ring-2 focus-visible:ring-indigo-300 ${className}`}
+      className={`cursor-text rounded-md text-left outline-none transition hover:ring-2 hover:ring-indigo-200 dark:hover:ring-indigo-500/40 focus-visible:ring-2 focus-visible:ring-indigo-300 dark:focus-visible:ring-indigo-500/50 ${className}`}
       onClick={() => {
         cancelEdit.current = false;
         setDraft(value);
@@ -125,7 +125,7 @@ function FlowchartLane({ lane, laneIndex, onEdit, className = "" }) {
 
   return (
     <section
-      className={`overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm ${className}`}
+      className={`overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm ${className}`}
     >
       <header className={`${theme.header} flex items-center gap-2 px-4 py-3 text-white`}>
         <Workflow aria-hidden="true" className="h-4 w-4 shrink-0" />
@@ -154,7 +154,7 @@ function FlowchartLane({ lane, laneIndex, onEdit, className = "" }) {
                 />
               </div>
             ) : step.type === "decision" ? (
-              <div className="w-full rounded-xl border border-amber-400 bg-amber-50 px-3 py-3 text-center text-sm font-semibold text-amber-900">
+              <div className="w-full rounded-xl border border-amber-400 bg-amber-50 px-3 py-3 text-center text-sm font-semibold text-amber-900 dark:border-amber-500/50 dark:bg-amber-500/10 dark:text-amber-200">
                 <EditableText
                   className="mx-auto"
                   onSave={(value) =>
@@ -164,7 +164,7 @@ function FlowchartLane({ lane, laneIndex, onEdit, className = "" }) {
                 />
               </div>
             ) : (
-              <div className="w-full rounded-xl border border-gray-300 bg-white px-3 py-3 text-center text-sm leading-5 text-slate-700">
+              <div className="w-full rounded-xl border border-gray-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-3 text-center text-sm leading-5 text-slate-700 dark:text-slate-300">
                 <EditableText
                   className="mx-auto"
                   onSave={(value) =>
@@ -180,7 +180,7 @@ function FlowchartLane({ lane, laneIndex, onEdit, className = "" }) {
               <div className="mt-2 grid w-full grid-cols-2 gap-2">
                 {step.branches.map((branch, branchIndex) => (
                   <div
-                    className="rounded-lg border border-slate-200 bg-white px-2 py-2 text-center text-xs leading-4 text-slate-600 shadow-sm"
+                    className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2 py-2 text-center text-xs leading-4 text-slate-600 dark:text-slate-300 shadow-sm"
                     key={`${laneIndex}-${stepIndex}-branch-${branchIndex}`}
                   >
                     <EditableText
@@ -204,7 +204,7 @@ function FlowchartLane({ lane, laneIndex, onEdit, className = "" }) {
             {stepIndex < lane.steps.length - 1 && (
               <ArrowDown
                 aria-hidden="true"
-                className="my-2 h-4 w-4 text-slate-400"
+                className="my-2 h-4 w-4 text-slate-400 dark:text-slate-500"
               />
             )}
           </div>
@@ -216,16 +216,16 @@ function FlowchartLane({ lane, laneIndex, onEdit, className = "" }) {
 
 function AnalysisCard({ title, items, theme }) {
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+    <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm">
       <div className="flex items-center gap-2">
         <span className={`h-2.5 w-2.5 rounded-full ${theme}`} />
-        <h3 className="text-sm font-semibold text-slate-900">{title}</h3>
+        <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">{title}</h3>
       </div>
       {items.length > 0 ? (
         <ul className="mt-4 space-y-3">
           {items.map((item, index) => (
             <li
-              className="flex gap-2.5 text-sm leading-5 text-slate-600"
+              className="flex gap-2.5 text-sm leading-5 text-slate-600 dark:text-slate-300"
               key={`${index}-${item}`}
             >
               <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-slate-400" />
@@ -234,7 +234,7 @@ function AnalysisCard({ title, items, theme }) {
           ))}
         </ul>
       ) : (
-        <p className="mt-4 text-sm text-slate-500">No items to show yet.</p>
+        <p className="mt-4 text-sm text-slate-500 dark:text-slate-400">No items to show yet.</p>
       )}
     </section>
   );
@@ -474,34 +474,34 @@ export default function FlowchartAnalyze() {
   };
 
   return (
-    <div className="min-h-full bg-slate-50 p-4 sm:p-6">
+    <div className="min-h-full bg-slate-50 p-4 text-slate-900 sm:p-6 dark:bg-slate-950 dark:text-slate-100">
       <div className="mx-auto max-w-[1600px]">
         <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-100 text-indigo-700">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-100 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">
               <Workflow aria-hidden="true" className="h-5 w-5" />
             </div>
             <div>
-              <h1 className="text-lg font-semibold text-slate-900">
+              <h1 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
                 Flowchart Analyze
               </h1>
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-slate-500 dark:text-slate-400">
                 Map a feature from request to release.
               </p>
             </div>
           </div>
-          <span className="rounded-full border border-indigo-100 bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700">
+          <span className="rounded-full border border-indigo-100 dark:border-indigo-500/30 bg-indigo-50 dark:bg-indigo-500/15 px-3 py-1 text-xs font-medium text-indigo-700 dark:text-indigo-300">
             Interactive workspace
           </span>
         </header>
 
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(300px,7fr)_minmax(0,13fr)]">
-          <aside className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          <aside className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm sm:p-6">
             <div className="mb-5">
-              <h2 className="text-base font-semibold text-slate-900">
+              <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
                 Feature brief
               </h2>
-              <p className="mt-1 text-sm text-slate-500">
+              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                 Describe the workflow you want to map.
               </p>
             </div>
@@ -517,7 +517,7 @@ export default function FlowchartAnalyze() {
 
               <div>
                 <label
-                  className="text-sm font-medium text-slate-700"
+                  className="text-sm font-medium text-slate-700 dark:text-slate-300"
                   htmlFor="feature-title"
                 >
                   Feature Title
@@ -534,11 +534,11 @@ export default function FlowchartAnalyze() {
 
               <div>
                 <label
-                  className="text-sm font-medium text-slate-700"
+                  className="text-sm font-medium text-slate-700 dark:text-slate-300"
                   htmlFor="project-subtitle"
                 >
                   Project / Module Subtitle{" "}
-                  <span className="font-normal text-slate-400">(optional)</span>
+                  <span className="font-normal text-slate-400 dark:text-slate-500">(optional)</span>
                 </label>
                 <input
                   className={FIELD_CLASS}
@@ -551,7 +551,7 @@ export default function FlowchartAnalyze() {
 
               <div>
                 <label
-                  className="text-sm font-medium text-slate-700"
+                  className="text-sm font-medium text-slate-700 dark:text-slate-300"
                   htmlFor="purpose"
                 >
                   Purpose &amp; Goal
@@ -567,7 +567,7 @@ export default function FlowchartAnalyze() {
 
               <div>
                 <label
-                  className="text-sm font-medium text-slate-700"
+                  className="text-sm font-medium text-slate-700 dark:text-slate-300"
                   htmlFor="constraints"
                 >
                   Problems / Constraints
@@ -583,7 +583,7 @@ export default function FlowchartAnalyze() {
 
               <div>
                 <label
-                  className="text-sm font-medium text-slate-700"
+                  className="text-sm font-medium text-slate-700 dark:text-slate-300"
                   htmlFor="ideas"
                 >
                   Ideas / Solutions / Steps
@@ -595,14 +595,14 @@ export default function FlowchartAnalyze() {
                   placeholder={"Enter one step per line\n1. Review request\n2. Approve access"}
                   value={form.ideas}
                 />
-                <p className="mt-1 text-xs text-slate-400">
+                <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">
                   Use a new line or semicolon between steps.
                 </p>
               </div>
 
               <div>
                 <label
-                  className="text-sm font-medium text-slate-700"
+                  className="text-sm font-medium text-slate-700 dark:text-slate-300"
                   htmlFor="roles"
                 >
                   Target Platforms / Roles
@@ -614,13 +614,13 @@ export default function FlowchartAnalyze() {
                   placeholder="Portal Admin, Mobile App, Backend"
                   value={form.roles}
                 />
-                <p className="mt-1 text-xs text-slate-400">
+                <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">
                   Separate platforms or roles with commas.
                 </p>
               </div>
 
               <button
-                className="flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-200 disabled:cursor-wait disabled:opacity-70"
+                className="flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-200 dark:focus-visible:ring-indigo-500/30 disabled:cursor-wait disabled:opacity-70"
                 disabled={isGenerating}
                 type="submit"
               >
@@ -639,15 +639,15 @@ export default function FlowchartAnalyze() {
             </form>
           </aside>
 
-          <main className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-4 py-3 sm:px-5">
-              <div className="flex items-center gap-1 rounded-lg bg-slate-100 p-1">
+          <main className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 px-4 py-3 sm:px-5">
+              <div className="flex items-center gap-1 rounded-lg bg-slate-100 dark:bg-slate-800 p-1">
                 <button
                   aria-pressed={activeTab === "flowchart"}
                   className={`rounded-md px-3 py-2 text-sm font-medium transition ${
                     activeTab === "flowchart"
-                      ? "bg-white text-slate-900 shadow-sm"
-                      : "text-slate-500 hover:text-slate-700"
+                      ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 shadow-sm"
+                      : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
                   }`}
                   onClick={() => setActiveTab("flowchart")}
                   type="button"
@@ -658,8 +658,8 @@ export default function FlowchartAnalyze() {
                   aria-pressed={activeTab === "analysis"}
                   className={`rounded-md px-3 py-2 text-sm font-medium transition ${
                     activeTab === "analysis"
-                      ? "bg-white text-slate-900 shadow-sm"
-                      : "text-slate-500 hover:text-slate-700"
+                      ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100 shadow-sm"
+                      : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
                   }`}
                   onClick={() => setActiveTab("analysis")}
                   type="button"
@@ -669,20 +669,20 @@ export default function FlowchartAnalyze() {
               </div>
               <div className="flex items-center gap-2">
                 <button
-                  className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-60"
+                  className="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 transition hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-60"
                   disabled={!flowchart || isExporting}
                   onClick={downloadPng}
                   type="button"
                 >
                   {isExporting ? (
-                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-slate-300 border-t-indigo-600" />
+                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-slate-300 dark:border-slate-600 border-t-indigo-600 dark:border-t-indigo-400" />
                   ) : (
                     <Download aria-hidden="true" className="h-4 w-4" />
                   )}
                   {isExporting ? "Exporting…" : "Download PNG"}
                 </button>
                 <button
-                  className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-50"
+                  className="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 transition hover:bg-slate-50 dark:hover:bg-slate-800"
                   onClick={resetWorkspace}
                   type="button"
                 >
@@ -694,7 +694,7 @@ export default function FlowchartAnalyze() {
 
             {errorMessage && (
               <div
-                className="mx-4 mt-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700 sm:mx-5"
+                className="mx-4 mt-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300 sm:mx-5"
                 role="alert"
               >
                 {errorMessage}
@@ -708,7 +708,7 @@ export default function FlowchartAnalyze() {
               {flowchart && (
                 <div
                   aria-label="Flowchart pages"
-                  className="flex items-center gap-2 overflow-x-auto border-b border-slate-200 px-4 py-2 sm:px-5"
+                  className="flex items-center gap-2 overflow-x-auto border-b border-slate-200 dark:border-slate-800 px-4 py-2 sm:px-5"
                 >
                   {flowchart.pages.map((page, pageIndex) => {
                     const pageName =
@@ -722,8 +722,8 @@ export default function FlowchartAnalyze() {
                           aria-pressed={activePageIndex === pageIndex}
                           className={`rounded-lg px-3 py-2 text-sm font-medium transition ${
                             activePageIndex === pageIndex
-                              ? "bg-indigo-50 text-indigo-700"
-                              : "text-slate-500 hover:bg-slate-100 hover:text-slate-700"
+                              ? "bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300"
+                              : "text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200"
                           }`}
                           onClick={() => setActivePageIndex(pageIndex)}
                           type="button"
@@ -732,7 +732,7 @@ export default function FlowchartAnalyze() {
                         </button>
                         <button
                           aria-label={`Delete ${pageName}`}
-                          className="rounded p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600 disabled:cursor-not-allowed disabled:opacity-40"
+                          className="rounded p-1 text-slate-400 dark:text-slate-500 hover:bg-rose-50 dark:hover:bg-rose-500/10 hover:text-rose-600 dark:hover:text-rose-400 disabled:cursor-not-allowed disabled:opacity-40"
                           disabled={flowchart.pages.length === 1}
                           onClick={() => deletePage(pageIndex)}
                           type="button"
@@ -743,7 +743,7 @@ export default function FlowchartAnalyze() {
                     );
                   })}
                   <button
-                    className="shrink-0 rounded-lg border border-dashed border-slate-300 px-3 py-2 text-sm font-medium text-slate-600 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
+                    className="shrink-0 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 px-3 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 transition hover:border-indigo-300 dark:hover:border-indigo-500/50 hover:bg-indigo-50 dark:hover:bg-indigo-500/15 hover:text-indigo-700 dark:hover:text-indigo-300"
                     onClick={addPage}
                     type="button"
                   >
@@ -752,21 +752,21 @@ export default function FlowchartAnalyze() {
                 </div>
               )}
               <div
-                className="min-h-[520px] bg-slate-50 p-4 sm:p-6"
+                className="min-h-[520px] bg-slate-50 dark:bg-slate-950 p-4 sm:p-6"
                 ref={flowchartRef}
               >
                 {flowchart && activePage ? (
                   <>
                     <div className="mb-6 text-center">
-                      <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-medium text-slate-500 shadow-sm ring-1 ring-slate-200">
+                      <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-white dark:bg-slate-900 px-3 py-1 text-xs font-medium text-slate-500 dark:text-slate-400 shadow-sm ring-1 ring-slate-200 dark:ring-slate-800">
                         <FileImage aria-hidden="true" className="h-3.5 w-3.5" />
                         System &amp; Feature Flow
                       </div>
-                      <h2 className="text-xl font-semibold text-slate-900">
+                      <h2 className="text-xl font-semibold text-slate-900 dark:text-slate-100">
                         {activePage.title || activePage.name || flowchart.title}
                       </h2>
                       {(activePage.subtitle || flowchart.subtitle) && (
-                        <p className="mt-1 text-sm text-slate-500">
+                        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                           {activePage.subtitle || flowchart.subtitle}
                         </p>
                       )}
@@ -791,23 +791,23 @@ export default function FlowchartAnalyze() {
                         ))}
                       </div>
                     ) : (
-                      <p className="py-12 text-center text-sm text-slate-500">
+                      <p className="py-12 text-center text-sm text-slate-500 dark:text-slate-400">
                         This page has no lanes yet.
                       </p>
                     )}
-                    <p className="mt-5 text-center text-xs text-slate-400">
+                    <p className="mt-5 text-center text-xs text-slate-400 dark:text-slate-500">
                       Click any lane or step label to edit it.
                     </p>
                   </>
                 ) : (
                   <div className="flex min-h-[472px] flex-col items-center justify-center px-6 text-center">
-                    <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-100 text-indigo-600">
+                    <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-100 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400">
                       <Workflow aria-hidden="true" className="h-6 w-6" />
                     </div>
-                    <h2 className="text-base font-semibold text-slate-800">
+                    <h2 className="text-base font-semibold text-slate-800 dark:text-slate-100">
                       Your flowchart will appear here
                     </h2>
-                    <p className="mt-2 max-w-sm text-sm leading-6 text-slate-500">
+                    <p className="mt-2 max-w-sm text-sm leading-6 text-slate-500 dark:text-slate-400">
                       Submit the feature brief to generate a flowchart and
                       analysis with Gemini.
                     </p>
@@ -817,12 +817,12 @@ export default function FlowchartAnalyze() {
             </div>
 
             {activeTab === "analysis" && flowchart && (
-              <div className="min-h-[520px] space-y-4 bg-slate-50 p-4 sm:p-6">
+              <div className="min-h-[520px] space-y-4 bg-slate-50 dark:bg-slate-950 p-4 sm:p-6">
                 <div className="mb-5">
-                  <h2 className="text-lg font-semibold text-slate-900">
+                  <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
                     AI Analysis
                   </h2>
-                  <p className="mt-1 text-sm text-slate-500">
+                  <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                     Review potential risks, edge cases, and implementation tasks.
                   </p>
                 </div>
@@ -844,11 +844,11 @@ export default function FlowchartAnalyze() {
               </div>
             )}
             {activeTab === "analysis" && !flowchart && (
-              <div className="flex min-h-[520px] flex-col items-center justify-center bg-slate-50 px-6 text-center">
-                <h2 className="text-base font-semibold text-slate-800">
+              <div className="flex min-h-[520px] flex-col items-center justify-center bg-slate-50 dark:bg-slate-950 px-6 text-center">
+                <h2 className="text-base font-semibold text-slate-800 dark:text-slate-100">
                   No analysis available yet
                 </h2>
-                <p className="mt-2 max-w-sm text-sm leading-6 text-slate-500">
+                <p className="mt-2 max-w-sm text-sm leading-6 text-slate-500 dark:text-slate-400">
                   Generate a flowchart first to see the Gemini analysis.
                 </p>
               </div>

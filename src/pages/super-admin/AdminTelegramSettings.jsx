@@ -58,26 +58,26 @@ export const AdminTelegramSettings = () => {
   };
 
   if (loading) {
-    return <div className="p-6 text-xs text-gray-500">Loading settings...</div>;
+    return <div className="p-6 text-xs text-gray-500 dark:text-slate-400">Loading settings...</div>;
   }
 
   return (
-    <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 max-w-xl space-y-4">
+    <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-sm border border-gray-100 dark:border-slate-800 max-w-xl space-y-4">
       <div>
-        <h3 className="text-base font-bold text-gray-900">
+        <h3 className="text-base font-bold text-gray-900 dark:text-slate-100">
           🤖 Telegram Bot Automated Reminders
         </h3>
-        <p className="text-xs text-gray-500 mt-0.5">
+        <p className="text-xs text-gray-500 dark:text-slate-400 mt-0.5">
           Master switch to control automated evening alerts for users who haven't completed their daily metrics.
         </p>
       </div>
 
-      <div className="flex items-center justify-between p-4 bg-gray-50/70 border border-gray-200/80 rounded-xl">
+      <div className="flex items-center justify-between p-4 bg-gray-50/70 dark:bg-slate-800/40 border border-gray-200/80 dark:border-slate-700 rounded-xl">
         <div>
-          <span className="block font-bold text-xs text-gray-800 uppercase tracking-wider">
+          <span className="block font-bold text-xs text-gray-800 dark:text-slate-200 uppercase tracking-wider">
             Daily Reminders Sweep
           </span>
-          <span className="text-[11px] text-gray-500">
+          <span className="text-[11px] text-gray-500 dark:text-slate-400">
             {autoAlertsEnabled ? "Currently Active (Runs daily at 6:00 PM)" : "Currently Disabled globally"}
           </span>
         </div>
@@ -91,7 +91,7 @@ export const AdminTelegramSettings = () => {
             disabled={toggling}
             className="sr-only peer"
           />
-          <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600 disabled:opacity-50"></div>
+          <div className="w-11 h-6 bg-gray-200 dark:bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 dark:after:border-slate-600 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600 disabled:opacity-50"></div>
         </label>
       </div>
     </div>

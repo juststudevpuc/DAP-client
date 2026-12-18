@@ -168,16 +168,16 @@ export const SendWeeklyModal = ({ isOpen, onClose, onSend }) => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
-      <div className="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 space-y-5 animate-in fade-in zoom-in-95 duration-200">
+      <div className="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 space-y-5 animate-in fade-in zoom-in-95 duration-200 dark:bg-slate-900">
         
-        <div className="flex items-center justify-between border-b border-gray-100 pb-3">
-          <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wider flex items-center gap-2">
+        <div className="flex items-center justify-between border-b border-gray-100 pb-3 dark:border-slate-800">
+          <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wider flex items-center gap-2 dark:text-slate-100">
             <span>📤</span> Send Weekly Plan to Telegram
           </h3>
           <button 
             onClick={onClose}
             disabled={loading}
-            className="text-gray-400 hover:text-gray-600 text-sm font-bold px-2 py-1 rounded-lg disabled:opacity-40"
+            className="text-gray-400 hover:text-gray-600 text-sm font-bold px-2 py-1 rounded-lg disabled:opacity-40 dark:text-slate-500 dark:hover:text-slate-300"
           >
             ✕
           </button>
@@ -186,14 +186,14 @@ export const SendWeeklyModal = ({ isOpen, onClose, onSend }) => {
         <div className="space-y-4 text-xs">
           {/* Week Selection */}
           <div>
-            <label className="block font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+            <label className="block font-bold text-gray-700 uppercase tracking-wider mb-1.5 dark:text-slate-300">
               Select Week Number
             </label>
             <select
               value={selectedWeek}
               onChange={(e) => setSelectedWeek(e.target.value)}
               disabled={loading}
-              className="w-full border border-gray-200 rounded-xl p-2.5 bg-gray-50 font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-60"
+              className="w-full border border-gray-200 rounded-xl p-2.5 bg-gray-50 font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:[&>option]:bg-slate-900"
             >
               <option value={1}>(1st) Week 1</option>
               <option value={2}>(2nd) Week 2</option>
@@ -205,14 +205,14 @@ export const SendWeeklyModal = ({ isOpen, onClose, onSend }) => {
 
           {/* Month Selection */}
           <div>
-            <label className="block font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+            <label className="block font-bold text-gray-700 uppercase tracking-wider mb-1.5 dark:text-slate-300">
               Select Month
             </label>
             <select
               value={selectedMonth}
               onChange={(e) => setSelectedMonth(e.target.value)}
               disabled={loading}
-              className="w-full border border-gray-200 rounded-xl p-2.5 bg-gray-50 font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-60"
+              className="w-full border border-gray-200 rounded-xl p-2.5 bg-gray-50 font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:[&>option]:bg-slate-900"
             >
               <option value={1}>January</option>
               <option value={2}>February</option>
@@ -230,8 +230,8 @@ export const SendWeeklyModal = ({ isOpen, onClose, onSend }) => {
           </div>
 
           {/* Preview Caption Box */}
-          <div className="p-3 bg-blue-50/70 border border-blue-100 rounded-xl text-blue-900">
-            <span className="font-bold block text-[10px] text-blue-500 uppercase tracking-wider mb-0.5">
+          <div className="p-3 bg-blue-50/70 border border-blue-100 rounded-xl text-blue-900 dark:bg-blue-500/15 dark:border-blue-500/30 dark:text-blue-200">
+            <span className="font-bold block text-[10px] text-blue-500 uppercase tracking-wider mb-0.5 dark:text-blue-300">
               Generated Telegram Caption Preview:
             </span>
             <span className="font-semibold text-xs">
@@ -240,12 +240,12 @@ export const SendWeeklyModal = ({ isOpen, onClose, onSend }) => {
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-3 pt-2 border-t border-gray-100">
+        <div className="flex items-center justify-end gap-3 pt-2 border-t border-gray-100 dark:border-slate-800">
           <button
             type="button"
             onClick={onClose}
             disabled={loading}
-            className="px-4 py-2 rounded-xl border border-gray-200 text-gray-600 font-semibold hover:bg-gray-50 transition-colors disabled:opacity-50"
+            className="px-4 py-2 rounded-xl border border-gray-200 text-gray-600 font-semibold hover:bg-gray-50 transition-colors disabled:opacity-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
           >
             Cancel
           </button>

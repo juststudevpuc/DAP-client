@@ -38,11 +38,11 @@ export function Landing() {
       <section className="relative overflow-hidden pt-24 pb-32 lg:pt-36">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
           <div className="mx-auto max-w-3xl">
-            <h1 className="text-5xl font-extrabold tracking-tight text-slate-900 sm:text-6xl mb-6">
+            <h1 className="text-5xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100 sm:text-6xl mb-6">
               Master your team's{" "}
-              <span className="text-blue-600">daily actions</span>
+              <span className="text-blue-600 dark:text-blue-400">daily actions</span>
             </h1>
-            <p className="text-lg text-slate-600 mb-10 leading-relaxed">
+            <p className="text-lg text-slate-600 dark:text-slate-300 mb-10 leading-relaxed">
               The all-in-one platform for tracking attendance, organizing
               training systems, and accelerating team accountability without
               the micromanagement.
@@ -58,8 +58,8 @@ export function Landing() {
               </Link>
               
               {/* Trust Badge with Live User Count */}
-              <div className="mt-6 flex items-center justify-center gap-2 text-sm text-slate-500 font-medium">
-                <Users className="h-4 w-4 text-blue-600" />
+              <div className="mt-6 flex items-center justify-center gap-2 text-sm text-slate-500 dark:text-slate-400 font-medium">
+                <Users className="h-4 w-4 text-blue-600 dark:text-blue-400" />
                 <span>
                   Join {isLoading ? "..." : totalUsers.toLocaleString()} professionals already using SOLVE
                 </span>
@@ -69,20 +69,20 @@ export function Landing() {
 
           {/* Dashboard Mockup */}
           <div className="mt-16 sm:mt-24 relative mx-auto max-w-5xl">
-            <div className="rounded-2xl border border-slate-200 bg-white/50 p-2 shadow-2xl backdrop-blur-sm sm:p-4">
-              <div className="rounded-xl overflow-hidden border border-slate-100 bg-slate-50 aspect-video flex items-center justify-center relative">
+            <div className="rounded-2xl border border-slate-200 bg-white/50 p-2 shadow-2xl backdrop-blur-sm dark:border-slate-800 dark:bg-slate-900/50 sm:p-4">
+              <div className="rounded-xl overflow-hidden border border-slate-100 bg-slate-50 dark:border-slate-800 dark:bg-slate-900 aspect-video flex items-center justify-center relative">
                 <img
                   src="/image1.jpg"
                   alt="CheckinMe Dashboard"
                   className="w-full h-full object-cover"
                 />
-                <div className="absolute top-4 left-4 bg-white p-3 rounded-lg shadow-sm border border-slate-100 flex items-center gap-3">
-                  <div className="h-10 w-10 bg-emerald-100 rounded-full flex items-center justify-center text-emerald-600">
+                <div className="absolute top-4 left-4 bg-white p-3 rounded-lg shadow-sm border border-slate-100 dark:border-slate-700 dark:bg-slate-800 flex items-center gap-3">
+                  <div className="h-10 w-10 bg-emerald-100 rounded-full flex items-center justify-center text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400">
                     <CheckCircle2 className="h-5 w-5" />
                   </div>
                   <div className="text-left">
-                    <p className="text-xs text-slate-500 font-medium">Daily Goal</p>
-                    <p className="text-sm font-bold text-slate-900">100% Completed</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">Daily Goal</p>
+                    <p className="text-sm font-bold text-slate-900 dark:text-slate-100">100% Completed</p>
                   </div>
                 </div>
               </div>
@@ -92,13 +92,13 @@ export function Landing() {
       </section>
 
       {/* Features Grid */}
-      <section id="features" className="py-24 bg-white border-t border-slate-100">
+      <section id="features" className="py-24 bg-white border-t border-slate-100 dark:border-slate-800 dark:bg-slate-900">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-16">
-            <h2 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+            <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-4xl">
               Everything you need to scale
             </h2>
-            <p className="mt-4 text-lg text-slate-600">
+            <p className="mt-4 text-lg text-slate-600 dark:text-slate-300">
               Built specifically for modern teams that want less friction and more focus.
             </p>
           </div>
@@ -118,15 +118,15 @@ export function Landing() {
             ].map((feature, idx) => (
               <div
                 key={idx}
-                className="rounded-2xl border border-slate-100 bg-slate-50 p-8 transition hover:border-blue-100 hover:shadow-md"
+                className="rounded-2xl border border-slate-100 bg-slate-50 p-8 transition hover:border-blue-100 hover:shadow-md dark:border-slate-800 dark:bg-slate-950 dark:hover:border-blue-500/30"
               >
-                <div className="h-12 w-12 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center mb-6">
+                <div className="h-12 w-12 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center mb-6 dark:bg-blue-500/15 dark:text-blue-400">
                   <feature.icon className="h-6 w-6" />
                 </div>
-                <h3 className="text-xl font-semibold text-slate-900 mb-3">
+                <h3 className="text-xl font-semibold text-slate-900 dark:text-slate-100 mb-3">
                   {feature.title}
                 </h3>
-                <p className="text-slate-600 leading-relaxed">
+                <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
                   {feature.desc}
                 </p>
               </div>

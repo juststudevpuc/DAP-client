@@ -470,7 +470,7 @@ export const WeeklyPlanDashboard = () => {
 
   if (!planData || isLoadingWeek) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center gap-4 text-cyan-500 font-medium">
+      <div className="min-h-screen flex flex-col items-center justify-center gap-4 text-cyan-500 font-medium dark:bg-slate-950 dark:text-cyan-400">
         <RingLoader color="#22d3ee" size={60} />
         <p>Loading...</p>
       </div>
@@ -512,7 +512,7 @@ export const WeeklyPlanDashboard = () => {
     getMondayOfWeek(nextMonthYear, nextMonth, 1);
 
   return (
-    <div className="min-h-[1000px] print:min-h-0 bg-gray-50 print:bg-white p-5 print:p-0">
+    <div className="min-h-[1000px] print:min-h-0 bg-gray-50 print:bg-white p-5 print:p-0 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       <TelegramConnectModal
         isOpen={showConnectModal}
         onClose={() => setShowConnectModal(false)}
@@ -548,27 +548,27 @@ export const WeeklyPlanDashboard = () => {
 
       <div className="max-w-[1500px] mx-auto flex flex-wrap justify-end gap-2 mb-3 print:hidden items-center">
         <div className="flex items-center mr-auto gap-2">
-          <label className="text-xs font-semibold text-gray-700">
+          <label className="text-xs font-semibold text-gray-700 dark:text-slate-300">
             Filter Year:
           </label>
           <select
             value={filterYear}
             onChange={(e) => setFilterYear(e.target.value)}
-            className="h-8 text-xs border border-gray-300 rounded-md px-2 bg-white"
+            className="h-8 text-xs border border-gray-300 rounded-md px-2 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:[&>option]:bg-slate-900"
           >
             <option value="2025">2025</option>
             <option value="2026">2026</option>
             <option value="2027">2027</option>
           </select>
 
-          <label className="text-xs font-semibold text-gray-700">Month:</label>
+          <label className="text-xs font-semibold text-gray-700 dark:text-slate-300">Month:</label>
           <select
             value={filterMonth}
             onChange={(e) => {
               setFilterMonth(e.target.value);
               setSelectedWeek(1); // Auto reset to Week 1 on month change
             }}
-            className="h-8 text-xs border border-gray-300 rounded-md px-2 bg-white"
+            className="h-8 text-xs border border-gray-300 rounded-md px-2 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:[&>option]:bg-slate-900"
           >
             <option value="01">01 - January</option>
             <option value="02">02 - February</option>
@@ -584,13 +584,13 @@ export const WeeklyPlanDashboard = () => {
             <option value="12">12 - December</option>
           </select>
 
-          <label className="text-xs font-semibold text-gray-700 ml-2">
+          <label className="text-xs font-semibold text-gray-700 ml-2 dark:text-slate-300">
             View Week:
           </label>
           <select
             value={selectedWeek}
             onChange={(e) => setSelectedWeek(Number(e.target.value))}
-            className="h-8 text-xs border border-gray-300 rounded-md shadow-sm px-2 bg-white font-medium"
+            className="h-8 text-xs border border-gray-300 rounded-md shadow-sm px-2 bg-white font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:[&>option]:bg-slate-900"
           >
             <option value={1}>Week 1</option>
             <option value={2}>Week 2</option>
@@ -603,7 +603,7 @@ export const WeeklyPlanDashboard = () => {
             variant="outline"
             size="sm"
             onClick={handleResetToDefault}
-            className="h-8 text-xs border-gray-300 text-gray-700 hover:bg-gray-100 flex items-center gap-1"
+            className="h-8 text-xs border-gray-300 text-gray-700 hover:bg-gray-100 flex items-center gap-1 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
           >
             🔄 Refresh
           </Button>
@@ -614,7 +614,7 @@ export const WeeklyPlanDashboard = () => {
           size="sm"
           onClick={handlePrint}
           disabled={isExportingAny}
-          className="h-8 text-xs text-blue-700 border-blue-600 hover:bg-blue-50 flex items-center gap-1"
+          className="h-8 text-xs text-blue-700 border-blue-600 hover:bg-blue-50 flex items-center gap-1 dark:border-blue-500/50 dark:text-blue-300 dark:hover:bg-blue-500/10"
         >
           Print Web
         </Button>
@@ -626,19 +626,19 @@ export const WeeklyPlanDashboard = () => {
             size="sm"
             onClick={() => setShowTelegramMenu(!showTelegramMenu)}
             disabled={isExportingAny}
-            className="h-8 text-xs bg-sky-500 hover:bg-sky-600 text-white flex items-center gap-1"
+            className="h-8 text-xs bg-sky-500 hover:bg-sky-600 text-white flex items-center gap-1 dark:bg-sky-600 dark:hover:bg-sky-500"
           >
             {isSendingTelegram ? "Sending..." : "Send to Telegram"}
           </Button>
 
           {showTelegramMenu && (
-            <div className="absolute right-0 mt-1 w-40 bg-white border border-gray-200 rounded-md shadow-lg z-50 overflow-hidden">
+            <div className="absolute right-0 mt-1 w-40 bg-white border border-gray-200 rounded-md shadow-lg z-50 overflow-hidden dark:border-slate-800 dark:bg-slate-900 dark:shadow-black/40">
               <button
                 onClick={() => {
                   setShowTelegramMenu(false);
                   setIsDailyModalOpen(true);
                 }}
-                className="w-full text-left px-4 py-2.5 text-xs font-medium text-gray-700 hover:bg-sky-50 transition"
+                className="w-full text-left px-4 py-2.5 text-xs font-medium text-gray-700 hover:bg-sky-50 transition dark:text-slate-300 dark:hover:bg-sky-500/10"
               >
                 Send Daily Image
               </button>
@@ -647,7 +647,7 @@ export const WeeklyPlanDashboard = () => {
                   setShowTelegramMenu(false);
                   setIsWeeklyModalOpen(true);
                 }}
-                className="w-full text-left px-4 py-2.5 text-xs font-medium text-gray-700 hover:bg-sky-50 transition border-t border-gray-100"
+                className="w-full text-left px-4 py-2.5 text-xs font-medium text-gray-700 hover:bg-sky-50 transition border-t border-gray-100 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-sky-500/10"
               >
                 Send Weekly Image
               </button>
@@ -660,7 +660,7 @@ export const WeeklyPlanDashboard = () => {
           size="sm"
           onClick={handleExportDailyPng}
           disabled={isExportingAny}
-          className="h-8 text-xs bg-orange-500 hover:bg-orange-600 text-white"
+          className="h-8 text-xs bg-orange-500 hover:bg-orange-600 text-white dark:bg-orange-600 dark:hover:bg-orange-500"
         >
           {isExportingDailyPng ? "Generating..." : "Daily Image"}
         </Button>
@@ -670,7 +670,7 @@ export const WeeklyPlanDashboard = () => {
           size="sm"
           onClick={handleExportWeeklyPng}
           disabled={isExportingAny}
-          className="h-8 text-xs bg-emerald-600 hover:bg-emerald-700 text-white"
+          className="h-8 text-xs bg-emerald-600 hover:bg-emerald-700 text-white dark:hover:bg-emerald-500"
         >
           {isExportingWeeklyPng ? "Generating..." : "Weekly Image"}
         </Button>
@@ -680,7 +680,7 @@ export const WeeklyPlanDashboard = () => {
           size="sm"
           onClick={handleExportPdf}
           disabled={isExportingAny}
-          className="h-8 text-xs bg-blue-600 hover:bg-blue-700 text-white"
+          className="h-8 text-xs bg-blue-600 hover:bg-blue-700 text-white dark:hover:bg-blue-500"
         >
           {isExportingPdf ? "Generating..." : "Download PDF"}
         </Button>
@@ -688,10 +688,10 @@ export const WeeklyPlanDashboard = () => {
 
       <div
         ref={componentRef}
-        className="bg-white mx-auto print:w-[277mm] print:overflow-hidden"
+        className="bg-white mx-auto print:w-[277mm] print:overflow-hidden dark:bg-slate-900"
         style={{ width: "1400px", maxWidth: "100%" }}
       >
-        <Card className="mx-auto p-6 bg-white shadow-sm rounded-none border-gray-300 print:shadow-none print:border-none print:p-0 print:break-inside-avoid">
+        <Card className="mx-auto p-6 bg-white shadow-sm rounded-none border-gray-300 print:shadow-none print:border-none print:p-0 print:break-inside-avoid dark:border-slate-800 dark:bg-slate-900">
           <WeeklyHeader planData={planData} currentWeekNumber={selectedWeek} />
           <ActionPlanGrid
             dailyMetrics={planData.daily_metrics}

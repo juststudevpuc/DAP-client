@@ -82,7 +82,7 @@ export const WeeklyHeader = ({ planData, currentWeekNumber, onDateChange }) => {
   return (
     <div>
       <div className="flex items-center justify-center relative">
-        <div className="absolute left-0 text-blue-600 font-bold text-xl flex items-center gap-2">
+        <div className="absolute left-0 text-blue-600 font-bold text-xl flex items-center gap-2 dark:text-blue-400">
           <img
             src="/checkinme-logo.jpg"
             alt="Hero Banner"
@@ -90,18 +90,18 @@ export const WeeklyHeader = ({ planData, currentWeekNumber, onDateChange }) => {
           />
           <div>
             <div className="leading-none text-sm">CheckinMe</div>
-            <div className="text-[9px] font-normal text-gray-500">
+            <div className="text-[9px] font-normal text-gray-500 dark:text-slate-400">
               Automate Workplace
             </div>
           </div>
         </div>
 
-        <h1 className="text-[15px] font-bold text-center text-gray-900 tracking-tight print:text-[18px]">
+        <h1 className="text-[15px] font-bold text-center text-gray-900 tracking-tight print:text-[18px] dark:text-slate-100">
           Weekly Action Plan ផែនការសកម្មភាពប្រចាំសប្តាហ៍
         </h1>
       </div>
 
-      <div className="flex flex-col gap-6 text-[12px] font-semibold text-gray-800 px-2 mt-3">
+      <div className="flex flex-col gap-6 text-[12px] font-semibold text-gray-800 px-2 mt-3 dark:text-slate-200">
         <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-4">
           <div className="text-left">
             Name/ ឈ្មោះ: {user?.name || "Loading..."}
@@ -113,7 +113,7 @@ export const WeeklyHeader = ({ planData, currentWeekNumber, onDateChange }) => {
 
             {/* Start Date */}
             <div className="relative inline-flex items-center justify-center group">
-              <span className="border-b border-gray-400 px-1 min-w-[90px] text-center text-[12px] font-medium pb-[1px]">
+              <span className="border-b border-gray-400 px-1 min-w-[90px] text-center text-[12px] font-medium pb-[1px] dark:border-slate-600">
                 {formatDisplayDate(startDate)}
               </span>
               <svg
@@ -126,7 +126,7 @@ export const WeeklyHeader = ({ planData, currentWeekNumber, onDateChange }) => {
                 strokeWidth="2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                className="text-gray-400 ml-1 print:hidden group-hover:text-blue-500 transition-colors"
+                className="text-gray-400 ml-1 print:hidden group-hover:text-blue-500 transition-colors dark:text-slate-500 dark:group-hover:text-blue-400"
               >
                 <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
                 <line x1="16" y1="2" x2="16" y2="6"></line>
@@ -145,7 +145,7 @@ export const WeeklyHeader = ({ planData, currentWeekNumber, onDateChange }) => {
 
             {/* End Date */}
             <div className="relative inline-flex items-center justify-center group">
-              <span className="border-b border-gray-400 px-1 min-w-[90px] text-center text-[12px] font-medium pb-[1px]">
+              <span className="border-b border-gray-400 px-1 min-w-[90px] text-center text-[12px] font-medium pb-[1px] dark:border-slate-600">
                 {formatDisplayDate(endDate)}
               </span>
               <svg
@@ -158,7 +158,7 @@ export const WeeklyHeader = ({ planData, currentWeekNumber, onDateChange }) => {
                 strokeWidth="2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                className="text-gray-400 ml-1 print:hidden group-hover:text-blue-500 transition-colors"
+                className="text-gray-400 ml-1 print:hidden group-hover:text-blue-500 transition-colors dark:text-slate-500 dark:group-hover:text-blue-400"
               >
                 <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
                 <line x1="16" y1="2" x2="16" y2="6"></line>
@@ -183,7 +183,7 @@ export const WeeklyHeader = ({ planData, currentWeekNumber, onDateChange }) => {
                 readOnly
                 value={currentWeekNumber ?? 1}
                 style={{ textAlign: "center", width: "25px", fontSize: "15px" }}
-                className="bg-transparent border-0 border-b border-gray-400 outline-none text-[12px] font-medium p-0 m-0 h-[18px] leading-none rounded-none shadow-none cursor-default select-none print:border-transparent"
+                className="bg-transparent border-0 border-b border-gray-400 outline-none text-[12px] font-medium p-0 m-0 h-[18px] leading-none rounded-none shadow-none cursor-default select-none print:border-transparent dark:border-slate-600 dark:text-slate-100"
               />
             </div>
           </div>

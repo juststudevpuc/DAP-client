@@ -166,7 +166,7 @@ export const CompanySummaryTemplate = forwardRef(
     };
 
     return (
-      <div className="w-full bg-white flex justify-center py-6">
+      <div className="w-full bg-white dark:bg-slate-950 flex justify-center py-6">
         <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Inter:wght@400;600;700&display=swap');
         .bilingual-doc {

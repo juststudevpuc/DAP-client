@@ -58,7 +58,7 @@ export const TeamOverviewDashboard = () => {
   }, [selectedUserId, year, month, weekNumber]);
 
   return (
-    <div className="p-6 w-full space-y-6">
+    <div className="p-6 w-full space-y-6 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
       <TeamFilters
         members={members}
         selectedUserId={selectedUserId}
@@ -81,12 +81,12 @@ export const TeamOverviewDashboard = () => {
       />
 
       {loading ? (
-        <Card className="p-16 flex flex-col items-center justify-center gap-3 text-gray-400 text-xs shadow-xs w-full">
+        <Card className="p-16 flex flex-col items-center justify-center gap-3 text-gray-400 dark:text-slate-400 text-xs shadow-xs w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
           <RingLoader color="#22d3ee" size={40} />
           <span className="font-medium">Loading metrics data...</span>
         </Card>
       ) : !planData ? (
-        <Card className="p-16 text-center text-gray-400 text-xs shadow-xs w-full">
+        <Card className="p-16 text-center text-gray-400 dark:text-slate-400 text-xs shadow-xs w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
           No records found for Week {weekNumber}, Month {month}, {year}.
         </Card>
       ) : (

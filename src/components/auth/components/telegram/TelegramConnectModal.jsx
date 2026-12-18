@@ -62,8 +62,8 @@ export const TelegramConnectModal = ({ isOpen, onClose, onLinked }) => {
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       {/* Added animate-in zoom for consistency with other modals */}
-      <div className="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl animate-in fade-in zoom-in-95 duration-150">
-        <h3 className="text-xl font-bold mb-2">Connect Telegram</h3>
+      <div className="bg-white dark:bg-slate-900 dark:border dark:border-slate-700 rounded-2xl max-w-sm w-full p-6 shadow-xl animate-in fade-in zoom-in-95 duration-150">
+        <h3 className="text-xl font-bold mb-2 dark:text-slate-100">Connect Telegram</h3>
         
         {isLinked ? (
           <div className="text-center py-4">
@@ -73,7 +73,7 @@ export const TelegramConnectModal = ({ isOpen, onClose, onLinked }) => {
           </div>
         ) : (
           <>
-            <p className="text-gray-600 text-sm mb-4">
+            <p className="text-gray-600 dark:text-slate-300 text-sm mb-4">
               To send reports directly to your phone, please link your Telegram account.
             </p>
             
@@ -113,7 +113,7 @@ export const TelegramConnectModal = ({ isOpen, onClose, onLinked }) => {
                 variant="ghost" 
                 onClick={onClose}
                 disabled={loading}
-                className="w-full text-gray-500"
+                className="w-full text-gray-500 dark:text-slate-400"
               >
                 Cancel
               </Button>

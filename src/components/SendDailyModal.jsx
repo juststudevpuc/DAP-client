@@ -170,12 +170,12 @@ export const SendDailyModal = ({ isOpen, onClose, onSend }) => {
 
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl p-6 w-full max-w-md shadow-2xl border border-gray-100 space-y-5 animate-in fade-in zoom-in-95 duration-150">
+      <div className="bg-white rounded-2xl p-6 w-full max-w-md shadow-2xl border border-gray-100 dark:bg-slate-900 dark:border-slate-700 space-y-5 animate-in fade-in zoom-in-95 duration-150">
         <div>
-          <h3 className="text-lg font-bold text-gray-900">
+          <h3 className="text-lg font-bold text-gray-900 dark:text-slate-100">
             Select Days to Send
           </h3>
-          <p className="text-xs text-gray-500 mt-0.5">
+          <p className="text-xs text-gray-500 dark:text-slate-400 mt-0.5">
             Choose which days you want to snapshot and send to Telegram.
             Multi-selection is supported!
           </p>
@@ -187,8 +187,8 @@ export const SendDailyModal = ({ isOpen, onClose, onSend }) => {
               key={day}
               className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition select-none ${
                 selectedDays[day]
-                  ? "bg-blue-50/80 border-blue-500 text-blue-900 font-semibold"
-                  : "bg-gray-50/50 border-gray-200 text-gray-700 hover:bg-gray-100"
+                  ? "bg-blue-50/80 border-blue-500 text-blue-900 dark:bg-blue-500/15 dark:border-blue-400 dark:text-blue-200 font-semibold"
+                  : "bg-gray-50/50 border-gray-200 text-gray-700 hover:bg-gray-100 dark:bg-slate-800/40 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
               }`}
             >
               <input
@@ -196,14 +196,14 @@ export const SendDailyModal = ({ isOpen, onClose, onSend }) => {
                 checked={selectedDays[day]}
                 onChange={() => toggleDay(day)}
                 disabled={loading}
-                className="w-4 h-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500 disabled:opacity-55"
+                className="w-4 h-4 text-blue-600 rounded border-gray-300 dark:border-slate-600 dark:bg-slate-900 focus:ring-blue-500 disabled:opacity-55"
               />
               <span className="text-xs">📅 {day}</span>
             </label>
           ))}
         </div>
 
-        <div className="flex items-center justify-end gap-3 pt-2 border-t border-gray-100">
+        <div className="flex items-center justify-end gap-3 pt-2 border-t border-gray-100 dark:border-slate-800">
           <Button
             variant="outline"
             size="sm"

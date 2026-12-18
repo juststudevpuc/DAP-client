@@ -400,7 +400,7 @@ export function SuperAdminDashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-800 p-4 md:p-8">
+    <div className="min-h-screen bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 p-4 md:p-8">
       {/* Top Banner Header */}
       <div className="bg-gradient-to-r from-blue-700 via-indigo-600 to-purple-700 rounded-3xl p-6 md:p-8 text-white shadow-xl mb-8 relative overflow-hidden">
         <div className="absolute right-0 top-0 translate-x-10 -translate-y-10 w-96 h-96 bg-white/10 rounded-full blur-3xl pointer-events-none" />
@@ -435,7 +435,7 @@ export function SuperAdminDashboard() {
 
       {/* Module Selector Navigation Bar */}
       <div className="mb-8 overflow-x-auto pb-2 scrollbar-none">
-        <div className="flex items-center gap-2 bg-white p-2 rounded-2xl border border-slate-200/80 shadow-sm min-w-max">
+        <div className="flex items-center gap-2 bg-white dark:bg-slate-900 p-2 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm min-w-max">
           {MODULE_LIST.map((mod) => {
             const IconComp = mod.icon;
             const isActive = activeModule === mod.id;
@@ -446,10 +446,10 @@ export function SuperAdminDashboard() {
                 className={`flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-xs font-bold transition-all ${
                   isActive
                     ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/20"
-                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                    : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100"
                 }`}
               >
-                <IconComp className={`w-4 h-4 ${isActive ? "text-white" : "text-slate-400"}`} />
+                <IconComp className={`w-4 h-4 ${isActive ? "text-white" : "text-slate-400 dark:text-slate-500"}`} />
                 <span>{mod.label}</span>
               </button>
             );
@@ -460,18 +460,18 @@ export function SuperAdminDashboard() {
       {moduleLoading ? (
         <div className="flex flex-col items-center justify-center py-20">
           <RingLoader color="#3b82f6" size={48} />
-          <p className="text-sm font-semibold text-slate-500 mt-4">Loading {MODULE_LIST.find((module) => module.id === activeModule)?.label}...</p>
+          <p className="text-sm font-semibold text-slate-500 dark:text-slate-400 mt-4">Loading {MODULE_LIST.find((module) => module.id === activeModule)?.label}...</p>
         </div>
       ) : moduleErrors[activeModule] ? (
-        <Card className="p-8 border-red-200 bg-white rounded-2xl text-center">
-          <h2 className="text-base font-bold text-red-700">
+        <Card className="p-8 border-red-200 dark:border-rose-500/30 bg-white dark:bg-slate-900 rounded-2xl text-center">
+          <h2 className="text-base font-bold text-red-700 dark:text-rose-300">
             {moduleErrors[activeModule].status === 401
               ? "Authentication required"
               : moduleErrors[activeModule].status === 403
               ? "Super admin access required"
               : "Unable to load this module"}
           </h2>
-          <p className="text-sm text-slate-600 mt-2">
+          <p className="text-sm text-slate-600 dark:text-slate-400 mt-2">
             {moduleErrors[activeModule].status === 401
               ? "Your session is unauthenticated or expired. Please sign in again."
               : moduleErrors[activeModule].status === 403
@@ -487,46 +487,46 @@ export function SuperAdminDashboard() {
             <div className="space-y-6">
               {/* Stats Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <Card className="p-5 border-slate-200/80 bg-white shadow-sm rounded-2xl flex items-center justify-between">
+                <Card className="p-5 border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm rounded-2xl flex items-center justify-between">
                   <div>
-                    <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Total Users</p>
-                    <h3 className="text-2xl font-black text-slate-900 mt-1">{overview?.stats?.total_users ?? "—"}</h3>
-                    <p className="text-[11px] font-semibold text-slate-500 mt-1">Workspace accounts</p>
+                    <p className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Total Users</p>
+                    <h3 className="text-2xl font-black text-slate-900 dark:text-slate-100 mt-1">{overview?.stats?.total_users ?? "—"}</h3>
+                    <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mt-1">Workspace accounts</p>
                   </div>
-                  <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                  <div className="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-300 flex items-center justify-center">
                     <IconUsers className="w-6 h-6" />
                   </div>
                 </Card>
 
-                <Card className="p-5 border-slate-200/80 bg-white shadow-sm rounded-2xl flex items-center justify-between">
+                <Card className="p-5 border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm rounded-2xl flex items-center justify-between">
                   <div>
-                    <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Admins</p>
-                    <h3 className="text-2xl font-black text-purple-700 mt-1">{overview?.stats?.admins ?? "—"}</h3>
-                    <p className="text-[11px] font-semibold text-purple-600 mt-1">Administrator accounts</p>
+                    <p className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Admins</p>
+                    <h3 className="text-2xl font-black text-purple-700 dark:text-purple-300 mt-1">{overview?.stats?.admins ?? "—"}</h3>
+                    <p className="text-[11px] font-semibold text-purple-600 dark:text-purple-300 mt-1">Administrator accounts</p>
                   </div>
-                  <div className="w-12 h-12 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center">
+                  <div className="w-12 h-12 rounded-2xl bg-purple-50 dark:bg-purple-500/15 text-purple-600 dark:text-purple-300 flex items-center justify-center">
                     <IconShield className="w-6 h-6" />
                   </div>
                 </Card>
 
-                <Card className="p-5 border-slate-200/80 bg-white shadow-sm rounded-2xl flex items-center justify-between">
+                <Card className="p-5 border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm rounded-2xl flex items-center justify-between">
                   <div>
-                    <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Linked Telegrams</p>
-                    <h3 className="text-2xl font-black text-emerald-600 mt-1">{overview?.stats?.telegram_linked ?? "—"}</h3>
-                    <p className="text-[11px] font-semibold text-slate-500 mt-1">Linked accounts</p>
+                    <p className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Linked Telegrams</p>
+                    <h3 className="text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-1">{overview?.stats?.telegram_linked ?? "—"}</h3>
+                    <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mt-1">Linked accounts</p>
                   </div>
-                  <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                  <div className="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 flex items-center justify-center">
                     <IconIntegration className="w-6 h-6" />
                   </div>
                 </Card>
 
-                <Card className="p-5 border-slate-200/80 bg-white shadow-sm rounded-2xl flex items-center justify-between">
+                <Card className="p-5 border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm rounded-2xl flex items-center justify-between">
                   <div>
-                    <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Telegram Linked</p>
-                    <h3 className="text-2xl font-black text-blue-600 mt-1">{overview?.stats?.telegram_percent ?? "—"}%</h3>
-                    <p className="text-[11px] font-semibold text-slate-500 mt-1">Of all users</p>
+                    <p className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Telegram Linked</p>
+                    <h3 className="text-2xl font-black text-blue-600 dark:text-blue-400 mt-1">{overview?.stats?.telegram_percent ?? "—"}%</h3>
+                    <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mt-1">Of all users</p>
                   </div>
-                  <div className="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                  <div className="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 flex items-center justify-center">
                     <IconHealth className="w-6 h-6" />
                   </div>
                 </Card>
@@ -535,60 +535,60 @@ export function SuperAdminDashboard() {
               {/* Two Column Grid */}
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 {/* Recent Users List */}
-                <Card className="lg:col-span-2 p-6 border-slate-200/80 bg-white shadow-sm rounded-2xl">
+                <Card className="lg:col-span-2 p-6 border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm rounded-2xl">
                   <div className="flex items-center justify-between mb-4">
                     <div>
-                      <h3 className="text-base font-bold text-slate-900">Recent User Registrations</h3>
-                      <p className="text-xs text-slate-400">Latest workspace registrations</p>
+                      <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">Recent User Registrations</h3>
+                      <p className="text-xs text-slate-400 dark:text-slate-500">Latest workspace registrations</p>
                     </div>
-                    <Button onClick={() => setActiveModule("people")} size="sm" variant="outline" className="text-xs">
+                    <Button onClick={() => setActiveModule("people")} size="sm" variant="outline" className="text-xs dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800/60">
                       View All Staff
                     </Button>
                   </div>
 
-                  <div className="divide-y divide-slate-100">
+                  <div className="divide-y divide-slate-100 dark:divide-slate-800">
                     {(overview?.recent_users || []).map((u) => (
                       <div key={u.id} className="py-3 flex items-center justify-between">
                         <div className="flex items-center gap-3">
-                          <div className="w-9 h-9 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center text-xs">
+                          <div className="w-9 h-9 rounded-full bg-blue-100 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 font-bold flex items-center justify-center text-xs">
                             {u.name?.charAt(0).toUpperCase()}
                           </div>
                           <div>
-                            <p className="text-xs font-bold text-slate-800">{u.name}</p>
-                            <p className="text-[11px] text-slate-400">{u.email}</p>
+                            <p className="text-xs font-bold text-slate-800 dark:text-slate-200">{u.name}</p>
+                            <p className="text-[11px] text-slate-400 dark:text-slate-500">{u.email}</p>
                           </div>
                         </div>
                         <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${
                           u.role === "super_admin"
-                            ? "bg-purple-100 text-purple-700"
+                            ? "bg-purple-100 dark:bg-purple-500/15 text-purple-700 dark:text-purple-300"
                             : u.role === "admin"
-                            ? "bg-blue-100 text-blue-700"
-                            : "bg-slate-100 text-slate-600"
+                            ? "bg-blue-100 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300"
+                            : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"
                         }`}>
                           {u.role ? u.role.replace("_", " ") : "user"}
                         </span>
                       </div>
                     ))}
-                    {!overview?.recent_users?.length && <p className="py-6 text-center text-xs text-slate-400">No recent users.</p>}
+                    {!overview?.recent_users?.length && <p className="py-6 text-center text-xs text-slate-400 dark:text-slate-500">No recent users.</p>}
                   </div>
                 </Card>
 
                 {/* System Alerts & Notifications */}
-                <Card className="p-6 border-slate-200/80 bg-white shadow-sm rounded-2xl">
-                  <h3 className="text-base font-bold text-slate-900 mb-1">System Alerts</h3>
-                  <p className="text-xs text-slate-400 mb-4">Current system notices</p>
+                <Card className="p-6 border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm rounded-2xl">
+                  <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 mb-1">System Alerts</h3>
+                  <p className="text-xs text-slate-400 dark:text-slate-500 mb-4">Current system notices</p>
 
                   <div className="space-y-3">
                     {(overview?.alerts || []).map((alert, index) => (
-                      <div key={`${alert.title}-${index}`} className="p-3 bg-amber-50 border border-amber-200/70 rounded-xl flex items-start gap-3 text-xs">
-                        <IconHealth className="w-4 h-4 text-amber-600 mt-0.5 shrink-0" />
+                      <div key={`${alert.title}-${index}`} className="p-3 bg-amber-50 dark:bg-amber-500/10 border border-amber-200/70 dark:border-amber-500/30 rounded-xl flex items-start gap-3 text-xs">
+                        <IconHealth className="w-4 h-4 text-amber-600 dark:text-amber-400 mt-0.5 shrink-0" />
                         <div>
-                          <p className="font-bold text-amber-900">{alert.title}</p>
-                          <p className="text-amber-700 text-[11px]">{alert.message}</p>
+                          <p className="font-bold text-amber-900 dark:text-amber-200">{alert.title}</p>
+                          <p className="text-amber-700 dark:text-amber-300 text-[11px]">{alert.message}</p>
                         </div>
                       </div>
                     ))}
-                    {!overview?.alerts?.length && <p className="text-xs text-slate-400">No system alerts.</p>}
+                    {!overview?.alerts?.length && <p className="text-xs text-slate-400 dark:text-slate-500">No system alerts.</p>}
                   </div>
                 </Card>
               </div>
@@ -597,18 +597,18 @@ export function SuperAdminDashboard() {
 
           {/* 2. PEOPLE & ROLES MODULE */}
           {activeModule === "people" && (
-            <Card className="p-6 border-slate-200/80 bg-white shadow-sm rounded-2xl space-y-4">
+            <Card className="p-6 border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm rounded-2xl space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                  <h2 className="text-lg font-bold text-slate-900">Staff & Role Permissions</h2>
-                  <p className="text-xs text-slate-400">Manage team accounts, assign roles, and handle access control</p>
+                  <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">Staff & Role Permissions</h2>
+                  <p className="text-xs text-slate-400 dark:text-slate-500">Manage team accounts, assign roles, and handle access control</p>
                 </div>
 
                 <div className="flex items-center gap-2">
                   <select
                     value={roleFilter}
                     onChange={(e) => setRoleFilter(e.target.value)}
-                    className="px-3 py-1.5 text-xs border border-slate-200 rounded-xl bg-white"
+                    className="px-3 py-1.5 text-xs border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 rounded-xl bg-white dark:bg-slate-900 dark:[&>option]:bg-slate-900"
                     aria-label="Filter by role"
                   >
                     <option value="all">All roles</option>
@@ -617,22 +617,22 @@ export function SuperAdminDashboard() {
                     <option value="super_admin">Super admins</option>
                   </select>
                   <div className="relative">
-                    <IconSearch className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+                    <IconSearch className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3 top-2.5" />
                     <input
                       type="text"
                       placeholder="Search member..."
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      className="pl-9 pr-3 py-1.5 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 w-48 sm:w-64"
+                      className="pl-9 pr-3 py-1.5 text-xs border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 dark:placeholder:text-slate-500 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 w-48 sm:w-64"
                     />
                   </div>
                 </div>
               </div>
 
               {/* Table */}
-              <div className="overflow-x-auto rounded-xl border border-slate-100">
+              <div className="overflow-x-auto rounded-xl border border-slate-100 dark:border-slate-800">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-50 text-slate-400 font-bold uppercase border-b border-slate-100">
+                  <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-400 dark:text-slate-500 font-bold uppercase border-b border-slate-100 dark:border-slate-800">
                     <tr>
                       <th className="p-3.5">Member</th>
                       <th className="p-3.5">Email</th>
@@ -641,18 +641,18 @@ export function SuperAdminDashboard() {
                       <th className="p-3.5 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                     {filteredUsers.map((u) => (
-                      <tr key={u.id} className="hover:bg-slate-50/80 transition-colors">
-                        <td className="p-3.5 font-bold text-slate-800">{u.name}</td>
-                        <td className="p-3.5 text-slate-500">{u.email}</td>
+                      <tr key={u.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/60 transition-colors">
+                        <td className="p-3.5 font-bold text-slate-800 dark:text-slate-200">{u.name}</td>
+                        <td className="p-3.5 text-slate-500 dark:text-slate-400">{u.email}</td>
                         <td className="p-3.5">
                           {u.telegram_chat_id ? (
-                            <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-mono text-[10px] font-semibold border border-emerald-200">
+                            <span className="px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-mono text-[10px] font-semibold border border-emerald-200 dark:border-emerald-500/30">
                               ID: {u.telegram_chat_id}
                             </span>
                           ) : (
-                            <span className="text-slate-400 text-[11px]">Unlinked</span>
+                            <span className="text-slate-400 dark:text-slate-500 text-[11px]">Unlinked</span>
                           )}
                         </td>
                         <td className="p-3.5">
@@ -660,7 +660,7 @@ export function SuperAdminDashboard() {
                             value={u.role || "user"}
                             onChange={(e) => handleRoleChange(u.id, e.target.value)}
                             disabled={u.id === currentUser?.id}
-                            className="bg-white border border-slate-200 rounded-lg px-2 py-1 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500/20 disabled:opacity-50"
+                            className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 dark:[&>option]:bg-slate-900 rounded-lg px-2 py-1 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500/20 disabled:opacity-50"
                           >
                             <option value="user">User</option>
                             <option value="admin">Admin</option>
@@ -681,7 +681,7 @@ export function SuperAdminDashboard() {
                       </tr>
                     ))}
                     {!filteredUsers.length && (
-                      <tr><td colSpan="5" className="p-8 text-center text-slate-400">No users match this search.</td></tr>
+                      <tr><td colSpan="5" className="p-8 text-center text-slate-400 dark:text-slate-500">No users match this search.</td></tr>
                     )}
                   </tbody>
                 </table>
@@ -692,38 +692,38 @@ export function SuperAdminDashboard() {
           {/* 3. ORGANIZATION MODULE */}
           {activeModule === "organization" && (
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              <Card className="p-6 border-slate-200/80 bg-white shadow-sm rounded-2xl space-y-4">
-                <h3 className="text-base font-bold text-slate-900">{editingDepartmentId ? "Edit Department" : "Add New Department"}</h3>
+              <Card className="p-6 border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm rounded-2xl space-y-4">
+                <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">{editingDepartmentId ? "Edit Department" : "Add New Department"}</h3>
                 <form onSubmit={handleSaveDepartment} className="space-y-3">
                   <div>
-                    <label className="text-xs font-bold text-slate-600 block mb-1">Department Name</label>
+                    <label className="text-xs font-bold text-slate-600 dark:text-slate-300 block mb-1">Department Name</label>
                     <input
                       type="text"
                       placeholder="e.g. Quality Assurance"
                       value={newDeptName}
                       onChange={(e) => setNewDeptName(e.target.value)}
                       required
-                      className="w-full text-xs p-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                      className="w-full text-xs p-2.5 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 dark:placeholder:text-slate-500 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20"
                     />
                   </div>
                   <div>
-                    <label className="text-xs font-bold text-slate-600 block mb-1">Dept Code</label>
+                    <label className="text-xs font-bold text-slate-600 dark:text-slate-300 block mb-1">Dept Code</label>
                     <input
                       type="text"
                       placeholder="e.g. QA"
                       value={newDeptCode}
                       onChange={(e) => setNewDeptCode(e.target.value)}
                       required
-                      className="w-full text-xs p-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 uppercase"
+                      className="w-full text-xs p-2.5 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 dark:placeholder:text-slate-500 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 uppercase"
                     />
                   </div>
                   <div>
-                    <label className="text-xs font-bold text-slate-600 block mb-1">Department Lead</label>
+                    <label className="text-xs font-bold text-slate-600 dark:text-slate-300 block mb-1">Department Lead</label>
                     <select
                       value={departmentLeadId}
                       onChange={(e) => setDepartmentLeadId(e.target.value)}
                       required
-                      className="w-full text-xs p-2.5 border border-slate-200 rounded-xl bg-white"
+                      className="w-full text-xs p-2.5 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 dark:[&>option]:bg-slate-900 rounded-xl"
                     >
                       <option value="">Select a user</option>
                       {organizationUsers.map((user) => (
@@ -735,7 +735,7 @@ export function SuperAdminDashboard() {
                     {editingDepartmentId ? "Save Department" : "Create Department"}
                   </Button>
                   {editingDepartmentId && (
-                    <Button type="button" variant="outline" className="w-full text-xs" onClick={() => {
+                    <Button type="button" variant="outline" className="w-full text-xs dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800/60" onClick={() => {
                       setEditingDepartmentId(null);
                       setNewDeptName("");
                       setNewDeptCode("");
@@ -745,21 +745,21 @@ export function SuperAdminDashboard() {
                 </form>
               </Card>
 
-              <Card className="lg:col-span-2 p-6 border-slate-200/80 bg-white shadow-sm rounded-2xl">
-                <h3 className="text-base font-bold text-slate-900 mb-4">Workspace Departments & Branches</h3>
+              <Card className="lg:col-span-2 p-6 border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm rounded-2xl">
+                <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 mb-4">Workspace Departments & Branches</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {departments.map((dept) => (
-                    <div key={dept.id} className="p-4 border border-slate-200/80 rounded-xl bg-slate-50/50 space-y-2">
+                    <div key={dept.id} className="p-4 border border-slate-200/80 dark:border-slate-800 rounded-xl bg-slate-50/50 dark:bg-slate-800/40 space-y-2">
                       <div className="flex items-center justify-between">
-                        <span className="px-2 py-0.5 rounded bg-blue-100 text-blue-700 text-[10px] font-bold">
+                        <span className="px-2 py-0.5 rounded bg-blue-100 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 text-[10px] font-bold">
                           {dept.code}
                         </span>
-                        <span className="text-xs font-semibold text-slate-500">{dept.members_count ?? 0} members</span>
+                        <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">{dept.members_count ?? 0} members</span>
                       </div>
-                      <h4 className="text-sm font-bold text-slate-900">{dept.name}</h4>
-                      <p className="text-xs text-slate-500">Lead: {dept.lead?.name || "Not assigned"}</p>
+                      <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100">{dept.name}</h4>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">Lead: {dept.lead?.name || "Not assigned"}</p>
                       <div className="flex gap-2 pt-1">
-                        <Button size="sm" variant="outline" className="text-xs" onClick={() => {
+                        <Button size="sm" variant="outline" className="text-xs dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800/60" onClick={() => {
                           setEditingDepartmentId(dept.id);
                           setNewDeptName(dept.name);
                           setNewDeptCode(dept.code);
@@ -769,7 +769,7 @@ export function SuperAdminDashboard() {
                       </div>
                     </div>
                   ))}
-                  {!departments.length && <p className="col-span-full py-8 text-center text-xs text-slate-400">No departments yet.</p>}
+                  {!departments.length && <p className="col-span-full py-8 text-center text-xs text-slate-400 dark:text-slate-500">No departments yet.</p>}
                 </div>
               </Card>
             </div>
@@ -777,61 +777,61 @@ export function SuperAdminDashboard() {
 
           {/* 4. SYSTEM SETTINGS MODULE */}
           {activeModule === "settings" && (
-            <Card className="p-6 border-slate-200/80 bg-white shadow-sm rounded-2xl space-y-6">
+            <Card className="p-6 border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm rounded-2xl space-y-6">
               <div>
-                <h2 className="text-lg font-bold text-slate-900">Workspace System Settings</h2>
-                <p className="text-xs text-slate-400">Configure core workspace properties and Telegram daily reminder schedules</p>
+                <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">Workspace System Settings</h2>
+                <p className="text-xs text-slate-400 dark:text-slate-500">Configure core workspace properties and Telegram daily reminder schedules</p>
               </div>
 
               <form onSubmit={handleSaveSettings} className="space-y-5">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="p-4 border border-slate-100 bg-slate-50 rounded-xl space-y-3">
-                  <h4 className="text-xs font-bold uppercase text-slate-500 tracking-wider">General Settings</h4>
+                <div className="p-4 border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 rounded-xl space-y-3">
+                  <h4 className="text-xs font-bold uppercase text-slate-500 dark:text-slate-400 tracking-wider">General Settings</h4>
                   <div>
-                    <label className="text-xs font-semibold text-slate-700 block mb-1">Workspace Name</label>
+                    <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Workspace Name</label>
                     <input
                       type="text"
                       value={settingsForm?.workspace_name || ""}
                       onChange={(e) => setSettingsForm({ ...settingsForm, workspace_name: e.target.value })}
                       required
-                      className="w-full p-2 text-xs border border-slate-200 rounded-lg bg-white"
+                      className="w-full p-2 text-xs border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 rounded-lg bg-white dark:bg-slate-900"
                     />
                   </div>
                   <div>
-                    <label className="text-xs font-semibold text-slate-700 block mb-1">Default Timezone</label>
+                    <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block mb-1">Default Timezone</label>
                     <input
                       type="text"
                       value={settingsForm?.timezone || ""}
                       onChange={(e) => setSettingsForm({ ...settingsForm, timezone: e.target.value })}
                       required
-                      className="w-full p-2 text-xs border border-slate-200 rounded-lg bg-white"
+                      className="w-full p-2 text-xs border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 rounded-lg bg-white dark:bg-slate-900"
                     />
                   </div>
                 </div>
 
-                <div className="p-4 border border-slate-100 bg-slate-50 rounded-xl space-y-3">
-                  <h4 className="text-xs font-bold uppercase text-purple-600 tracking-wider">Telegram Automation Schedule</h4>
+                <div className="p-4 border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 rounded-xl space-y-3">
+                  <h4 className="text-xs font-bold uppercase text-purple-600 dark:text-purple-300 tracking-wider">Telegram Automation Schedule</h4>
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-xs font-bold text-slate-800">Daily Evening Pings</p>
-                      <p className="text-[11px] text-slate-400">Trigger daily report reminders automatically</p>
+                      <p className="text-xs font-bold text-slate-800 dark:text-slate-200">Daily Evening Pings</p>
+                      <p className="text-[11px] text-slate-400 dark:text-slate-500">Trigger daily report reminders automatically</p>
                     </div>
                     <input type="checkbox" checked={Boolean(settingsForm?.telegram_daily_ping)} onChange={(e) => setSettingsForm({ ...settingsForm, telegram_daily_ping: e.target.checked })} className="h-4 w-4 text-blue-600 rounded" />
                   </div>
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-xs font-bold text-slate-800">Weekly Summary Broadcasts</p>
-                      <p className="text-[11px] text-slate-400">Send Friday company recap reports</p>
+                      <p className="text-xs font-bold text-slate-800 dark:text-slate-200">Weekly Summary Broadcasts</p>
+                      <p className="text-[11px] text-slate-400 dark:text-slate-500">Send Friday company recap reports</p>
                     </div>
                     <input type="checkbox" checked={Boolean(settingsForm?.telegram_weekly_summary)} onChange={(e) => setSettingsForm({ ...settingsForm, telegram_weekly_summary: e.target.checked })} className="h-4 w-4 text-blue-600 rounded" />
                   </div>
                 </div>
               </div>
-              <div className="flex items-center gap-3 p-4 border border-slate-100 bg-slate-50 rounded-xl">
+              <div className="flex items-center gap-3 p-4 border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 rounded-xl">
                 <input type="checkbox" checked={Boolean(settingsForm?.enforce_2fa_super_admin)} onChange={(e) => setSettingsForm({ ...settingsForm, enforce_2fa_super_admin: e.target.checked })} className="h-4 w-4 text-blue-600 rounded" />
                 <div>
-                  <p className="text-xs font-semibold text-slate-700">Enforce 2FA for Super Admin accounts</p>
-                  <p className="text-[11px] text-slate-400">Persisted setting only; this does not change the login flow.</p>
+                  <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">Enforce 2FA for Super Admin accounts</p>
+                  <p className="text-[11px] text-slate-400 dark:text-slate-500">Persisted setting only; this does not change the login flow.</p>
                 </div>
               </div>
               <Button type="submit" disabled={!settingsForm} className="bg-blue-600 hover:bg-blue-700 text-white text-xs">Save Settings</Button>
@@ -844,28 +844,28 @@ export function SuperAdminDashboard() {
             <div className="space-y-5">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {integrations.map((integration) => (
-                  <Card key={integration.name} className="p-5 border-slate-200/80 bg-white shadow-sm rounded-2xl space-y-3">
-                    <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold">
+                  <Card key={integration.name} className="p-5 border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm rounded-2xl space-y-3">
+                    <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-300 flex items-center justify-center font-bold">
                       {integration.name === "telegram" ? "TG" : integration.name.toUpperCase().slice(0, 2)}
                     </div>
-                    <h3 className="text-sm font-bold text-slate-900">{integration.name}</h3>
-                    <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold ${integration.configured ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>
+                    <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">{integration.name}</h3>
+                    <span className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold ${integration.configured ? "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300" : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"}`}>
                       {integration.status || (integration.configured ? "configured" : "not configured")}
                     </span>
                     {(integration.name === "telegram" || integration.name === "gemini") && (
-                      <Button size="sm" variant="outline" disabled={testingIntegration === integration.name} onClick={() => runIntegrationTest(integration.name)} className="block text-xs">
+                      <Button size="sm" variant="outline" disabled={testingIntegration === integration.name} onClick={() => runIntegrationTest(integration.name)} className="block text-xs dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800/60">
                         {testingIntegration === integration.name ? "Testing..." : "Test connection"}
                       </Button>
                     )}
                   </Card>
                 ))}
-                {!integrations.length && <p className="col-span-full py-8 text-center text-xs text-slate-400">No integrations are configured.</p>}
+                {!integrations.length && <p className="col-span-full py-8 text-center text-xs text-slate-400 dark:text-slate-500">No integrations are configured.</p>}
               </div>
               {integrationTestResult && (
-                <Card className="p-4 border-slate-200 bg-white rounded-xl">
-                  <p className="text-sm font-bold text-slate-800">{integrationTestResult.name} test: {integrationTestResult.status}</p>
-                  <p className="text-xs text-slate-600 mt-1">{integrationTestResult.message}</p>
-                  {integrationTestResult.checked_at && <p className="text-[11px] text-slate-400 mt-1">Checked {formatDate(integrationTestResult.checked_at)}</p>}
+                <Card className="p-4 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-xl">
+                  <p className="text-sm font-bold text-slate-800 dark:text-slate-200">{integrationTestResult.name} test: {integrationTestResult.status}</p>
+                  <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">{integrationTestResult.message}</p>
+                  {integrationTestResult.checked_at && <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">Checked {formatDate(integrationTestResult.checked_at)}</p>}
                 </Card>
               )}
             </div>
@@ -873,41 +873,41 @@ export function SuperAdminDashboard() {
 
           {/* 6. NOTIFICATION CENTER MODULE */}
           {activeModule === "notifications" && (
-            <Card className="p-6 border-slate-200/80 bg-white shadow-sm rounded-2xl space-y-4">
-              <h2 className="text-lg font-bold text-slate-900">Broadcast Announcement</h2>
-              <p className="text-xs text-slate-400">Send workspace announcements directly to team members</p>
+            <Card className="p-6 border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm rounded-2xl space-y-4">
+              <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">Broadcast Announcement</h2>
+              <p className="text-xs text-slate-400 dark:text-slate-500">Send workspace announcements directly to team members</p>
 
               <form onSubmit={handleSendAnnouncement} className="space-y-4 max-w-xl">
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Announcement Title</label>
+                  <label className="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1">Announcement Title</label>
                   <input
                     type="text"
                     placeholder="e.g. System Maintenance Notice"
                     value={announcement.title}
                     onChange={(e) => setAnnouncement({ ...announcement, title: e.target.value })}
                     required
-                    className="w-full p-2.5 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                    className="w-full p-2.5 text-xs border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 dark:placeholder:text-slate-500 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20"
                   />
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Message Content</label>
+                  <label className="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1">Message Content</label>
                   <textarea
                     rows={4}
                     placeholder="Enter full notification details..."
                     value={announcement.message}
                     onChange={(e) => setAnnouncement({ ...announcement, message: e.target.value })}
                     required
-                    className="w-full p-2.5 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                    className="w-full p-2.5 text-xs border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 dark:placeholder:text-slate-500 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20"
                   />
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-slate-700 block mb-1">Audience</label>
+                  <label className="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1">Audience</label>
                   <select
                     value={announcement.audience}
                     onChange={(e) => setAnnouncement({ ...announcement, audience: e.target.value })}
-                    className="w-full p-2.5 text-xs border border-slate-200 rounded-xl bg-white"
+                    className="w-full p-2.5 text-xs border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 rounded-xl bg-white dark:bg-slate-900 dark:[&>option]:bg-slate-900"
                   >
                     <option value="all">All users</option>
                     <option value="admins">Admins</option>
@@ -920,21 +920,21 @@ export function SuperAdminDashboard() {
                 </Button>
               </form>
               {deliveryResult && (
-                <div className="max-w-xl p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800">
+                <div className="max-w-xl p-4 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 text-xs text-emerald-800 dark:text-emerald-300">
                   Announcement saved. Delivered: {deliveryResult.delivered_count ?? 0}; failed: {deliveryResult.failed_count ?? 0}.
                 </div>
               )}
-              <div className="border-t border-slate-100 pt-4">
-                <h3 className="text-sm font-bold text-slate-800 mb-3">Previous Announcements</h3>
+              <div className="border-t border-slate-100 dark:border-slate-800 pt-4">
+                <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200 mb-3">Previous Announcements</h3>
                 <div className="space-y-2">
                   {announcements.map((item, index) => (
-                    <div key={item.id ?? index} className="p-3 bg-slate-50 rounded-xl">
-                      <p className="text-xs font-bold text-slate-800">{item.title}</p>
-                      <p className="text-xs text-slate-600 mt-1">{item.message}</p>
-                      <p className="text-[11px] text-slate-400 mt-1">{item.audience} · {formatDate(item.created_at)}</p>
+                    <div key={item.id ?? index} className="p-3 bg-slate-50 dark:bg-slate-800/40 rounded-xl">
+                      <p className="text-xs font-bold text-slate-800 dark:text-slate-200">{item.title}</p>
+                      <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">{item.message}</p>
+                      <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">{item.audience} · {formatDate(item.created_at)}</p>
                     </div>
                   ))}
-                  {!announcements.length && <p className="text-xs text-slate-400">No announcements found.</p>}
+                  {!announcements.length && <p className="text-xs text-slate-400 dark:text-slate-500">No announcements found.</p>}
                 </div>
               </div>
             </Card>
@@ -957,28 +957,28 @@ export function SuperAdminDashboard() {
           {/* 8. SYSTEM HEALTH MODULE */}
           {activeModule === "health" && (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-              <Card className="p-5 border-slate-200/80 bg-white shadow-sm rounded-2xl">
-                <p className="text-xs font-bold text-slate-400 uppercase">Database Latency</p>
-                <h3 className="text-2xl font-black text-emerald-600 mt-1">{moduleData.health?.db_latency_ms ?? "—"} ms</h3>
-                <p className="text-[11px] text-slate-400 mt-1">Database response time</p>
+              <Card className="p-5 border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm rounded-2xl">
+                <p className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase">Database Latency</p>
+                <h3 className="text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-1">{moduleData.health?.db_latency_ms ?? "—"} ms</h3>
+                <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">Database response time</p>
               </Card>
 
-              <Card className="p-5 border-slate-200/80 bg-white shadow-sm rounded-2xl">
-                <p className="text-xs font-bold text-slate-400 uppercase">Database Connections</p>
-                <h3 className="text-2xl font-black text-blue-600 mt-1">{moduleData.health?.db_pool?.used ?? "—"} / {moduleData.health?.db_pool?.max ?? "—"}</h3>
-                <p className="text-[11px] text-slate-400 mt-1">PostgreSQL backend connections / max_connections</p>
+              <Card className="p-5 border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm rounded-2xl">
+                <p className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase">Database Connections</p>
+                <h3 className="text-2xl font-black text-blue-600 dark:text-blue-400 mt-1">{moduleData.health?.db_pool?.used ?? "—"} / {moduleData.health?.db_pool?.max ?? "—"}</h3>
+                <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">PostgreSQL backend connections / max_connections</p>
               </Card>
 
-              <Card className="p-5 border-slate-200/80 bg-white shadow-sm rounded-2xl">
-                <p className="text-xs font-bold text-slate-400 uppercase">PHP Memory</p>
-                <h3 className="text-2xl font-black text-purple-600 mt-1">{moduleData.health?.php_memory_mb ?? "—"} MB</h3>
-                <p className="text-[11px] text-slate-400 mt-1">Current PHP memory usage</p>
+              <Card className="p-5 border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm rounded-2xl">
+                <p className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase">PHP Memory</p>
+                <h3 className="text-2xl font-black text-purple-600 dark:text-purple-300 mt-1">{moduleData.health?.php_memory_mb ?? "—"} MB</h3>
+                <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">Current PHP memory usage</p>
               </Card>
 
-              <Card className="p-5 border-slate-200/80 bg-white shadow-sm rounded-2xl">
-                <p className="text-xs font-bold text-slate-400 uppercase">Storage Volume</p>
-                <h3 className="text-2xl font-black text-indigo-600 mt-1">{moduleData.health?.storage?.used_gb ?? "—"} / {moduleData.health?.storage?.total_gb ?? "—"} GB</h3>
-                <p className="text-[11px] text-slate-400 mt-1">Used / total storage</p>
+              <Card className="p-5 border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm rounded-2xl">
+                <p className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase">Storage Volume</p>
+                <h3 className="text-2xl font-black text-indigo-600 dark:text-indigo-400 mt-1">{moduleData.health?.storage?.used_gb ?? "—"} / {moduleData.health?.storage?.total_gb ?? "—"} GB</h3>
+                <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">Used / total storage</p>
               </Card>
             </div>
           )}
@@ -988,27 +988,27 @@ export function SuperAdminDashboard() {
             <div className="space-y-6">
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
                 {[
-                  { label: "Failed logins · 24h", value: security.stats?.failed_logins_24h, color: "text-red-600" },
-                  { label: "New registrations · 7d", value: security.stats?.new_registrations_7d, color: "text-blue-600" },
-                  { label: "Active sessions", value: security.stats?.active_sessions, color: "text-indigo-600" },
-                  { label: "Security alerts · 24h", value: security.stats?.security_alerts_24h, color: "text-amber-600" },
+                  { label: "Failed logins · 24h", value: security.stats?.failed_logins_24h, color: "text-red-600 dark:text-red-400" },
+                  { label: "New registrations · 7d", value: security.stats?.new_registrations_7d, color: "text-blue-600 dark:text-blue-400" },
+                  { label: "Active sessions", value: security.stats?.active_sessions, color: "text-indigo-600 dark:text-indigo-400" },
+                  { label: "Security alerts · 24h", value: security.stats?.security_alerts_24h, color: "text-amber-600 dark:text-amber-400" },
                 ].map((stat) => (
-                  <Card key={stat.label} className="p-5 border-slate-200/80 bg-white shadow-sm rounded-2xl">
-                    <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">{stat.label}</p>
+                  <Card key={stat.label} className="p-5 border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm rounded-2xl">
+                    <p className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">{stat.label}</p>
                     <p className={`mt-2 text-3xl font-black ${stat.color}`}>{stat.value ?? "—"}</p>
                   </Card>
                 ))}
               </div>
 
-              <Card className="p-6 border-slate-200/80 bg-white shadow-sm rounded-2xl space-y-5">
+              <Card className="p-6 border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm rounded-2xl space-y-5">
                 <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
                   <div>
-                    <h2 className="text-lg font-bold text-slate-900">Telegram Security Alerts</h2>
-                    <p className="text-xs text-slate-500 mt-1">
+                    <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">Telegram Security Alerts</h2>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                       New registrations, unfamiliar sign-ins, and repeated failed logins are sent to linked Admin and Super Admin chats.
                     </p>
                   </div>
-                  <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700">
+                  <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300">
                     <input
                       type="checkbox"
                       checked={Boolean(security.settings?.telegram_alerts_enabled)}
@@ -1021,42 +1021,42 @@ export function SuperAdminDashboard() {
                 </div>
                 <div className={`rounded-xl border p-3 text-xs ${
                   security.settings?.telegram_configured
-                    ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-                    : "border-amber-200 bg-amber-50 text-amber-800"
+                    ? "border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-800 dark:text-emerald-300"
+                    : "border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/10 text-amber-800 dark:text-amber-300"
                 }`}>
                   {security.settings?.telegram_configured
                     ? "Telegram bot is configured. Alerts are delivered server-side."
                     : "Telegram bot is not configured. Set TELEGRAM_BOT_TOKEN on the API server to deliver alerts."}
                 </div>
                 <div>
-                  <h3 className="text-xs font-bold uppercase tracking-wide text-slate-500 mb-2">Authorized recipients</h3>
-                  <p className="text-[11px] text-slate-500 mb-3">Only Telegram accounts linked to current Admins and Super Admins can receive security alerts.</p>
+                  <h3 className="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-2">Authorized recipients</h3>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mb-3">Only Telegram accounts linked to current Admins and Super Admins can receive security alerts.</p>
                   <div className="flex flex-wrap gap-2">
                     {(security.settings?.recipients || []).map((recipient) => (
-                      <span key={recipient.id} className="px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs text-slate-700">
+                      <span key={recipient.id} className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/40 text-xs text-slate-700 dark:text-slate-300">
                         {recipient.name} · {recipient.chat_id_masked}
                       </span>
                     ))}
                     {!security.settings?.recipients?.length && (
-                      <span className="text-xs text-slate-400">No linked admin Telegram chats.</span>
+                      <span className="text-xs text-slate-400 dark:text-slate-500">No linked admin Telegram chats.</span>
                     )}
                   </div>
                 </div>
               </Card>
 
-              <Card className="p-6 border-slate-200/80 bg-white shadow-sm rounded-2xl space-y-4">
+              <Card className="p-6 border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm rounded-2xl space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                   <div>
-                    <h2 className="text-lg font-bold text-slate-900">Security Events</h2>
-                    <p className="text-xs text-slate-400">Latest server-recorded registrations, login failures, and unfamiliar sign-ins. Refreshes every 30 seconds.</p>
+                    <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">Security Events</h2>
+                    <p className="text-xs text-slate-400 dark:text-slate-500">Latest server-recorded registrations, login failures, and unfamiliar sign-ins. Refreshes every 30 seconds.</p>
                   </div>
-                  <Button size="sm" variant="outline" onClick={() => setActiveModule("logs")} className="text-xs">
+                  <Button size="sm" variant="outline" onClick={() => setActiveModule("logs")} className="text-xs dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800/60">
                     Review admin activity logs
                   </Button>
                 </div>
-                <div className="overflow-x-auto rounded-xl border border-slate-100">
+                <div className="overflow-x-auto rounded-xl border border-slate-100 dark:border-slate-800">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-slate-50 text-slate-400 font-bold uppercase">
+                    <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-400 dark:text-slate-500 font-bold uppercase">
                       <tr>
                         <th className="p-3">Event</th>
                         <th className="p-3">Account</th>
@@ -1065,46 +1065,46 @@ export function SuperAdminDashboard() {
                         <th className="p-3">Severity</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                       {(security.events || []).map((event) => (
-                        <tr key={event.id} className="hover:bg-slate-50/60">
+                        <tr key={event.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/60">
                           <td className="p-3">
-                            <p className="font-semibold text-slate-800">{event.event_type?.replace(/[._]/g, " ") || "Security event"}</p>
-                            <p className="text-[11px] text-slate-500 mt-1">{event.description}</p>
+                            <p className="font-semibold text-slate-800 dark:text-slate-200">{event.event_type?.replace(/[._]/g, " ") || "Security event"}</p>
+                            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">{event.description}</p>
                           </td>
-                          <td className="p-3 text-slate-600">{event.user?.email || event.email || "—"}</td>
-                          <td className="p-3 text-slate-500">
+                          <td className="p-3 text-slate-600 dark:text-slate-300">{event.user?.email || event.email || "—"}</td>
+                          <td className="p-3 text-slate-500 dark:text-slate-400">
                             <p>{[event.device_type, event.browser, event.operating_system].filter(Boolean).join(" · ") || "—"}</p>
                             <p className="text-[11px] mt-1">{event.ip_address || "IP unavailable"}</p>
                           </td>
-                          <td className="p-3 text-slate-400 text-[11px]">{formatDate(event.created_at)}</td>
+                          <td className="p-3 text-slate-400 dark:text-slate-500 text-[11px]">{formatDate(event.created_at)}</td>
                           <td className="p-3">
                             <span className={`px-2 py-0.5 rounded font-bold text-[10px] uppercase ${
                               event.severity === "high"
-                                ? "bg-red-50 text-red-700"
+                                ? "bg-red-50 dark:bg-red-500/15 text-red-700 dark:text-red-300"
                                 : event.severity === "warning"
-                                ? "bg-amber-50 text-amber-700"
-                                : "bg-slate-100 text-slate-600"
+                                ? "bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300"
+                                : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"
                             }`}>{event.severity || "info"}</span>
                           </td>
                         </tr>
                       ))}
                       {!security.events?.length && (
-                        <tr><td colSpan="5" className="p-8 text-center text-slate-400">No security events have been recorded.</td></tr>
+                        <tr><td colSpan="5" className="p-8 text-center text-slate-400 dark:text-slate-500">No security events have been recorded.</td></tr>
                       )}
                     </tbody>
                   </table>
                 </div>
               </Card>
 
-              <Card className="p-6 border-slate-200/80 bg-white shadow-sm rounded-2xl space-y-4">
+              <Card className="p-6 border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm rounded-2xl space-y-4">
                 <div>
-                  <h2 className="text-lg font-bold text-slate-900">Devices & Active Sessions</h2>
-                  <p className="text-xs text-slate-400">Server-recorded session metadata. Revoking a session immediately invalidates its access token.</p>
+                  <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">Devices & Active Sessions</h2>
+                  <p className="text-xs text-slate-400 dark:text-slate-500">Server-recorded session metadata. Revoking a session immediately invalidates its access token.</p>
                 </div>
-                <div className="overflow-x-auto rounded-xl border border-slate-100">
+                <div className="overflow-x-auto rounded-xl border border-slate-100 dark:border-slate-800">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-slate-50 text-slate-400 font-bold uppercase">
+                    <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-400 dark:text-slate-500 font-bold uppercase">
                       <tr>
                         <th className="p-3">Account</th>
                         <th className="p-3">Device</th>
@@ -1113,19 +1113,19 @@ export function SuperAdminDashboard() {
                         <th className="p-3 text-right">Control</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                       {sessions.map((session) => (
-                        <tr key={session.id} className="hover:bg-slate-50/60">
+                        <tr key={session.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/60">
                           <td className="p-3">
-                            <p className="font-semibold text-slate-800">{session.user_name || "Unknown user"}</p>
-                            <p className="text-[11px] text-slate-500">{session.user_email || "—"} · {session.user_role || "user"}</p>
+                            <p className="font-semibold text-slate-800 dark:text-slate-200">{session.user_name || "Unknown user"}</p>
+                            <p className="text-[11px] text-slate-500 dark:text-slate-400">{session.user_email || "—"} · {session.user_role || "user"}</p>
                           </td>
-                          <td className="p-3 text-slate-600">
+                          <td className="p-3 text-slate-600 dark:text-slate-300">
                             <p>{[session.device_type, session.browser, session.operating_system].filter(Boolean).join(" · ") || "Device details unavailable"}</p>
-                            <p className="text-[11px] text-slate-400 mt-1">{session.name || "Session"}</p>
+                            <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">{session.name || "Session"}</p>
                           </td>
-                          <td className="p-3 text-slate-600">{session.ip_address || "Unavailable"}</td>
-                          <td className="p-3 text-slate-500">
+                          <td className="p-3 text-slate-600 dark:text-slate-300">{session.ip_address || "Unavailable"}</td>
+                          <td className="p-3 text-slate-500 dark:text-slate-400">
                             <p>Login: {formatDate(session.created_at)}</p>
                             <p className="text-[11px] mt-1">Last activity: {formatDate(session.last_activity)}</p>
                           </td>
@@ -1135,7 +1135,7 @@ export function SuperAdminDashboard() {
                         </tr>
                       ))}
                       {!sessions.length && (
-                        <tr><td colSpan="5" className="p-8 text-center text-slate-400">No active sessions found.</td></tr>
+                        <tr><td colSpan="5" className="p-8 text-center text-slate-400 dark:text-slate-500">No active sessions found.</td></tr>
                       )}
                     </tbody>
                   </table>

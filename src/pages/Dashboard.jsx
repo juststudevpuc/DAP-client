@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useTheme } from '../context/ThemeContext';
 import { apiService } from '../services/api';
 import useAuthStore from '../store/useAuthStore';
 import {
@@ -169,19 +170,19 @@ const RANKING_EXAMPLE_FIELD_GROUPS = [
 
 const RANKING_GROUP_STYLES = {
     training: {
-        fieldset: 'border-indigo-100 bg-indigo-50/40',
-        legend: 'text-indigo-800',
-        badge: 'bg-indigo-100 text-indigo-700',
+        fieldset: 'border-indigo-100 bg-indigo-50/40 dark:border-indigo-500/20 dark:bg-indigo-500/10',
+        legend: 'text-indigo-800 dark:text-indigo-300',
+        badge: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300',
     },
     onboarding: {
-        fieldset: 'border-sky-100 bg-sky-50/40',
-        legend: 'text-sky-800',
-        badge: 'bg-sky-100 text-sky-700',
+        fieldset: 'border-sky-100 bg-sky-50/40 dark:border-sky-500/20 dark:bg-sky-500/10',
+        legend: 'text-sky-800 dark:text-sky-300',
+        badge: 'bg-sky-100 text-sky-700 dark:bg-sky-500/20 dark:text-sky-300',
     },
     graduated: {
-        fieldset: 'border-emerald-100 bg-emerald-50/40',
-        legend: 'text-emerald-800',
-        badge: 'bg-emerald-100 text-emerald-700',
+        fieldset: 'border-emerald-100 bg-emerald-50/40 dark:border-emerald-500/20 dark:bg-emerald-500/10',
+        legend: 'text-emerald-800 dark:text-emerald-300',
+        badge: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300',
     },
 };
 
@@ -371,31 +372,37 @@ const getLastThreeMonths = (year, month) =>
     }).reverse();
 
 const LeaderboardTooltip = ({ active, payload, label }) => {
+    const { isDark } = useTheme();
     if (!active || !payload || !payload.length) return null;
     const row = payload[0].payload;
+    const tooltipStyle = {
+        backgroundColor: isDark ? '#0f172a' : '#ffffff',
+        borderColor: isDark ? '#334155' : '#e2e8f0',
+        color: isDark ? '#f1f5f9' : '#0f172a',
+    };
 
     return (
-        <div className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 shadow-lg">
-            <p className="text-xs font-semibold text-slate-900">{label}</p>
+        <div style={tooltipStyle} className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 shadow-lg dark:border-slate-700 dark:bg-slate-900">
+            <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">{label}</p>
             <div className="mt-1.5 space-y-1 text-xs">
-                <p className="flex items-center justify-between gap-4 text-slate-600">
+                <p className="flex items-center justify-between gap-4 text-slate-600 dark:text-slate-300">
                     <span>Training:</span>
-                    <span className="font-semibold text-indigo-600">{row.training} pts</span>
+                    <span className="font-semibold text-indigo-600 dark:text-indigo-400">{row.training} pts</span>
                 </p>
-                <p className="flex items-center justify-between gap-4 text-slate-600">
+                <p className="flex items-center justify-between gap-4 text-slate-600 dark:text-slate-300">
                     <span>Onboarding:</span>
-                    <span className="font-semibold text-sky-600">{row.onboarding} pts</span>
+                    <span className="font-semibold text-sky-600 dark:text-sky-400">{row.onboarding} pts</span>
                 </p>
-                <p className="flex items-center justify-between gap-4 text-slate-600">
+                <p className="flex items-center justify-between gap-4 text-slate-600 dark:text-slate-300">
                     <span>Graduated:</span>
-                    <span className="font-semibold text-emerald-600">{row.graduated} pts</span>
+                    <span className="font-semibold text-emerald-600 dark:text-emerald-400">{row.graduated} pts</span>
                 </p>
-                <div className="border-t border-slate-100 pt-1">
-                    <p className="flex items-center justify-between gap-4 font-bold text-slate-900">
+                <div className="border-t border-slate-100 pt-1 dark:border-slate-700">
+                    <p className="flex items-center justify-between gap-4 font-bold text-slate-900 dark:text-slate-100">
                         <span>Total Score:</span>
                         <span>{row.total} pts</span>
                     </p>
-                    <p className="flex items-center justify-between gap-4 text-[11px] text-slate-500">
+                    <p className="flex items-center justify-between gap-4 text-[11px] text-slate-500 dark:text-slate-400">
                         <span>Training Completion:</span>
                         <span>{row.completionPct}%</span>
                     </p>
@@ -406,29 +413,35 @@ const LeaderboardTooltip = ({ active, payload, label }) => {
 };
 
 const WeeklyRaceTooltip = ({ active, payload, label }) => {
+    const { isDark } = useTheme();
     if (!active || !payload || !payload.length) return null;
     const dayRow = payload[0].payload;
+    const tooltipStyle = {
+        backgroundColor: isDark ? '#0f172a' : '#ffffff',
+        borderColor: isDark ? '#334155' : '#e2e8f0',
+        color: isDark ? '#f1f5f9' : '#0f172a',
+    };
 
     return (
-        <div className="max-w-xs rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 shadow-lg">
-            <p className="text-xs font-semibold text-slate-900">{label} — Cumulative Score</p>
+        <div style={tooltipStyle} className="max-w-xs rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 shadow-lg dark:border-slate-700 dark:bg-slate-900">
+            <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">{label} — Cumulative Score</p>
             <div className="mt-1.5 space-y-2">
                 {payload.map((entry) => {
                     const comment = dayRow.comments?.[entry.dataKey];
                     return (
                         <div key={entry.dataKey} className="text-xs">
                             <div className="flex items-center justify-between gap-3">
-                                <span className="flex items-center gap-1.5 font-medium text-slate-800">
+                                <span className="flex items-center gap-1.5 font-medium text-slate-800 dark:text-slate-200">
                                     <span
                                         className="h-2 w-2 rounded-full"
                                         style={{ backgroundColor: entry.color }}
                                     />
                                     {entry.name || entry.dataKey}
                                 </span>
-                                <span className="font-bold text-slate-900">{entry.value} pts</span>
+                                <span className="font-bold text-slate-900 dark:text-slate-100">{entry.value} pts</span>
                             </div>
                             {comment && (
-                                <p className="mt-0.5 pl-3.5 text-[11px] text-slate-500">
+                                <p className="mt-0.5 pl-3.5 text-[11px] text-slate-500 dark:text-slate-400">
                                     “{comment}”
                                 </p>
                             )}
@@ -441,20 +454,27 @@ const WeeklyRaceTooltip = ({ active, payload, label }) => {
 };
 
 const CustomTooltip = ({ active, payload, label }) => {
+    const { isDark } = useTheme();
     if (!active || !payload || !payload.length) return null;
+    const tooltipStyle = {
+        backgroundColor: isDark ? '#0f172a' : '#ffffff',
+        borderColor: isDark ? '#334155' : '#e2e8f0',
+        color: isDark ? '#f1f5f9' : '#0f172a',
+    };
 
     return (
-        <div className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 shadow-lg">
-            <p className="text-xs font-medium text-slate-500">{label}</p>
-            <p className="mt-0.5 text-sm font-bold text-slate-900">
+        <div style={tooltipStyle} className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 shadow-lg dark:border-slate-700 dark:bg-slate-900">
+            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{label}</p>
+            <p className="mt-0.5 text-sm font-bold text-slate-900 dark:text-slate-100">
                 {payload[0].value.toLocaleString()}{' '}
-                <span className="font-normal text-slate-500">inputs</span>
+                <span className="font-normal text-slate-500 dark:text-slate-400">inputs</span>
             </p>
         </div>
     );
 };
 
 export default function Dashboard() {
+    const { isDark } = useTheme();
     const currentUser = useAuthStore((state) => state.user);
     const [rankingExampleUsers, setRankingExampleUsers] = useState(RANKING_EXAMPLE_USERS);
     const [rankingExampleWeights, setRankingExampleWeights] = useState(SCORING_WEIGHTS);
@@ -851,7 +871,7 @@ export default function Dashboard() {
             context: `${MONTH_NAMES[month - 1]} ${year}`,
             positive: true,
             icon: Activity,
-            iconBg: 'bg-indigo-50 text-indigo-600',
+            iconBg: 'bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-400',
         },
         {
             label: 'Daily Average',
@@ -860,7 +880,7 @@ export default function Dashboard() {
             context: 'per recorded day',
             positive: true,
             icon: BarChart3,
-            iconBg: 'bg-sky-50 text-sky-600',
+            iconBg: 'bg-sky-50 text-sky-600 dark:bg-sky-500/15 dark:text-sky-400',
         },
         {
             label: 'Peak Day',
@@ -871,7 +891,7 @@ export default function Dashboard() {
             context: 'recorded activity',
             positive: true,
             icon: Award,
-            iconBg: 'bg-amber-50 text-amber-600',
+            iconBg: 'bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-400',
         },
         {
             label: 'Latest Day Inputs',
@@ -882,28 +902,34 @@ export default function Dashboard() {
             icon: growthPct >= 0 ? TrendingUp : TrendingDown,
             iconBg:
                 growthPct >= 0
-                    ? 'bg-emerald-50 text-emerald-600'
-                    : 'bg-rose-50 text-rose-600',
+                    ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400'
+                    : 'bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-400',
         },
     ];
 
+    const chartGridColor = isDark ? '#1e293b' : '#f1f5f9';
+    const chartAxisColor = isDark ? '#94a3b8' : '#64748b';
+    const chartCursorColor = isDark ? '#334155' : '#cbd5e1';
+    const chartDotStroke = isDark ? '#0f172a' : '#ffffff';
+    const chartActiveDotStroke = isDark ? '#312e81' : '#e0e7ff';
+
     return (
-        <div className="min-h-screen bg-[#F8FAFC] p-4 sm:p-6 lg:p-8">
+        <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors p-4 sm:p-6 lg:p-8">
             <div className="mx-auto max-w-7xl space-y-6">
                 {/* Page Header */}
                 <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                        <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+                        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-3xl">
                             Dashboard
                         </h1>
-                        <p className="mt-1 text-sm text-slate-500">
+                        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                             Team performance for Week {weekNumber}, {MONTH_NAMES[month - 1]} {year}.
                         </p>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2.5">
-                        <div className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 shadow-xs">
-                            <Calendar className="h-4 w-4 text-slate-400" />
+                        <div className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-700 dark:text-slate-200 shadow-xs">
+                            <Calendar className="h-4 w-4 text-slate-400 dark:text-slate-500" />
                             <select
                                 aria-label="Select year"
                                 value={year}
@@ -918,7 +944,7 @@ export default function Dashboard() {
                                         weekNumber: 1,
                                     }));
                                 }}
-                                className="bg-transparent text-sm font-medium text-slate-700 focus:outline-none"
+                                className="bg-transparent text-sm font-medium text-slate-700 focus:outline-none dark:text-slate-200 dark:[&>option]:bg-slate-900"
                             >
                                 {yearOptions.map((optionYear) => (
                                     <option key={optionYear} value={optionYear}>
@@ -940,7 +966,7 @@ export default function Dashboard() {
                                         weekNumber: 1,
                                     }));
                                 }}
-                                className="bg-transparent text-sm font-medium text-slate-700 focus:outline-none"
+                                className="bg-transparent text-sm font-medium text-slate-700 focus:outline-none dark:text-slate-200 dark:[&>option]:bg-slate-900"
                             >
                                 {MONTH_NAMES.map((monthName, index) => (
                                     <option key={monthName} value={index + 1}>
@@ -958,7 +984,7 @@ export default function Dashboard() {
                                         weekNumber: Number(event.target.value),
                                     }));
                                 }}
-                                className="bg-transparent text-sm font-medium text-slate-700 focus:outline-none"
+                                className="bg-transparent text-sm font-medium text-slate-700 focus:outline-none dark:text-slate-200 dark:[&>option]:bg-slate-900"
                             >
                                 {weekOptions.map((week) => (
                                     <option key={week} value={week}>
@@ -968,8 +994,8 @@ export default function Dashboard() {
                             </select>
                         </div>
 
-                        <div className="inline-flex items-center rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 shadow-xs">
-                            <label className="mr-2 text-xs font-medium text-slate-500" htmlFor="leaderboard-period">
+                        <div className="inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm text-slate-700 dark:text-slate-200 shadow-xs">
+                            <label className="mr-2 text-xs font-medium text-slate-500 dark:text-slate-400" htmlFor="leaderboard-period">
                                 Leaderboard
                             </label>
                             <select
@@ -980,7 +1006,7 @@ export default function Dashboard() {
                                     if (nextScope === 'last3') setIsLoadingThreeMonths(true);
                                     setLeaderboardScope(nextScope);
                                 }}
-                                className="bg-transparent text-sm font-medium text-slate-700 focus:outline-none"
+                                className="bg-transparent text-sm font-medium text-slate-700 focus:outline-none dark:text-slate-200 dark:[&>option]:bg-slate-900"
                             >
                                 <option value="week">Selected week</option>
                                 <option value="last3">Last 3 months</option>
@@ -994,9 +1020,9 @@ export default function Dashboard() {
                                 setLeaderboardScope('week');
                                 setIsLoadingWeek(true);
                             }}
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-xs transition-colors hover:bg-slate-50 active:bg-slate-100"
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 shadow-xs transition-colors hover:bg-slate-50 dark:hover:bg-slate-800 active:bg-slate-100 dark:active:bg-slate-800"
                         >
-                            <RefreshCw className="h-4 w-4 text-slate-500" />
+                            <RefreshCw className="h-4 w-4 text-slate-500 dark:text-slate-400" />
                             Reset
                         </button>
                     </div>
@@ -1012,14 +1038,14 @@ export default function Dashboard() {
                         return (
                             <div
                                 key={card.label}
-                                className="rounded-xl border border-slate-200/80 bg-white p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
+                                className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
                             >
                                 <div className="flex items-start justify-between gap-3">
                                     <div>
-                                        <p className="text-sm font-medium text-slate-500">
+                                        <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
                                             {card.label}
                                         </p>
-                                        <p className="mt-2 text-2xl font-bold tracking-tight text-slate-900">
+                                        <p className="mt-2 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
                                             {card.value}
                                         </p>
                                     </div>
@@ -1034,13 +1060,13 @@ export default function Dashboard() {
                                     <span
                                         className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                                             card.positive
-                                                ? 'bg-emerald-50 text-emerald-700'
-                                                : 'bg-rose-50 text-rose-700'
+                                                ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'
+                                                : 'bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300'
                                         }`}
                                     >
                                         {card.trend}
                                     </span>
-                                    <span className="text-xs text-slate-400">
+                                    <span className="text-xs text-slate-400 dark:text-slate-500">
                                         {card.context}
                                     </span>
                                 </div>
@@ -1050,37 +1076,37 @@ export default function Dashboard() {
                 </section>
 
                 {/* Charts Section */}
-                <section className="rounded-xl border border-slate-200/80 bg-white p-5 shadow-xs sm:p-6">
+                <section className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-xs sm:p-6">
                     <div className="mb-6 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
                         <div>
-                            <h2 className="text-lg font-semibold text-slate-900">
+                            <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
                                 Daily Team Input Activity
                             </h2>
-                            <p className="text-sm text-slate-500">
+                            <p className="text-sm text-slate-500 dark:text-slate-400">
                                 Actual daily inputs for Week {weekNumber}, {MONTH_NAMES[month - 1]} {year}
                             </p>
                         </div>
-                        <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700">
-                            <span className="h-2 w-2 rounded-full bg-indigo-600" />
+                        <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">
+                            <span className="h-2 w-2 rounded-full bg-indigo-600 dark:bg-indigo-400" />
                             Input Count
                         </span>
                     </div>
 
                     {isLoadingWeeklyRace ? (
-                        <div className="flex h-[320px] items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50/60 text-sm text-slate-500">
+                        <div className="flex h-[320px] items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50/60 text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-800/40 dark:text-slate-400">
                             Loading real team input records…
                         </div>
                     ) : weeklyRaceError ? (
-                        <div className="flex h-[320px] items-center justify-center rounded-lg border border-dashed border-rose-200 bg-rose-50/50 text-sm text-rose-700">
+                        <div className="flex h-[320px] items-center justify-center rounded-lg border border-dashed border-rose-200 bg-rose-50/50 text-sm text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
                             {weeklyRaceError}
                         </div>
                     ) : filteredData.length === 0 ? (
-                        <div className="flex h-[320px] flex-col items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50/60 text-center">
-                            <BarChart3 className="h-8 w-8 text-slate-400" />
-                            <p className="mt-2 text-sm font-medium text-slate-700">
+                        <div className="flex h-[320px] flex-col items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50/60 text-center dark:border-slate-800 dark:bg-slate-800/40">
+                            <BarChart3 className="h-8 w-8 text-slate-400 dark:text-slate-500" />
+                            <p className="mt-2 text-sm font-medium text-slate-700 dark:text-slate-200">
                                 {weeklyRaceEmptyMessage}
                             </p>
-                            <p className="mt-0.5 text-xs text-slate-500">
+                            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                                 Data will appear after real inputs are recorded for this week.
                             </p>
                         </div>
@@ -1094,32 +1120,32 @@ export default function Dashboard() {
                                     <CartesianGrid
                                         strokeDasharray="3 3"
                                         vertical={false}
-                                        stroke="#E2E8F0"
+                                        stroke={chartGridColor}
                                         strokeOpacity={0.7}
                                     />
                                     <XAxis
                                         dataKey="name"
                                         axisLine={false}
                                         tickLine={false}
-                                        tick={{ fill: '#64748B', fontSize: 12 }}
+                                        tick={{ fill: chartAxisColor, fontSize: 12 }}
                                         dy={8}
                                     />
                                     <YAxis
                                         axisLine={false}
                                         tickLine={false}
-                                        tick={{ fill: '#64748B', fontSize: 12 }}
+                                        tick={{ fill: chartAxisColor, fontSize: 12 }}
                                     />
                                     <Tooltip
                                         content={<CustomTooltip />}
-                                        cursor={{ stroke: '#CBD5E1', strokeWidth: 1 }}
+                                        cursor={{ stroke: chartCursorColor, strokeWidth: 1 }}
                                     />
                                     <Line
                                         type="monotone"
                                         dataKey="inputCount"
                                         stroke="#4F46E5"
                                         strokeWidth={2.5}
-                                        dot={{ r: 4, fill: '#4F46E5', strokeWidth: 2, stroke: '#FFFFFF' }}
-                                        activeDot={{ r: 6, fill: '#4F46E5', stroke: '#E0E7FF', strokeWidth: 4 }}
+                                        dot={{ r: 4, fill: '#4F46E5', strokeWidth: 2, stroke: chartDotStroke }}
+                                        activeDot={{ r: 6, fill: '#4F46E5', stroke: chartActiveDotStroke, strokeWidth: 4 }}
                                     />
                                 </LineChart>
                             </ResponsiveContainer>
@@ -1129,26 +1155,26 @@ export default function Dashboard() {
 
                 <section aria-label="User Competition & Performance" className="space-y-4">
                     <div>
-                        <h2 className="text-xl font-semibold text-slate-900">
+                        <h2 className="text-xl font-semibold text-slate-900 dark:text-slate-100">
                             User Competition &amp; Performance
                         </h2>
-                        <p className="mt-1 text-sm text-slate-500">
+                        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                             Weekly team scores from Monday through Saturday, weighted by training,
                             onboarding, and graduation activity.
                         </p>
                     </div>
 
                     <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
-                        <div className="min-w-0 rounded-xl border border-slate-200/80 bg-white p-5 shadow-xs sm:p-6">
+                        <div className="min-w-0 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-xs sm:p-6">
                             <div className="mb-5 flex items-start gap-3">
-                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
+                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-600 dark:bg-amber-500/15 dark:text-amber-400">
                                     <Trophy className="h-5 w-5" />
                                 </div>
                                 <div>
-                                    <h3 className="text-base font-semibold text-slate-900">
+                                    <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
                                         Ranked Leaderboard
                                     </h3>
-                                    <p className="text-sm text-slate-500">
+                                    <p className="text-sm text-slate-500 dark:text-slate-400">
                                         {leaderboardPeriodLabel} — sorted by total score, with
                                         training completion as the tie-breaker.
                                     </p>
@@ -1156,15 +1182,15 @@ export default function Dashboard() {
                             </div>
 
                             {isLoadingLeaderboard ? (
-                                <div className="flex h-[320px] items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50/60 text-sm text-slate-500">
+                                <div className="flex h-[320px] items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50/60 text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-800/40 dark:text-slate-400">
                                     Loading real team input records…
                                 </div>
                             ) : leaderboardError ? (
-                                <div className="flex h-[320px] items-center justify-center rounded-lg border border-dashed border-rose-200 bg-rose-50/50 text-sm text-rose-700">
+                                <div className="flex h-[320px] items-center justify-center rounded-lg border border-dashed border-rose-200 bg-rose-50/50 text-sm text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
                                     {leaderboardError}
                                 </div>
                             ) : leaderboardData.length === 0 ? (
-                                <div className="flex h-[320px] items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50/60 text-sm text-slate-500">
+                                <div className="flex h-[320px] items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50/60 text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-800/40 dark:text-slate-400">
                                     {leaderboardEmptyMessage}
                                 </div>
                             ) : (
@@ -1183,14 +1209,14 @@ export default function Dashboard() {
                                             <CartesianGrid
                                                 strokeDasharray="3 3"
                                                 horizontal={false}
-                                                stroke="#E2E8F0"
+                                                stroke={chartGridColor}
                                                 strokeOpacity={0.7}
                                             />
                                             <XAxis
                                                 type="number"
                                                 axisLine={false}
                                                 tickLine={false}
-                                                tick={{ fill: '#64748B', fontSize: 12 }}
+                                                tick={{ fill: chartAxisColor, fontSize: 12 }}
                                             />
                                             <YAxis
                                                 type="category"
@@ -1199,11 +1225,11 @@ export default function Dashboard() {
                                                 width={132}
                                                 axisLine={false}
                                                 tickLine={false}
-                                                tick={{ fill: '#334155', fontSize: 12 }}
+                                                tick={{ fill: chartAxisColor, fontSize: 12 }}
                                             />
                                             <Tooltip content={<LeaderboardTooltip />} />
                                             <Legend
-                                                wrapperStyle={{ fontSize: 12, paddingTop: 12 }}
+                                                wrapperStyle={{ fontSize: 12, paddingTop: 12, color: chartAxisColor }}
                                             />
                                             <Bar
                                                 dataKey="training"
@@ -1230,12 +1256,12 @@ export default function Dashboard() {
                             )}
                         </div>
 
-                        <div className="min-w-0 rounded-xl border border-slate-200/80 bg-white p-5 shadow-xs sm:p-6">
+                        <div className="min-w-0 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-xs sm:p-6">
                             <div className="mb-5">
-                                <h3 className="text-base font-semibold text-slate-900">
+                                <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
                                     Weekly Race
                                 </h3>
-                                <p className="text-sm text-slate-500">
+                                <p className="text-sm text-slate-500 dark:text-slate-400">
                                     Week {weekNumber}, {MONTH_NAMES[month - 1]} {year}: daily
                                     cumulative score for the top five. Hover a day to see its
                                     comment.
@@ -1243,15 +1269,15 @@ export default function Dashboard() {
                             </div>
 
                             {isLoadingWeeklyRace ? (
-                                <div className="flex h-[320px] items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50/60 text-sm text-slate-500">
+                                <div className="flex h-[320px] items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50/60 text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-800/40 dark:text-slate-400">
                                     Loading real team input records…
                                 </div>
                             ) : weeklyRaceError ? (
-                                <div className="flex h-[320px] items-center justify-center rounded-lg border border-dashed border-rose-200 bg-rose-50/50 text-sm text-rose-700">
+                                <div className="flex h-[320px] items-center justify-center rounded-lg border border-dashed border-rose-200 bg-rose-50/50 text-sm text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
                                     {weeklyRaceError}
                                 </div>
                             ) : top5Users.length === 0 ? (
-                                <div className="flex h-[320px] items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50/60 text-sm text-slate-500">
+                                <div className="flex h-[320px] items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50/60 text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-800/40 dark:text-slate-400">
                                     {weeklyRaceEmptyMessage}
                                 </div>
                             ) : (
@@ -1264,24 +1290,24 @@ export default function Dashboard() {
                                             <CartesianGrid
                                                 strokeDasharray="3 3"
                                                 vertical={false}
-                                                stroke="#E2E8F0"
+                                                stroke={chartGridColor}
                                                 strokeOpacity={0.7}
                                             />
                                             <XAxis
                                                 dataKey="day"
                                                 axisLine={false}
                                                 tickLine={false}
-                                                tick={{ fill: '#64748B', fontSize: 12 }}
+                                                tick={{ fill: chartAxisColor, fontSize: 12 }}
                                                 dy={8}
                                             />
                                             <YAxis
                                                 axisLine={false}
                                                 tickLine={false}
-                                                tick={{ fill: '#64748B', fontSize: 12 }}
+                                                tick={{ fill: chartAxisColor, fontSize: 12 }}
                                             />
                                             <Tooltip content={<WeeklyRaceTooltip />} />
                                             <Legend
-                                                wrapperStyle={{ fontSize: 12, paddingTop: 12 }}
+                                                wrapperStyle={{ fontSize: 12, paddingTop: 12, color: chartAxisColor }}
                                             />
                                             {top5Users.map((user, index) => (
                                                 <Line
@@ -1295,12 +1321,12 @@ export default function Dashboard() {
                                                         r: 3,
                                                         fill: RACE_COLORS[index % RACE_COLORS.length],
                                                         strokeWidth: 2,
-                                                        stroke: '#FFFFFF',
+                                                        stroke: chartDotStroke,
                                                     }}
                                                     activeDot={{
                                                         r: 5,
                                                         fill: RACE_COLORS[index % RACE_COLORS.length],
-                                                        stroke: '#E0E7FF',
+                                                        stroke: chartActiveDotStroke,
                                                         strokeWidth: 3,
                                                     }}
                                                 />
@@ -1312,17 +1338,17 @@ export default function Dashboard() {
                         </div>
                     </div>
 
-                    <div className="rounded-xl border border-slate-200/80 bg-white p-5 shadow-xs sm:p-6">
+                    <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-xs sm:p-6">
                         <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
                             <div className="flex items-start gap-3">
-                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-400">
                                     <BarChart3 className="h-5 w-5" />
                                 </div>
                                 <div>
-                                    <h3 className="text-base font-semibold text-slate-900">
+                                    <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
                                         Ranking &amp; Performance Example
                                     </h3>
-                                    <p className="text-sm text-slate-500">
+                                    <p className="text-sm text-slate-500 dark:text-slate-400">
                                         Change the sample values to see the scoring formula and ranking
                                         update instantly. These are example values, not live data.
                                     </p>
@@ -1334,7 +1360,7 @@ export default function Dashboard() {
                                 onClick={() =>
                                     setIsEditingRankingWeights((isEditing) => !isEditing)
                                 }
-                                className="shrink-0 rounded-lg border border-indigo-200 px-3 py-2 text-sm font-medium text-indigo-700 transition hover:bg-indigo-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                                className="shrink-0 rounded-lg border border-indigo-200 px-3 py-2 text-sm font-medium text-indigo-700 transition hover:bg-indigo-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:border-indigo-500/40 dark:text-indigo-300 dark:hover:bg-indigo-500/15"
                             >
                                 {isEditingRankingWeights ? 'Done Editing' : 'Edit Weights'}
                             </button>
@@ -1370,7 +1396,7 @@ export default function Dashboard() {
                                                     <div className="flex items-center justify-between gap-2">
                                                         <label
                                                             htmlFor={inputId}
-                                                            className="text-xs font-medium text-slate-700"
+                                                            className="text-xs font-medium text-slate-700 dark:text-slate-300"
                                                         >
                                                             {field.label}
                                                         </label>
@@ -1380,7 +1406,7 @@ export default function Dashboard() {
                                                                     ? 'Used for completion percentage, not points'
                                                                     : 'Points awarded or deducted per activity'
                                                             }
-                                                            className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${fieldWeight === null ? 'bg-slate-100 text-slate-600' : RANKING_GROUP_STYLES[group.key].badge}`}
+                                                            className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${fieldWeight === null ? 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300' : RANKING_GROUP_STYLES[group.key].badge}`}
                                                         >
                                                             {fieldWeight === null
                                                                 ? '0 pts'
@@ -1410,13 +1436,13 @@ export default function Dashboard() {
                                                                 )
                                                             );
                                                         }}
-                                                        className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 shadow-sm focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+                                                        className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 shadow-sm focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200 dark:focus:ring-indigo-500/20"
                                                     />
                                                     {isEditingRankingWeights &&
                                                         fieldWeight !== null && (
                                                             <label
                                                                 htmlFor={`${inputId}-weight`}
-                                                                className="mt-2 flex items-center gap-2 text-xs text-slate-500"
+                                                                className="mt-2 flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400"
                                                             >
                                                                 Weight
                                                                 <input
@@ -1442,7 +1468,7 @@ export default function Dashboard() {
                                                                             })
                                                                         );
                                                                     }}
-                                                                    className="w-20 rounded-md border border-slate-200 bg-white px-2 py-1 text-xs text-slate-700 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+                                                                    className="w-20 rounded-md border border-slate-200 bg-white px-2 py-1 text-xs text-slate-700 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200 dark:focus:ring-indigo-500/20"
                                                                 />
                                                                 pts / activity
                                                             </label>
@@ -1457,12 +1483,12 @@ export default function Dashboard() {
 
                         <section
                             aria-label="Scoring formula"
-                            className="mt-6 rounded-lg border border-indigo-100 bg-indigo-50/50 p-4"
+                            className="mt-6 rounded-lg border border-indigo-100 bg-indigo-50/50 p-4 dark:border-indigo-500/20 dark:bg-indigo-500/10"
                         >
-                            <h4 className="text-sm font-semibold text-slate-900">
+                            <h4 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                                 Scoring Formula
                             </h4>
-                            <p className="mt-0.5 text-xs text-slate-500">
+                            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                                 Step-by-step example using {rankingExampleMember.name} and the current
                                 example weights.
                             </p>
@@ -1473,19 +1499,19 @@ export default function Dashboard() {
                                     return (
                                         <div
                                             key={item.label}
-                                            className={`rounded-lg border p-3 ${groupStyle ? groupStyle.fieldset : 'border-slate-200 bg-white'}`}
+                                            className={`rounded-lg border p-3 ${groupStyle ? groupStyle.fieldset : 'border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900'}`}
                                         >
                                             <dt
-                                                className={`text-sm font-semibold ${groupStyle ? groupStyle.legend : 'text-slate-800'}`}
+                                                className={`text-sm font-semibold ${groupStyle ? groupStyle.legend : 'text-slate-800 dark:text-slate-200'}`}
                                             >
                                                 {item.label}
                                             </dt>
-                                            <dd className="mt-1 text-xs text-slate-600">
+                                            <dd className="mt-1 text-xs text-slate-600 dark:text-slate-300">
                                                 <span className="font-medium">Formula: </span>
                                                 {item.formula}
                                             </dd>
-                                            <dd className="mt-1 text-xs font-medium text-indigo-700">
-                                                <span className="text-slate-500">Example: </span>
+                                            <dd className="mt-1 text-xs font-medium text-indigo-700 dark:text-indigo-300">
+                                                <span className="text-slate-500 dark:text-slate-400">Example: </span>
                                                 {item.calculation}
                                             </dd>
                                         </div>
@@ -1494,18 +1520,18 @@ export default function Dashboard() {
                             </dl>
                         </section>
 
-                        <div className="mt-6 overflow-hidden rounded-lg border border-slate-200">
-                            <div className="border-b border-slate-200 bg-slate-50 px-4 py-3">
-                                <h4 className="text-sm font-semibold text-slate-800">
+                        <div className="mt-6 overflow-hidden rounded-lg border border-slate-200 dark:border-slate-800">
+                            <div className="border-b border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-800 dark:bg-slate-800/50">
+                                <h4 className="text-sm font-semibold text-slate-800 dark:text-slate-200">
                                     Example calculated ranking
                                 </h4>
-                                <p className="mt-0.5 text-xs text-slate-500">
+                                <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                                     Ranked by total points; training completion breaks ties.
                                 </p>
                             </div>
                             <div className="overflow-x-auto">
                                 <table className="w-full min-w-[640px] text-left text-sm">
-                                    <thead className="text-xs uppercase tracking-wide text-slate-500">
+                                    <thead className="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">
                                         <tr>
                                             <th scope="col" className="px-4 py-3">Rank</th>
                                             <th scope="col" className="px-4 py-3">Example member</th>
@@ -1516,17 +1542,17 @@ export default function Dashboard() {
                                             <th scope="col" className="px-4 py-3">Completion</th>
                                         </tr>
                                     </thead>
-                                    <tbody className="divide-y divide-slate-100">
+                                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                                         {rankingExampleResults.map((result, index) => (
-                                            <tr key={result.name} className="text-slate-700">
-                                                <td className="px-4 py-3 font-semibold text-indigo-700">
+                                            <tr key={result.name} className="text-slate-700 dark:text-slate-300">
+                                                <td className="px-4 py-3 font-semibold text-indigo-700 dark:text-indigo-300">
                                                     #{index + 1}
                                                 </td>
                                                 <td className="px-4 py-3 font-medium">{result.name}</td>
                                                 <td className="px-4 py-3">{result.training} pts</td>
                                                 <td className="px-4 py-3">{result.onboarding} pts</td>
                                                 <td className="px-4 py-3">{result.graduated} pts</td>
-                                                <td className="px-4 py-3 font-bold text-slate-900">
+                                                <td className="px-4 py-3 font-bold text-slate-900 dark:text-slate-100">
                                                     {result.total} pts
                                                 </td>
                                                 <td className="px-4 py-3">{result.completionPct}%</td>

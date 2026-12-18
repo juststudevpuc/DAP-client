@@ -93,7 +93,7 @@ export function RegisterForm({ className, ...props }) {
 
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
-      <Card className="overflow-hidden p-0 shadow-sm border-gray-100">
+      <Card className="overflow-hidden p-0 shadow-sm border-gray-100 dark:border-slate-800">
         <CardContent className="grid p-0 md:grid-cols-2">
           {/* Left Side: Form */}
           <form
@@ -147,7 +147,7 @@ export function RegisterForm({ className, ...props }) {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-gray-600 focus:outline-none transition-colors"
+                    className="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-gray-600 dark:text-slate-500 dark:hover:text-slate-300 focus:outline-none transition-colors"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -163,12 +163,12 @@ export function RegisterForm({ className, ...props }) {
                           className={`h-full flex-1 rounded-full ${
                             i < passwordStrength(currentPassword)
                               ? strengthColor(passwordStrength(currentPassword))
-                              : "bg-gray-100"
+                              : "bg-gray-100 dark:bg-slate-700"
                           }`}
                         />
                       ))}
                     </div>
-                    <span className="text-[10px] font-semibold text-gray-400">
+                    <span className="text-[10px] font-semibold text-gray-400 dark:text-slate-500">
                       {strengthLabel(passwordStrength(currentPassword))}
                     </span>
                   </div>
@@ -190,7 +190,7 @@ export function RegisterForm({ className, ...props }) {
                   <button
                     type="button"
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    className="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-gray-600 focus:outline-none transition-colors"
+                    className="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-gray-600 dark:text-slate-500 dark:hover:text-slate-300 focus:outline-none transition-colors"
                   >
                     {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -202,7 +202,7 @@ export function RegisterForm({ className, ...props }) {
 
               {/* Root Errors */}
               {errors.root && (
-                <div className="p-2 mt-2 text-sm text-red-600 bg-red-50 rounded-md text-center">
+                <div className="p-2 mt-2 text-sm text-red-600 bg-red-50 rounded-md text-center dark:bg-red-500/10 dark:text-red-300">
                   {errors.root.message}
                 </div>
               )}

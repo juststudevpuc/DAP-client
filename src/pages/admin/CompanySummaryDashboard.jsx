@@ -283,14 +283,14 @@ export const CompanySummaryDashboard = () => {
   };
 
   return (
-    <div className="p-6 w-full mx-auto space-y-6 bg-white min-h-screen">
+    <div className="p-6 w-full mx-auto space-y-6 bg-white dark:bg-slate-950 min-h-screen text-slate-900 dark:text-slate-100">
       {/* Header & Controls Bar with Dropdowns and Date Pickers */}
-      <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm flex flex-wrap items-center justify-between gap-4 print:hidden">
+      <div className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-gray-200 dark:border-slate-800 shadow-sm flex flex-wrap items-center justify-between gap-4 print:hidden">
         <div>
-          <h1 className="text-lg font-bold text-gray-900 tracking-tight">
+          <h1 className="text-lg font-bold text-gray-900 dark:text-slate-100 tracking-tight">
             Company Performance Summary
           </h1>
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-gray-500 dark:text-slate-400">
             Aggregated team deliverables across custom date ranges.
           </p>
         </div>
@@ -298,7 +298,7 @@ export const CompanySummaryDashboard = () => {
         <div className="flex flex-wrap items-center gap-3">
           {/* Year Dropdown */}
           <div className="flex flex-col">
-            <span className="text-[10px] font-semibold text-gray-400 uppercase mb-1">
+            <span className="text-[10px] font-semibold text-gray-400 dark:text-slate-500 uppercase mb-1">
               Year
             </span>
             <select
@@ -309,7 +309,7 @@ export const CompanySummaryDashboard = () => {
                 setLoading(true);
                 updateWeekDates(nextYear, month, weekNumber);
               }}
-              className="h-9 px-2.5 text-xs border border-gray-300 rounded-md bg-white"
+              className="h-9 px-2.5 text-xs border border-gray-300 dark:border-slate-700 rounded-md bg-white dark:bg-slate-900 text-gray-700 dark:text-slate-200 dark:[&>option]:bg-slate-900"
             >
               <option value={2025}>2025</option>
               <option value={2026}>2026</option>
@@ -319,7 +319,7 @@ export const CompanySummaryDashboard = () => {
 
           {/* Month Dropdown */}
           <div className="flex flex-col">
-            <span className="text-[10px] font-semibold text-gray-400 uppercase mb-1">
+            <span className="text-[10px] font-semibold text-gray-400 dark:text-slate-500 uppercase mb-1">
               Month
             </span>
             <select
@@ -334,7 +334,7 @@ export const CompanySummaryDashboard = () => {
                 setLoading(true);
                 updateWeekDates(year, nextMonth, weekNumber);
               }}
-              className="h-9 px-2.5 text-xs border border-gray-300 rounded-md bg-white"
+              className="h-9 px-2.5 text-xs border border-gray-300 dark:border-slate-700 rounded-md bg-white dark:bg-slate-900 text-gray-700 dark:text-slate-200 dark:[&>option]:bg-slate-900"
             >
               <option value="all">🗓 All Months (Yearly)</option>
               {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
@@ -347,7 +347,7 @@ export const CompanySummaryDashboard = () => {
 
           {/* Week Dropdown */}
           <div className="flex flex-col">
-            <span className="text-[10px] font-semibold text-gray-400 uppercase mb-1">
+            <span className="text-[10px] font-semibold text-gray-400 dark:text-slate-500 uppercase mb-1">
               Week
             </span>
             <select
@@ -360,7 +360,7 @@ export const CompanySummaryDashboard = () => {
                 updateWeekDates(year, month, nextWeekNumber);
               }}
               disabled={month === "all"} // Disable week selection if viewing entire year
-              className="h-9 px-2.5 text-xs border border-gray-300 rounded-md bg-white disabled:opacity-50"
+              className="h-9 px-2.5 text-xs border border-gray-300 dark:border-slate-700 rounded-md bg-white dark:bg-slate-900 text-gray-700 dark:text-slate-200 dark:[&>option]:bg-slate-900 disabled:opacity-50"
             >
               <option value="all">📊 All Weeks (Monthly)</option>
               <option value={1}>Week 1</option>
@@ -373,7 +373,7 @@ export const CompanySummaryDashboard = () => {
 
           {/* From Date Picker */}
           <div className="flex flex-col">
-            <span className="text-[10px] font-semibold text-gray-400 uppercase mb-1">
+            <span className="text-[10px] font-semibold text-gray-400 dark:text-slate-500 uppercase mb-1">
               From Date
             </span>
             <input
@@ -386,13 +386,13 @@ export const CompanySummaryDashboard = () => {
                 }));
                 setLoading(true);
               }}
-              className="h-9 px-2.5 text-xs border border-gray-300 rounded-md bg-white"
+              className="h-9 px-2.5 text-xs border border-gray-300 dark:border-slate-700 rounded-md bg-white dark:bg-slate-900 text-gray-700 dark:text-slate-200 dark:[&>option]:bg-slate-900"
             />
           </div>
 
           {/* To Date Picker */}
           <div className="flex flex-col">
-            <span className="text-[10px] font-semibold text-gray-400 uppercase mb-1">
+            <span className="text-[10px] font-semibold text-gray-400 dark:text-slate-500 uppercase mb-1">
               To Date
             </span>
             <input
@@ -405,7 +405,7 @@ export const CompanySummaryDashboard = () => {
                 }));
                 setLoading(true);
               }}
-              className="h-9 px-2.5 text-xs border border-gray-300 rounded-md bg-white"
+              className="h-9 px-2.5 text-xs border border-gray-300 dark:border-slate-700 rounded-md bg-white dark:bg-slate-900 text-gray-700 dark:text-slate-200 dark:[&>option]:bg-slate-900"
             />
           </div>
 
@@ -417,7 +417,7 @@ export const CompanySummaryDashboard = () => {
                 setLoading(true);
                 setRefreshKey((key) => key + 1);
               }}
-              className="h-9 text-xs"
+              className="h-9 text-xs dark:hover:bg-slate-800/60"
             >
               🔄 Refresh
             </Button>
@@ -447,7 +447,7 @@ export const CompanySummaryDashboard = () => {
       </div>
 
       {loading ? (
-        <Card className="p-12 flex flex-col items-center justify-center gap-3 text-gray-400 text-xs">
+        <Card className="p-12 flex flex-col items-center justify-center gap-3 text-gray-400 dark:text-slate-400 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
           <RingLoader color="#22d3ee" size={40} />
           <span className="font-medium">Loading summary report...</span>
         </Card>
@@ -455,57 +455,57 @@ export const CompanySummaryDashboard = () => {
         <div className="space-y-6">
           {/* Executive Overview Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 print:hidden">
-            <Card className="p-4 bg-white border border-gray-200 shadow-sm">
-              <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">
+            <Card className="p-4 bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 shadow-sm">
+              <span className="text-[10px] font-bold text-gray-400 dark:text-slate-500 uppercase tracking-wider">
                 Total Trainings
               </span>
               <div className="flex items-baseline gap-2 mt-2">
-                <span className="text-2xl font-bold text-blue-600">
+                <span className="text-2xl font-bold text-blue-600 dark:text-blue-400">
                   {summary?.actuals?.training || 0}
                 </span>
-                <span className="text-xs text-gray-400">
+                <span className="text-xs text-gray-400 dark:text-slate-500">
                   / {summary?.targets?.training || 90} target
                 </span>
               </div>
             </Card>
 
-            <Card className="p-4 bg-white border border-gray-200 shadow-sm">
-              <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">
+            <Card className="p-4 bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 shadow-sm">
+              <span className="text-[10px] font-bold text-gray-400 dark:text-slate-500 uppercase tracking-wider">
                 Onboarding Success
               </span>
               <div className="flex items-baseline gap-2 mt-2">
-                <span className="text-2xl font-bold text-emerald-600">
+                <span className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">
                   {summary?.actuals?.onboarding || 0}
                 </span>
-                <span className="text-xs text-gray-400">
+                <span className="text-xs text-gray-400 dark:text-slate-500">
                   / {summary?.targets?.onboarding || 81} target
                 </span>
               </div>
             </Card>
 
-            <Card className="p-4 bg-white border border-gray-200 shadow-sm">
-              <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">
+            <Card className="p-4 bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 shadow-sm">
+              <span className="text-[10px] font-bold text-gray-400 dark:text-slate-500 uppercase tracking-wider">
                 Graduations
               </span>
               <div className="flex items-baseline gap-2 mt-2">
-                <span className="text-2xl font-bold text-purple-600">
+                <span className="text-2xl font-bold text-purple-600 dark:text-purple-400">
                   {summary?.actuals?.graduated || 0}
                 </span>
-                <span className="text-xs text-gray-400">
+                <span className="text-xs text-gray-400 dark:text-slate-500">
                   / {summary?.targets?.graduated || 81} target
                 </span>
               </div>
             </Card>
 
-            <Card className="p-4 bg-white border border-gray-200 shadow-sm">
-              <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">
+            <Card className="p-4 bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 shadow-sm">
+              <span className="text-[10px] font-bold text-gray-400 dark:text-slate-500 uppercase tracking-wider">
                 Delays / Cancellations
               </span>
               <div className="flex items-baseline gap-2 mt-2">
-                <span className="text-2xl font-bold text-rose-500">
+                <span className="text-2xl font-bold text-rose-500 dark:text-rose-400">
                   {summary?.actuals?.delays_cancels || 0}
                 </span>
-                <span className="text-xs text-gray-400">incidents</span>
+                <span className="text-xs text-gray-400 dark:text-slate-500">incidents</span>
               </div>
             </Card>
           </div>
@@ -524,19 +524,19 @@ export const CompanySummaryDashboard = () => {
           />
 
           {/* Member Contribution Breakdown Table */}
-          <Card className="bg-white border border-gray-200 overflow-hidden shadow-sm print:hidden">
-            <div className="p-4 border-b border-gray-100 flex items-center justify-between bg-gray-50/50">
-              <h2 className="text-xs font-bold text-gray-800 uppercase tracking-wider">
+          <Card className="bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 overflow-hidden shadow-sm print:hidden">
+            <div className="p-4 border-b border-gray-100 dark:border-slate-800 flex items-center justify-between bg-gray-50/50 dark:bg-slate-800/40">
+              <h2 className="text-xs font-bold text-gray-800 dark:text-slate-100 uppercase tracking-wider">
                 Staff Contribution Breakdown (All Team Members)
               </h2>
-              <span className="text-xs text-gray-400">
+              <span className="text-xs text-gray-400 dark:text-slate-500">
                 {members.length} Active Plan(s)
               </span>
             </div>
 
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-gray-50 border-b border-gray-200 text-[10px] font-semibold text-gray-500 uppercase">
+                <thead className="bg-gray-50 dark:bg-slate-800/40 border-b border-gray-200 dark:border-slate-800 text-[10px] font-semibold text-gray-500 dark:text-slate-400 uppercase">
                   <tr>
                     <th className="py-2.5 px-4">Trainer</th>
                     <th className="py-2.5 px-4 text-center">
@@ -550,32 +550,32 @@ export const CompanySummaryDashboard = () => {
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100">
+                <tbody className="divide-y divide-gray-100 dark:divide-slate-800">
                   {members.length > 0 ? (
                     members.map((m) => (
-                      <tr key={m.user_id} className="hover:bg-gray-50/50">
+                      <tr key={m.user_id} className="hover:bg-gray-50/50 dark:hover:bg-slate-800/60">
                         <td className="py-3 px-4">
-                          <p className="font-semibold text-gray-800">
+                          <p className="font-semibold text-gray-800 dark:text-slate-100">
                             {m.user_name}
                           </p>
-                          <p className="text-[10px] text-gray-400">
+                          <p className="text-[10px] text-gray-400 dark:text-slate-500">
                             {m.user_email}
                           </p>
                         </td>
                         <td className="py-3 px-4 text-center">
-                          <span className="font-bold text-blue-600">
+                          <span className="font-bold text-blue-600 dark:text-blue-400">
                             {m.actual_training}
                           </span>{" "}
                           / {m.target_training}
                         </td>
                         <td className="py-3 px-4 text-center">
-                          <span className="font-bold text-emerald-600">
+                          <span className="font-bold text-emerald-600 dark:text-emerald-400">
                             {m.actual_onboarding}
                           </span>{" "}
                           / {m.target_onboarding}
                         </td>
                         <td className="py-3 px-4 text-center">
-                          <span className="font-bold text-purple-600">
+                          <span className="font-bold text-purple-600 dark:text-purple-400">
                             {m.actual_graduated}
                           </span>{" "}
                           / {m.target_graduated}
@@ -586,7 +586,7 @@ export const CompanySummaryDashboard = () => {
                     <tr>
                       <td
                         colSpan={4}
-                        className="py-6 text-center text-gray-400"
+                        className="py-6 text-center text-gray-400 dark:text-slate-500"
                       >
                         No team member contributions found for this date range.
                       </td>

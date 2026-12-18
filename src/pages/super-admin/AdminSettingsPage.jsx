@@ -11,12 +11,12 @@ const FILTERS = [
 ];
 
 const AVATAR_PALETTE = [
-  { ring: "ring-indigo-200", bg: "bg-indigo-50", text: "text-indigo-600" },
-  { ring: "ring-violet-200", bg: "bg-violet-50", text: "text-violet-600" },
-  { ring: "ring-teal-200", bg: "bg-teal-50", text: "text-teal-700" },
-  { ring: "ring-amber-200", bg: "bg-amber-50", text: "text-amber-700" },
-  { ring: "ring-rose-200", bg: "bg-rose-50", text: "text-rose-600" },
-  { ring: "ring-sky-200", bg: "bg-sky-50", text: "text-sky-700" },
+  { ring: "ring-indigo-200 dark:ring-indigo-500/30", bg: "bg-indigo-50 dark:bg-indigo-500/15", text: "text-indigo-600 dark:text-indigo-300" },
+  { ring: "ring-violet-200 dark:ring-violet-500/30", bg: "bg-violet-50 dark:bg-violet-500/15", text: "text-violet-600 dark:text-violet-300" },
+  { ring: "ring-teal-200 dark:ring-teal-500/30", bg: "bg-teal-50 dark:bg-teal-500/15", text: "text-teal-700 dark:text-teal-300" },
+  { ring: "ring-amber-200 dark:ring-amber-500/30", bg: "bg-amber-50 dark:bg-amber-500/15", text: "text-amber-700 dark:text-amber-300" },
+  { ring: "ring-rose-200 dark:ring-rose-500/30", bg: "bg-rose-50 dark:bg-rose-500/15", text: "text-rose-600 dark:text-rose-300" },
+  { ring: "ring-sky-200 dark:ring-sky-500/30", bg: "bg-sky-50 dark:bg-sky-500/15", text: "text-sky-700 dark:text-sky-300" },
 ];
 
 const getInitials = (name = "") =>
@@ -100,25 +100,25 @@ const IconBell = (props) => (
 /* ---------- building blocks ---------- */
 
 const StatChip = ({ icon, value, label, tone }) => (
-  <div className="flex items-center gap-2.5 rounded-2xl border border-gray-100 bg-gray-50/60 px-3.5 py-2.5">
+  <div className="flex items-center gap-2.5 rounded-2xl border border-gray-100 dark:border-slate-800 bg-gray-50/60 dark:bg-slate-800/40 px-3.5 py-2.5">
     <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${tone.bg} ${tone.text}`}>
       {icon}
     </div>
     <div className="leading-tight">
-      <div className="text-base font-extrabold tabular-nums text-gray-900">{value}</div>
-      <div className="text-[11px] font-medium text-gray-400">{label}</div>
+      <div className="text-base font-extrabold tabular-nums text-gray-900 dark:text-slate-100">{value}</div>
+      <div className="text-[11px] font-medium text-gray-400 dark:text-slate-500">{label}</div>
     </div>
   </div>
 );
 
 const StatusTag = ({ linked, chatId }) =>
   linked ? (
-    <span className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200/70 bg-emerald-50 py-1 pl-2 pr-2.5 text-[11px] font-semibold text-emerald-700">
+    <span className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200/70 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/15 py-1 pl-2 pr-2.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
       <IconLink className="h-3 w-3" />
-      <span className="font-mono tracking-tight text-emerald-800">{chatId}</span>
+      <span className="font-mono tracking-tight text-emerald-800 dark:text-emerald-200">{chatId}</span>
     </span>
   ) : (
-    <span className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-gray-50 py-1 pl-2 pr-2.5 text-[11px] font-semibold text-gray-400">
+    <span className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-800/60 py-1 pl-2 pr-2.5 text-[11px] font-semibold text-gray-400 dark:text-slate-500">
       <IconLinkOff className="h-3 w-3" />
       Not connected
     </span>
@@ -127,7 +127,7 @@ const StatusTag = ({ linked, chatId }) =>
 const Toggle = ({ checked, onChange }) => (
   <label className="relative inline-flex cursor-pointer items-center">
     <input type="checkbox" checked={checked} onChange={onChange} className="peer sr-only" />
-    <div className="h-6 w-10 rounded-full bg-gray-200 shadow-inner transition-colors duration-200 after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:border after:border-gray-300 after:bg-white after:shadow-sm after:transition-all after:duration-200 after:content-[''] peer-checked:bg-indigo-600 peer-checked:after:translate-x-full peer-checked:after:border-white peer-focus-visible:ring-2 peer-focus-visible:ring-indigo-300 peer-focus-visible:ring-offset-2" />
+    <div className="h-6 w-10 rounded-full bg-gray-200 dark:bg-slate-700 shadow-inner transition-colors duration-200 after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:border after:border-gray-300 dark:after:border-slate-600 after:bg-white after:shadow-sm after:transition-all after:duration-200 after:content-[''] peer-checked:bg-indigo-600 peer-checked:after:translate-x-full peer-checked:after:border-white peer-focus-visible:ring-2 peer-focus-visible:ring-indigo-300 peer-focus-visible:ring-offset-2" />
   </label>
 );
 
@@ -136,7 +136,7 @@ const TestSendButton = ({ pending, onClick }) => (
     onClick={onClick}
     disabled={pending}
     title="Send instant test reminder"
-    className="flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-gray-500 transition-colors hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-600 disabled:cursor-not-allowed disabled:opacity-50"
+    className="flex items-center gap-1.5 rounded-lg border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-[11px] font-semibold text-gray-500 dark:text-slate-400 transition-colors hover:border-indigo-200 dark:hover:border-indigo-500/40 hover:bg-indigo-50 dark:hover:bg-indigo-500/15 hover:text-indigo-600 dark:hover:text-indigo-300 disabled:cursor-not-allowed disabled:opacity-50"
   >
     <IconSend className="h-3 w-3" />
     {pending ? "Sending…" : "Test send"}
@@ -147,48 +147,48 @@ const SkeletonRow = () => (
   <tr className="animate-pulse">
     <td className="px-5 py-4">
       <div className="flex items-center gap-3">
-        <div className="h-9 w-9 rounded-full bg-gray-100" />
+        <div className="h-9 w-9 rounded-full bg-gray-100 dark:bg-slate-800" />
         <div className="space-y-1.5">
-          <div className="h-3 w-28 rounded bg-gray-100" />
-          <div className="h-2.5 w-36 rounded bg-gray-100" />
+          <div className="h-3 w-28 rounded bg-gray-100 dark:bg-slate-800" />
+          <div className="h-2.5 w-36 rounded bg-gray-100 dark:bg-slate-800" />
         </div>
       </div>
     </td>
     <td className="px-5 py-4">
-      <div className="h-5 w-28 rounded-lg bg-gray-100" />
+      <div className="h-5 w-28 rounded-lg bg-gray-100 dark:bg-slate-800" />
     </td>
     <td className="px-5 py-4 text-right">
-      <div className="ml-auto h-5 w-40 rounded bg-gray-100" />
+      <div className="ml-auto h-5 w-40 rounded bg-gray-100 dark:bg-slate-800" />
     </td>
   </tr>
 );
 
 const SkeletonCard = () => (
-  <div className="animate-pulse space-y-3 rounded-2xl border border-gray-100 p-4">
+  <div className="animate-pulse space-y-3 rounded-2xl border border-gray-100 dark:border-slate-800 p-4">
     <div className="flex items-center gap-3">
-      <div className="h-9 w-9 rounded-full bg-gray-100" />
+      <div className="h-9 w-9 rounded-full bg-gray-100 dark:bg-slate-800" />
       <div className="space-y-1.5">
-        <div className="h-3 w-28 rounded bg-gray-100" />
-        <div className="h-2.5 w-36 rounded bg-gray-100" />
+        <div className="h-3 w-28 rounded bg-gray-100 dark:bg-slate-800" />
+        <div className="h-2.5 w-36 rounded bg-gray-100 dark:bg-slate-800" />
       </div>
     </div>
-    <div className="h-5 w-28 rounded-lg bg-gray-100" />
+    <div className="h-5 w-28 rounded-lg bg-gray-100 dark:bg-slate-800" />
   </div>
 );
 
 const EmptyState = ({ hasQuery, onClear }) => (
   <div className="flex flex-col items-center justify-center gap-2 px-6 py-16 text-center">
-    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-50 text-gray-300">
+    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-50 dark:bg-slate-800/60 text-gray-300 dark:text-slate-600">
       <IconUsers className="h-5 w-5" />
     </div>
-    <p className="text-sm font-semibold text-gray-700">
+    <p className="text-sm font-semibold text-gray-700 dark:text-slate-300">
       {hasQuery ? "No users match your search" : "No users to show here"}
     </p>
-    <p className="text-xs text-gray-400">
+    <p className="text-xs text-gray-400 dark:text-slate-500">
       {hasQuery ? "Try a different name, email, or filter." : "Users will appear here once they're added."}
     </p>
     {hasQuery && (
-      <button onClick={onClear} className="mt-1 text-xs font-semibold text-indigo-600 hover:text-indigo-700">
+      <button onClick={onClear} className="mt-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300">
         Clear search
       </button>
     )}
@@ -250,25 +250,25 @@ const UserSettingsModal = ({ user, isOpen, onClose, onSaved }) => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-      <div className="w-full max-w-md p-6 bg-white rounded-2xl shadow-xl">
-        <div className="flex items-center justify-between pb-4 border-b border-gray-100">
+      <div className="w-full max-w-md p-6 bg-white dark:bg-slate-900 border border-transparent dark:border-slate-700 rounded-2xl shadow-xl">
+        <div className="flex items-center justify-between pb-4 border-b border-gray-100 dark:border-slate-800">
           <div>
-            <h3 className="text-lg font-bold text-gray-900">Account Settings</h3>
-            <p className="text-xs text-gray-500">{user.name} ({user.email})</p>
+            <h3 className="text-lg font-bold text-gray-900 dark:text-slate-100">Account Settings</h3>
+            <p className="text-xs text-gray-500 dark:text-slate-400">{user.name} ({user.email})</p>
           </div>
           <button 
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 text-xl font-bold"
+            className="text-gray-400 dark:text-slate-500 hover:text-gray-600 dark:hover:text-slate-300 text-xl font-bold"
           >
             &times;
           </button>
         </div>
 
         <form onSubmit={handleSave} className="py-6 space-y-6">
-          <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl border border-gray-100">
+          <div className="flex items-center justify-between p-4 bg-gray-50 dark:bg-slate-800/40 rounded-xl border border-gray-100 dark:border-slate-800">
             <div>
-              <span className="font-medium text-gray-800 block text-xs">Telegram Daily Reminders</span>
-              <span className="text-[11px] text-gray-400">Automatically ping user on Telegram if metrics are missing.</span>
+              <span className="font-medium text-gray-800 dark:text-slate-200 block text-xs">Telegram Daily Reminders</span>
+              <span className="text-[11px] text-gray-400 dark:text-slate-500">Automatically ping user on Telegram if metrics are missing.</span>
             </div>
             <Toggle 
               checked={telegramEnabled} 
@@ -280,7 +280,7 @@ const UserSettingsModal = ({ user, isOpen, onClose, onSaved }) => {
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-medium text-gray-700 bg-gray-100 rounded-xl hover:bg-gray-200 transition"
+              className="px-4 py-2 text-xs font-medium text-gray-700 dark:text-slate-300 bg-gray-100 dark:bg-slate-800 rounded-xl hover:bg-gray-200 dark:hover:bg-slate-700 transition"
             >
               Cancel
             </button>
@@ -419,51 +419,51 @@ export const AdminSettingsPage = () => {
   return (
     <div className="mx-auto max-w-7xl space-y-7 p-6 md:p-8">
       {/* Header */}
-      <div className="flex flex-col gap-5 border-b border-gray-100 pb-6 lg:flex-row lg:items-end lg:justify-between">
+      <div className="flex flex-col gap-5 border-b border-gray-100 dark:border-slate-800 pb-6 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-gray-900">System settings</h1>
-          <p className="mt-1 text-xs text-gray-500">
+          <h1 className="text-2xl font-extrabold tracking-tight text-gray-900 dark:text-slate-100">System settings</h1>
+          <p className="mt-1 text-xs text-gray-500 dark:text-slate-400">
             Manage user-level automations, live Telegram alerts, and workspace configuration.
           </p>
         </div>
 
         <div className="grid grid-cols-3 gap-2.5 sm:flex sm:gap-3">
-          <StatChip icon={<IconUsers className="h-4 w-4" />} value={totalUsers} label="users" tone={{ bg: "bg-gray-100", text: "text-gray-600" }} />
-          <StatChip icon={<IconLink className="h-4 w-4" />} value={linkedCount} label="linked" tone={{ bg: "bg-emerald-50", text: "text-emerald-600" }} />
-          <StatChip icon={<IconBell className="h-4 w-4" />} value={activeCount} label="alerts on" tone={{ bg: "bg-indigo-50", text: "text-indigo-600" }} />
+          <StatChip icon={<IconUsers className="h-4 w-4" />} value={totalUsers} label="users" tone={{ bg: "bg-gray-100 dark:bg-slate-800", text: "text-gray-600 dark:text-slate-300" }} />
+          <StatChip icon={<IconLink className="h-4 w-4" />} value={linkedCount} label="linked" tone={{ bg: "bg-emerald-50 dark:bg-emerald-500/15", text: "text-emerald-600 dark:text-emerald-300" }} />
+          <StatChip icon={<IconBell className="h-4 w-4" />} value={activeCount} label="alerts on" tone={{ bg: "bg-indigo-50 dark:bg-indigo-500/15", text: "text-indigo-600 dark:text-indigo-300" }} />
         </div>
       </div>
 
       {/* Main panel */}
-      <div className="space-y-5 rounded-3xl border border-gray-100/80 bg-white p-5 shadow-sm md:p-7">
+      <div className="space-y-5 rounded-3xl border border-gray-100/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm md:p-7">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <h3 className="text-sm font-bold text-gray-900">Telegram reminder controls</h3>
-            <p className="mt-0.5 text-xs text-gray-400">
+            <h3 className="text-sm font-bold text-gray-900 dark:text-slate-100">Telegram reminder controls</h3>
+            <p className="mt-0.5 text-xs text-gray-400 dark:text-slate-500">
               Turn the automated daily evening reminder on or off for each account.
             </p>
           </div>
 
           <div className="relative">
-            <IconSearch className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-300" />
+            <IconSearch className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-300 dark:text-slate-500" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search name or email"
-              className="w-full rounded-xl border border-gray-200 py-2 pl-9 pr-3 text-xs text-gray-700 placeholder:text-gray-300 focus:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-100 sm:w-64"
+              className="w-full rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-900 py-2 pl-9 pr-3 text-xs text-gray-700 dark:text-slate-200 placeholder:text-gray-300 dark:placeholder:text-slate-500 focus:border-indigo-300 dark:focus:border-indigo-500/50 focus:outline-none focus:ring-2 focus:ring-indigo-100 dark:focus:ring-indigo-500/20 sm:w-64"
             />
           </div>
         </div>
 
         {/* Filter chips */}
-        <div className="flex flex-wrap items-center gap-1 rounded-xl bg-gray-50 p-1">
+        <div className="flex flex-wrap items-center gap-1 rounded-xl bg-gray-50 dark:bg-slate-800/60 p-1">
           {FILTERS.map((f) => (
             <button
               key={f.key}
               onClick={() => setFilter(f.key)}
               className={`rounded-lg px-3 py-1.5 text-[11px] font-semibold transition-colors ${
-                filter === f.key ? "bg-white text-indigo-600 shadow-sm ring-1 ring-gray-200" : "text-gray-500 hover:text-gray-800"
+                filter === f.key ? "bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 shadow-sm ring-1 ring-gray-200 dark:ring-slate-600" : "text-gray-500 dark:text-slate-400 hover:text-gray-800 dark:hover:text-slate-200"
               }`}
             >
               {f.label}
@@ -472,15 +472,15 @@ export const AdminSettingsPage = () => {
         </div>
 
         {/* Desktop table */}
-        <div className="hidden overflow-hidden rounded-2xl border border-gray-100 md:block">
+        <div className="hidden overflow-hidden rounded-2xl border border-gray-100 dark:border-slate-800 md:block">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] border-collapse text-left text-xs">
               <thead>
-                <tr className="border-b border-gray-100 bg-gray-50/80 font-bold uppercase tracking-wider text-gray-400">
+                <tr className="border-b border-gray-100 dark:border-slate-800 bg-gray-50/80 dark:bg-slate-800/60 font-bold uppercase tracking-wider text-gray-400 dark:text-slate-500">
                   <th className="px-5 py-3.5">
                     <button
                       onClick={() => setSortAsc((v) => !v)}
-                      className="flex items-center gap-1 normal-case tracking-normal text-gray-400 hover:text-gray-600"
+                      className="flex items-center gap-1 normal-case tracking-normal text-gray-400 dark:text-slate-500 hover:text-gray-600 dark:hover:text-slate-300"
                     >
                       User
                       <IconChevronUpDown className="h-3 w-3" />
@@ -490,7 +490,7 @@ export const AdminSettingsPage = () => {
                   <th className="px-5 py-3.5 text-right">Alerts &amp; actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-gray-100 dark:divide-slate-800">
                 {loading ? (
                   Array.from({ length: 5 }).map((_, i) => <SkeletonRow key={i} />)
                 ) : filteredUsers.length === 0 ? (
@@ -504,7 +504,7 @@ export const AdminSettingsPage = () => {
                     const colors = getAvatarColors(user.id);
                     const isEnabled = user.telegram_notifications_enabled;
                     return (
-                      <tr key={user.id} className="group transition-colors hover:bg-gray-50/60">
+                      <tr key={user.id} className="group transition-colors hover:bg-gray-50/60 dark:hover:bg-slate-800/60">
                         <td className="px-5 py-3.5">
                           <div className="flex items-center gap-3">
                             <div
@@ -513,8 +513,8 @@ export const AdminSettingsPage = () => {
                               {getInitials(user.name)}
                             </div>
                             <div className="min-w-0">
-                              <div className="truncate font-bold text-gray-900">{user.name}</div>
-                              <div className="truncate text-[11px] text-gray-400">{user.email}</div>
+                              <div className="truncate font-bold text-gray-900 dark:text-slate-100">{user.name}</div>
+                              <div className="truncate text-[11px] text-gray-400 dark:text-slate-500">{user.email}</div>
                             </div>
                           </div>
                         </td>
@@ -526,10 +526,10 @@ export const AdminSettingsPage = () => {
                               <button
                                 onClick={() => handleCopyChatId(user.id, user.telegram_chat_id)}
                                 title="Copy chat ID"
-                                className="rounded-md p-1 text-gray-300 opacity-0 transition-opacity hover:text-gray-500 group-hover:opacity-100"
+                                className="rounded-md p-1 text-gray-300 dark:text-slate-600 opacity-0 transition-opacity hover:text-gray-500 dark:hover:text-slate-400 group-hover:opacity-100"
                               >
                                 {copiedId === user.id ? (
-                                  <IconCheck className="h-3.5 w-3.5 text-emerald-600" />
+                                  <IconCheck className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
                                 ) : (
                                   <IconCopy className="h-3.5 w-3.5" />
                                 )}
@@ -543,7 +543,7 @@ export const AdminSettingsPage = () => {
                             {/* Settings Button */}
                             <button
                               onClick={() => openSettingsModal(user)}
-                              className="px-3 py-1.5 text-xs font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition"
+                              className="px-3 py-1.5 text-xs font-medium text-gray-700 dark:text-slate-300 bg-gray-100 dark:bg-slate-800 hover:bg-gray-200 dark:hover:bg-slate-700 rounded-lg transition"
                             >
                               ⚙️ Settings
                             </button>
@@ -553,8 +553,8 @@ export const AdminSettingsPage = () => {
                               onClick={() => handleTestSend(user.id, user.name, user.telegram_chat_id)}
                             />
 
-                            <div className="border-l border-gray-200/60 pl-3 flex items-center gap-2">
-                              <span className={`text-[11px] font-semibold ${isEnabled ? "text-indigo-600" : "text-gray-400"}`}>
+                            <div className="border-l border-gray-200/60 dark:border-slate-700 pl-3 flex items-center gap-2">
+                              <span className={`text-[11px] font-semibold ${isEnabled ? "text-indigo-600 dark:text-indigo-400" : "text-gray-400 dark:text-slate-500"}`}>
                                 {isEnabled ? "Active" : "Disabled"}
                               </span>
                             </div>
@@ -574,7 +574,7 @@ export const AdminSettingsPage = () => {
           {loading ? (
             Array.from({ length: 4 }).map((_, i) => <SkeletonCard key={i} />)
           ) : filteredUsers.length === 0 ? (
-            <div className="rounded-2xl border border-gray-100">
+            <div className="rounded-2xl border border-gray-100 dark:border-slate-800">
               <EmptyState hasQuery={hasQuery} onClear={clearFilters} />
             </div>
           ) : (
@@ -582,7 +582,7 @@ export const AdminSettingsPage = () => {
               const colors = getAvatarColors(user.id);
               const isEnabled = user.telegram_notifications_enabled;
               return (
-                <div key={user.id} className="rounded-2xl border border-gray-100 p-4 space-y-3">
+                <div key={user.id} className="rounded-2xl border border-gray-100 dark:border-slate-800 p-4 space-y-3">
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-3">
                       <div
@@ -591,21 +591,21 @@ export const AdminSettingsPage = () => {
                         {getInitials(user.name)}
                       </div>
                       <div className="min-w-0">
-                        <div className="truncate font-bold text-gray-900">{user.name}</div>
-                        <div className="truncate text-[11px] text-gray-400">{user.email}</div>
+                        <div className="truncate font-bold text-gray-900 dark:text-slate-100">{user.name}</div>
+                        <div className="truncate text-[11px] text-gray-400 dark:text-slate-500">{user.email}</div>
                       </div>
                     </div>
-                    <span className={`text-[11px] font-semibold ${isEnabled ? "text-indigo-600" : "text-gray-400"}`}>
+                    <span className={`text-[11px] font-semibold ${isEnabled ? "text-indigo-600 dark:text-indigo-400" : "text-gray-400 dark:text-slate-500"}`}>
                       {isEnabled ? "Active" : "Disabled"}
                     </span>
                   </div>
 
-                  <div className="flex items-center justify-between gap-2 border-t border-gray-100 pt-3">
+                  <div className="flex items-center justify-between gap-2 border-t border-gray-100 dark:border-slate-800 pt-3">
                     <StatusTag linked={!!user.telegram_chat_id} chatId={user.telegram_chat_id} />
                     <div className="flex items-center gap-1.5">
                       <button
                         onClick={() => openSettingsModal(user)}
-                        className="px-2.5 py-1.5 text-xs font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition"
+                        className="px-2.5 py-1.5 text-xs font-medium text-gray-700 dark:text-slate-300 bg-gray-100 dark:bg-slate-800 hover:bg-gray-200 dark:hover:bg-slate-700 rounded-lg transition"
                       >
                         ⚙️ Settings
                       </button>
@@ -622,7 +622,7 @@ export const AdminSettingsPage = () => {
         </div>
 
         {!loading && filteredUsers.length > 0 && (
-          <p className="text-[11px] text-gray-400">
+          <p className="text-[11px] text-gray-400 dark:text-slate-500">
             Showing {filteredUsers.length} of {totalUsers} users
           </p>
         )}

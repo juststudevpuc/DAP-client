@@ -35,13 +35,13 @@ const Field = ({ label, name, register, watch, setValue }) => {
 
   return (
     <div className="flex justify-between items-center text-[10px] my-1 relative">
-      <span className="text-black font-medium truncate mr-2">{label}:</span>
+      <span className="text-black font-medium truncate mr-2 dark:text-slate-200">{label}:</span>
 
       <input type="hidden" {...register(name)} />
 
       <div
         onClick={() => setIsOpen(!isOpen)}
-        className="h-3 w-6 px-0 py-0 text-center text-[8px] font-bold bg-transparent border-0 border-b border-gray-300 cursor-pointer flex items-center justify-center hover:border-blue-500 transition-colors"
+        className="h-3 w-6 px-0 py-0 text-center text-[8px] font-bold bg-transparent border-0 border-b border-gray-300 cursor-pointer flex items-center justify-center hover:border-blue-500 transition-colors dark:border-slate-600 dark:hover:border-blue-400"
       >
         {currentValue !== undefined ? currentValue : 0}
       </div>
@@ -53,13 +53,13 @@ const Field = ({ label, name, register, watch, setValue }) => {
             onClick={() => setIsOpen(false)}
           />
 
-          <div className="absolute right-0 top-4 z-50 bg-white border border-gray-200 shadow-xl p-1.5 rounded-md print:hidden">
+          <div className="absolute right-0 top-4 z-50 bg-white border border-gray-200 shadow-xl p-1.5 rounded-md print:hidden dark:border-slate-700 dark:bg-slate-900">
             <div className="grid grid-cols-3 gap-1 w-[90px]">
               {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((num) => (
                 <div
                   key={num}
                   onClick={() => handleDigitClick(num)}
-                  className="flex items-center justify-center text-[10px] h-6 w-6 bg-gray-50 hover:bg-blue-600 hover:text-white cursor-pointer rounded-sm transition-colors border border-gray-100 font-medium select-none"
+                  className="flex items-center justify-center text-[10px] h-6 w-6 bg-gray-50 hover:bg-blue-600 hover:text-white cursor-pointer rounded-sm transition-colors border border-gray-100 font-medium select-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-blue-600"
                 >
                   {num}
                 </div>
@@ -67,21 +67,21 @@ const Field = ({ label, name, register, watch, setValue }) => {
 
               <div
                 onClick={handleDelete}
-                className="flex items-center justify-center text-[9px] h-6 w-6 bg-red-50 hover:bg-red-500 hover:text-white text-red-600 cursor-pointer rounded-sm transition-colors border border-red-100 font-medium select-none"
+                className="flex items-center justify-center text-[9px] h-6 w-6 bg-red-50 hover:bg-red-500 hover:text-white text-red-600 cursor-pointer rounded-sm transition-colors border border-red-100 font-medium select-none dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300 dark:hover:bg-rose-500 dark:hover:text-white"
               >
                 Del
               </div>
 
               <div
                 onClick={() => handleDigitClick(0)}
-                className="flex items-center justify-center text-[10px] h-6 w-6 bg-gray-50 hover:bg-blue-600 hover:text-white cursor-pointer rounded-sm transition-colors border border-gray-100 font-medium select-none"
+                className="flex items-center justify-center text-[10px] h-6 w-6 bg-gray-50 hover:bg-blue-600 hover:text-white cursor-pointer rounded-sm transition-colors border border-gray-100 font-medium select-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-blue-600"
               >
                 0
               </div>
 
               <div
                 onClick={() => setIsOpen(false)}
-                className="flex items-center justify-center text-[9px] h-6 w-6 bg-green-50 hover:bg-green-500 hover:text-white text-green-600 cursor-pointer rounded-sm transition-colors border border-green-100 font-bold select-none"
+                className="flex items-center justify-center text-[9px] h-6 w-6 bg-green-50 hover:bg-green-500 hover:text-white text-green-600 cursor-pointer rounded-sm transition-colors border border-green-100 font-bold select-none dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300 dark:hover:bg-emerald-500 dark:hover:text-white"
               >
                 OK
               </div>
@@ -185,14 +185,14 @@ export const DailyRow = ({ dayData, dayName = dayData.day_name }) => {
   };
 
   return (
-    <tr className="border-b border-gray-800 hover:bg-gray-50 transition-colors">
+    <tr className="border-b border-gray-800 hover:bg-gray-50 transition-colors dark:border-slate-700 dark:hover:bg-slate-800/60">
       {/* Day Column */}
-      <td className="p-1 border-r border-gray-800 text-center font-semibold text-[10px] align-middle w-[3%]">
+      <td className="p-1 border-r border-gray-800 text-center font-semibold text-[10px] align-middle w-[3%] dark:border-slate-700 dark:text-slate-200">
         {dayName}
       </td>
 
       {/* Training Column */}
-      <td className="px-1 border-r border-gray-800 w-[18px] text-blue-600">
+      <td className="px-1 border-r border-gray-800 w-[18px] text-blue-600 dark:border-slate-700 dark:text-blue-400">
         <Field
           label="Expected Training"
           name="train_expected"
@@ -217,7 +217,7 @@ export const DailyRow = ({ dayData, dayName = dayData.day_name }) => {
       </td>
 
       {/* Onboarding Column */}
-      <td className="px-1 border-r border-gray-800 align-top w-[280px] text-blue-500">
+      <td className="px-1 border-r border-gray-800 align-top w-[280px] text-blue-500 dark:border-slate-700 dark:text-blue-400">
         <Field
           label="Company's Information"
           name="onboard_company_info"
@@ -256,7 +256,7 @@ export const DailyRow = ({ dayData, dayName = dayData.day_name }) => {
       </td>
 
       {/* Graduated Column */}
-      <td className="px-1 border-r border-gray-800 w-[220px] text-blue-500">
+      <td className="px-1 border-r border-gray-800 w-[220px] text-blue-500 dark:border-slate-700 dark:text-blue-400">
         <Field
           label="Provided Certificate"
           name="grad_certificate"
@@ -281,14 +281,14 @@ export const DailyRow = ({ dayData, dayName = dayData.day_name }) => {
       </td>
 
       {/* Comment Column */}
-      <td className="w-[320px] p-1 text-center align-middle">
+      <td className="w-[320px] p-1 text-center align-middle dark:text-slate-200">
         <div className="flex w-full flex-col">
           <LineLimitedTextarea
             control={control}
             name="comment"
             label={`${dayName} notes`}
             placeholder="Notes..."
-            className="border-solid border-gray-300"
+            className="border-solid border-gray-300 dark:border-slate-600"
           />
 
           {isDirty && (
@@ -296,7 +296,7 @@ export const DailyRow = ({ dayData, dayName = dayData.day_name }) => {
               type="button"
               disabled={isSubmitting}
               onClick={handleSubmit(onSubmit)}
-              className="mt-1 flex h-6 items-center gap-1 self-end rounded-md bg-blue-600 px-3 text-[10px] font-medium text-white shadow-md transition-all hover:bg-blue-700 hover:shadow-lg print:hidden"
+              className="mt-1 flex h-6 items-center gap-1 self-end rounded-md bg-blue-600 px-3 text-[10px] font-medium text-white shadow-md transition-all hover:bg-blue-700 hover:shadow-lg print:hidden dark:hover:bg-blue-500"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
