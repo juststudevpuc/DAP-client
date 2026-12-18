@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import Swal from "sweetalert2";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
+import { LineLimitedTextarea } from "./LineLimitedTextarea";
 
 const SUMMARY_STATS = [
   {
@@ -38,7 +38,7 @@ const getDefaultValues = (planData) => ({
 
 export const WeeklyFooter = ({ planData, onComplete, currentWeekNumber }) => {
   const {
-    register,
+    control,
     handleSubmit,
     reset,
     formState: { isDirty, isSubmitting },
@@ -96,7 +96,7 @@ export const WeeklyFooter = ({ planData, onComplete, currentWeekNumber }) => {
   };
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-[35%_65%] print:grid-cols-[35%_65%] gap-8 print:gap-6 text-sm print:mt-2 print:break-inside-avoid">
+    <div className="ml-2 grid grid-cols-1 gap-8 text-sm sm:ml-4 md:grid-cols-[minmax(0,7fr)_minmax(0,13fr)] print:ml-0 print:mt-2 print:break-inside-avoid print:grid-cols-[minmax(0,7fr)_minmax(0,13fr)] print:gap-6">
       {/* Left Side: Summary Statistics */}
       <div className="pt-8 print:pt-4">
         <h3 className="font-bold text-[14px] mb-6 print:mb-4">
@@ -126,11 +126,7 @@ export const WeeklyFooter = ({ planData, onComplete, currentWeekNumber }) => {
             >
               {label}
             </label>
-            <Textarea
-              id={name}
-              {...register(name)}
-              className="w-full h-12 print:h-8 text-[10px] p-1 bg-transparent border-0 border-b border-dotted border-gray-500 rounded-none shadow-none focus-visible:ring-0 resize-none overflow-hidden"
-            />
+            <LineLimitedTextarea control={control} name={name} id={name} />
           </div>
         ))}
 
