@@ -1,13 +1,27 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import ApiKeySettings from '../components/ApiKeySettings'
 import useGeminiKey from '../hooks/useGeminiKey'
-import { analyze, followUp, getSession, listHistory, listProjects } from '../services/aiAnalyzeApi'
+import useAuthStore from '../store/useAuthStore'
+import { analyze, followUp, getSession, listHistory } from '../services/aiAnalyzeApi'
 
 /* ---------------- constants ---------------- */
 
 const MODES = [
-  { id: 'analyze_required', label: 'Analyze Required', hint: 'Overall health and the most important findings' },
-  { id: 'generate_prompt', label: 'Generate Prompt', hint: 'Compile a policy-compliant execution prompt' },
+  { id: 'discuss', label: 'Discuss', hint: 'Ask about CheckinMe, share concerns, or clarify ideas' },
+  { id: 'analyze_required', label: 'Analyze Requirement', hint: 'Review a requirement against verified CheckinMe knowledge' },
+  { id: 'generate_requirement', label: 'IT Requirement', hint: 'Turn the discussion into a developer-ready requirement' },
+]
+
+const MODE_IDS = new Set(MODES.map((m) => m.id))
+
+const SUGGESTIONS = [
+  { label: 'How does the weekly action plan work?', mode: 'discuss', text: 'How does the weekly action plan work?' },
+  { label: 'I want to add leave management', mode: 'discuss', text: 'I want to add leave management' },
+  {
+    label: 'Create an IT requirement for attendance reports',
+    mode: 'generate_requirement',
+    text: 'Create an IT requirement for improving attendance reports',
+  },
 ]
 
 const SEVERITY = {
@@ -16,6 +30,13 @@ const SEVERITY = {
   medium: { label: 'Medium', badge: 'bg-amber-50 text-amber-700 border-amber-200', dot: 'bg-amber-500' },
   low: { label: 'Low', badge: 'bg-blue-50 text-blue-700 border-blue-200', dot: 'bg-blue-500' },
   info: { label: 'Info', badge: 'bg-slate-50 text-slate-600 border-slate-200', dot: 'bg-slate-400' },
+}
+
+const PRIORITY_BADGE = {
+  critical: 'bg-red-50 text-red-700 border-red-200',
+  high: 'bg-orange-50 text-orange-700 border-orange-200',
+  medium: 'bg-amber-50 text-amber-700 border-amber-200',
+  low: 'bg-blue-50 text-blue-700 border-blue-200',
 }
 
 const PATHS = {
@@ -53,11 +74,14 @@ const modeLabel = (id) => MODES.find((m) => m.id === id)?.label || id || ''
 
 const focusRing = 'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2463EB]/60'
 
+const buildGreeting = (name) =>
+  `Hi, nice to meet you, ${name}!\n\nWelcome to Solve AI. You can tell me about your concerns, problems, or new feature ideas for the CheckinMe System.\n\nI'll help you understand, clarify, and organize your requirements for your IT team.`
+
 /* ---------------- small pieces ---------------- */
 
 function Spinner() {
   return (
-    <span className="inline-flex items-center gap-1" role="status" aria-label="Analyzing">
+    <span className="inline-flex items-center gap-1" role="status" aria-label="Solve AI is thinking">
       {[0, 1, 2].map((i) => (
         <span key={i} className="h-2 w-2 animate-bounce rounded-full bg-[#2463EB]" style={{ animationDelay: `${i * 150}ms` }} />
       ))}
@@ -79,7 +103,7 @@ function CodeBlock({ code, file }) {
   return (
     <div className="overflow-hidden rounded-xl border border-[#E5E7EB] bg-[#0F172A]">
       <div className="flex items-center justify-between bg-[#172033] px-3 py-2 text-xs text-slate-300">
-        <span className="truncate font-mono">{file || 'Suggested fix'}</span>
+        <span className="truncate font-mono">{file || 'Suggested snippet'}</span>
         <button type="button" onClick={copy} className={`inline-flex items-center gap-1 rounded-md px-2 py-1 hover:bg-white/10 ${focusRing}`}>
           <Icon name={copied ? 'check' : 'copy'} className="h-3.5 w-3.5" />
           {copied ? 'Copied' : 'Copy'}
@@ -142,11 +166,11 @@ function IssueCard({ issue }) {
         <div className="space-y-4 border-t border-[#E5E7EB] p-4">
           {issue.description ? <Field title="Description">{issue.description}</Field> : null}
           {files.length ? (
-            <Field title="Affected files">
+            <Field title="Affected areas">
               <FileList files={files} />
             </Field>
           ) : null}
-          {issue.rootCause ? <Field title="Root cause">{issue.rootCause}</Field> : null}
+          {issue.rootCause ? <Field title="Why it matters">{issue.rootCause}</Field> : null}
           {issue.solution ? <Field title="Recommended solution">{issue.solution}</Field> : null}
           {issue.code ? <CodeBlock code={issue.code} file={files[0]?.path} /> : null}
         </div>
@@ -160,9 +184,11 @@ function ResultView({ report }) {
   const [query, setQuery] = useState('')
   const issues = useMemo(() => report.issues || [], [report.issues])
   const prompt = report.prompt || null
+  const requirement = report.requirement || null
   const text = report.text || ''
   const observations = report.observations || []
   const nextActions = report.nextActions || []
+  const knowledgeIds = report.knowledgeIds || []
 
   const counts = useMemo(() => {
     const c = { all: issues.length }
@@ -201,9 +227,51 @@ function ResultView({ report }) {
       {report.summary ? (
         <section className="rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-sm">
           <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold text-[#172033]">
-            <Icon name="spark" className="h-4 w-4 text-[#5146E5]" /> Analysis summary
+            <Icon name="spark" className="h-4 w-4 text-[#5146E5]" /> Summary
           </h3>
           <p className="whitespace-pre-wrap text-sm leading-relaxed text-[#172033]">{report.summary}</p>
+          {knowledgeIds.length ? (
+            <div className="mt-3 flex flex-wrap items-center gap-1.5">
+              <span className="text-[11px] font-medium uppercase tracking-wide text-[#64748B]">Verified knowledge</span>
+              {knowledgeIds.map((id) => (
+                <span key={id} className="rounded-full bg-indigo-50 px-2 py-0.5 font-mono text-[11px] font-medium text-indigo-700">{id}</span>
+              ))}
+            </div>
+          ) : null}
+        </section>
+      ) : null}
+
+      {requirement ? (
+        <section className="rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-sm">
+          <div className="mb-4 flex flex-wrap items-start justify-between gap-2">
+            <h3 className="flex items-center gap-2 text-sm font-semibold text-[#172033]">
+              <Icon name="spark" className="h-4 w-4 text-[#5146E5]" /> IT Requirement
+            </h3>
+            {requirement.priority ? (
+              <span className={`rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${PRIORITY_BADGE[requirement.priority] || 'bg-slate-50 text-slate-600 border-slate-200'}`}>
+                {requirement.priority} priority
+              </span>
+            ) : null}
+          </div>
+          <h4 className="text-base font-semibold text-[#172033]">{requirement.title}</h4>
+          <div className="mt-4 space-y-4">
+            {requirement.background ? <Field title="Background">{requirement.background}</Field> : null}
+            {requirement.objective ? <Field title="Objective">{requirement.objective}</Field> : null}
+            {renderItems('Scope', requirement.scope)}
+            {renderItems('Functional requirements', requirement.functionalRequirements)}
+            {renderItems('Non-functional requirements', requirement.nonFunctionalRequirements)}
+            {renderItems('Acceptance criteria', requirement.acceptanceCriteria)}
+            {renderItems('Assumptions', requirement.assumptions)}
+            {renderItems('Open questions', requirement.openQuestions)}
+            {requirement.knowledgeIds?.length ? (
+              <div className="flex flex-wrap items-center gap-1.5 border-t border-[#E5E7EB] pt-3">
+                <span className="text-[11px] font-medium uppercase tracking-wide text-[#64748B]">Knowledge used</span>
+                {requirement.knowledgeIds.map((id) => (
+                  <span key={id} className="rounded-full bg-indigo-50 px-2 py-0.5 font-mono text-[11px] font-medium text-indigo-700">{id}</span>
+                ))}
+              </div>
+            ) : null}
+          </div>
         </section>
       ) : null}
 
@@ -236,9 +304,9 @@ function ResultView({ report }) {
         </section>
       ) : null}
 
-      {text && (prompt || issues.length === 0) ? (
+      {text && !requirement && (prompt || issues.length === 0) ? (
         <section className="rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-sm">
-          <h3 className="mb-2 text-sm font-semibold text-[#172033]">{prompt ? 'Rendered prompt' : 'Full report'}</h3>
+          <h3 className="mb-2 text-sm font-semibold text-[#172033]">{prompt ? 'Rendered prompt' : 'Full analysis'}</h3>
           <pre className="whitespace-pre-wrap break-words font-sans text-sm leading-relaxed text-[#172033]">{text}</pre>
         </section>
       ) : null}
@@ -268,7 +336,7 @@ function ResultView({ report }) {
         </section>
       ) : null}
 
-      {issues.length === 0 && !prompt && !text ? (
+      {issues.length === 0 && !prompt && !requirement && !text ? (
         <div className="rounded-2xl border border-dashed border-[#E5E7EB] bg-white p-6 text-center text-sm text-[#64748B]">
           No issues detected.
         </div>
@@ -293,21 +361,21 @@ function ResultView({ report }) {
               ) : null,
             )}
             <label className="relative ml-auto w-full sm:w-56">
-              <span className="sr-only">Search issues</span>
+              <span className="sr-only">Search findings</span>
               <Icon name="search" className="pointer-events-none absolute left-2.5 top-2 h-4 w-4 text-[#64748B]" />
-              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search issues" className={`w-full rounded-full border border-[#E5E7EB] bg-white py-1.5 pl-8 pr-3 text-sm ${focusRing}`} />
+              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search findings" className={`w-full rounded-full border border-[#E5E7EB] bg-white py-1.5 pl-8 pr-3 text-sm ${focusRing}`} />
             </label>
           </div>
 
           {visible.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-[#E5E7EB] bg-white p-6 text-center text-sm text-[#64748B]">No issues match this filter.</div>
+            <div className="rounded-2xl border border-dashed border-[#E5E7EB] bg-white p-6 text-center text-sm text-[#64748B]">No findings match this filter.</div>
           ) : (
             <div className="space-y-3">{visible.map((issue) => <IssueCard key={issue.id} issue={issue} />)}</div>
           )}
 
           {allFiles.length ? (
             <section className="rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-sm">
-              <h3 className="mb-3 text-sm font-semibold text-[#172033]">Affected files ({allFiles.length})</h3>
+              <h3 className="mb-3 text-sm font-semibold text-[#172033]">Affected areas ({allFiles.length})</h3>
               <ul className="space-y-2">
                 {allFiles.map(([path, titles]) => (
                   <li key={path} className="rounded-lg bg-[#F7F9FC] px-3 py-2">
@@ -335,14 +403,21 @@ function Message({ message }) {
       </div>
     )
   }
-  const hasReport = message.report && (message.report.summary || message.report.issues?.length || message.report.text || message.report.prompt)
+  const report = message.report
+  const hasReport = Boolean(report) && Boolean(report.summary || report.issues?.length || report.text || report.prompt || report.requirement)
   return (
     <div className="flex gap-3">
       <div className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#5146E5] to-[#12A7DE] text-white">
         <Icon name="spark" className="h-4 w-4" />
       </div>
       <div className="min-w-0 flex-1">
-        {hasReport ? <ResultView report={message.report} /> : <div className="whitespace-pre-wrap rounded-2xl border border-[#E5E7EB] bg-white p-4 text-sm text-[#172033] shadow-sm">{message.content || 'No issues detected.'}</div>}
+        {hasReport ? (
+          <ResultView report={report} />
+        ) : (
+          <div className="whitespace-pre-wrap rounded-2xl border border-[#E5E7EB] bg-white p-4 text-sm leading-relaxed text-[#172033] shadow-sm">
+            {message.content}
+          </div>
+        )}
       </div>
     </div>
   )
@@ -355,16 +430,16 @@ function HistoryPanel({ open, onClose, items, loading, error, onRetry, activeId,
   return (
     <>
       <div className="absolute inset-0 z-20 bg-slate-900/30 md:hidden" onClick={onClose} aria-hidden="true" />
-      <aside className="absolute inset-y-0 left-0 z-30 flex w-72 shrink-0 flex-col border-r border-[#E5E7EB] bg-white shadow-xl md:static md:z-auto md:shadow-none" aria-label="Analysis history">
+      <aside className="absolute inset-y-0 left-0 z-30 flex w-72 shrink-0 flex-col border-r border-[#E5E7EB] bg-white shadow-xl md:static md:z-auto md:shadow-none" aria-label="Conversation history">
         <div className="flex items-center gap-2 p-3">
           <button type="button" onClick={onNew} className={`flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#2463EB] px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-[#1d52c4] ${focusRing}`}>
-            <Icon name="plus" /> New analysis
+            <Icon name="plus" /> New conversation
           </button>
           <button type="button" onClick={onClose} aria-label="Close history" className={`rounded-lg p-2 text-[#64748B] hover:bg-[#F7F9FC] ${focusRing}`}>
             <Icon name="x" />
           </button>
         </div>
-        <div className="px-4 pb-1 text-xs font-semibold uppercase tracking-wide text-[#64748B]">Analysis history</div>
+        <div className="px-4 pb-1 text-xs font-semibold uppercase tracking-wide text-[#64748B]">Conversation history</div>
         <div className="flex-1 space-y-1 overflow-y-auto px-2 pb-3">
           {loading ? (
             [0, 1, 2, 3].map((i) => <div key={i} className="mx-1 h-12 animate-pulse rounded-lg bg-[#F7F9FC]" />)
@@ -376,7 +451,7 @@ function HistoryPanel({ open, onClose, items, loading, error, onRetry, activeId,
               </button>
             </div>
           ) : items.length === 0 ? (
-            <p className="px-3 py-6 text-center text-sm text-[#64748B]">No analyses yet. Start one and it will appear here.</p>
+            <p className="px-3 py-6 text-center text-sm text-[#64748B]">No conversations yet. Start one and it will appear here.</p>
           ) : (
             items.map((s) => (
               <button
@@ -388,7 +463,7 @@ function HistoryPanel({ open, onClose, items, loading, error, onRetry, activeId,
               >
                 <span className="block truncate text-sm font-medium text-[#172033]">{s.title}</span>
                 <span className="mt-0.5 flex items-center gap-1.5 text-xs text-[#64748B]">
-                  <span className="truncate">{[s.project, modeLabel(s.mode)].filter(Boolean).join(' · ')}</span>
+                  <span className="truncate">{modeLabel(s.mode)}</span>
                   {s.status ? <span className="shrink-0 rounded bg-[#F7F9FC] px-1.5 py-0.5">{s.status}</span> : null}
                 </span>
                 {s.createdAt ? <span className="mt-0.5 flex items-center gap-1 text-[11px] text-[#64748B]"><Icon name="clock" className="h-3 w-3" />{formatTime(s.createdAt)}</span> : null}
@@ -403,7 +478,7 @@ function HistoryPanel({ open, onClose, items, loading, error, onRetry, activeId,
 
 /* ---------------- composer ---------------- */
 
-function Composer({ text, setText, onSubmit, loading, hasApiKey, hasSession, projects, projectId, setProjectId, projectsError, mode, setMode, files, setFiles }) {
+function Composer({ text, setText, onSubmit, loading, hasApiKey, hasSession, mode, setMode, files, setFiles }) {
   const areaRef = useRef(null)
   const fileRef = useRef(null)
 
@@ -414,8 +489,8 @@ function Composer({ text, setText, onSubmit, loading, hasApiKey, hasSession, pro
     el.style.height = `${Math.min(el.scrollHeight, 200)}px`
   }, [text])
 
-  const canSend = text.trim().length > 0 && !loading && hasApiKey && (projects.length === 0 || projectId)
-  const selectClass = `max-w-[11rem] truncate rounded-lg border border-[#E5E7EB] bg-white px-2 py-1.5 text-xs text-[#172033] ${focusRing}`
+  const canSend = text.trim().length > 0 && !loading && hasApiKey
+  const selectClass = `max-w-[13rem] truncate rounded-lg border border-[#E5E7EB] bg-white px-2 py-1.5 text-xs text-[#172033] ${focusRing}`
 
   return (
     <form
@@ -425,11 +500,11 @@ function Composer({ text, setText, onSubmit, loading, hasApiKey, hasSession, pro
       }}
       className="w-full rounded-3xl border border-[#E5E7EB] bg-white p-3 shadow-lg shadow-slate-200/60 transition-colors focus-within:border-[#2463EB]/50"
     >
-      <label htmlFor="analyze-prompt" className="sr-only">
-        What do you want to analyze?
+      <label htmlFor="solve-ai-prompt" className="sr-only">
+        Message Solve AI
       </label>
       <textarea
-        id="analyze-prompt"
+        id="solve-ai-prompt"
         ref={areaRef}
         rows={1}
         value={text}
@@ -440,7 +515,7 @@ function Composer({ text, setText, onSubmit, loading, hasApiKey, hasSession, pro
             if (canSend) onSubmit()
           }
         }}
-        placeholder={hasSession ? 'Ask a follow-up question...' : 'Describe what you want to analyze...'}
+        placeholder={hasSession ? 'Ask a follow-up question...' : 'Talk about CheckinMe, a problem, or a new idea...'}
         className="max-h-52 w-full resize-none border-0 bg-transparent px-2 py-2 text-sm text-[#172033] placeholder-[#64748B] outline-none"
       />
 
@@ -464,18 +539,8 @@ function Composer({ text, setText, onSubmit, loading, hasApiKey, hasSession, pro
           <Icon name="clip" className="h-5 w-5" />
         </button>
 
-        <label className="sr-only" htmlFor="analyze-project">Project</label>
-        <select id="analyze-project" value={projectId} onChange={(e) => setProjectId(e.target.value)} disabled={hasSession || projects.length === 0} className={selectClass}>
-          {projects.length === 0 ? <option value="">{projectsError ? 'Projects unavailable' : 'No projects'}</option> : null}
-          {projects.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name}
-            </option>
-          ))}
-        </select>
-
-        <label className="sr-only" htmlFor="analyze-mode">Analysis mode</label>
-        <select id="analyze-mode" value={mode} onChange={(e) => setMode(e.target.value)} disabled={hasSession} className={selectClass}>
+        <label className="sr-only" htmlFor="solve-ai-mode">Capability</label>
+        <select id="solve-ai-mode" value={mode} onChange={(e) => setMode(e.target.value)} className={selectClass}>
           {MODES.map((m) => (
             <option key={m.id} value={m.id}>
               {m.label}
@@ -483,9 +548,9 @@ function Composer({ text, setText, onSubmit, loading, hasApiKey, hasSession, pro
           ))}
         </select>
 
-        <button type="submit" disabled={!canSend} aria-label={hasSession ? 'Send follow-up' : 'Analyze'} className={`ml-auto inline-flex items-center gap-2 rounded-full bg-[#2463EB] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#1d52c4] disabled:cursor-not-allowed disabled:opacity-40 ${focusRing}`}>
+        <button type="submit" disabled={!canSend} aria-label={hasSession ? 'Send follow-up' : 'Send message'} className={`ml-auto inline-flex items-center gap-2 rounded-full bg-[#2463EB] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#1d52c4] disabled:cursor-not-allowed disabled:opacity-40 ${focusRing}`}>
           {loading ? <Spinner /> : <Icon name="up" />}
-          <span className="hidden sm:inline">{hasSession ? 'Send' : 'Analyze'}</span>
+          <span className="hidden sm:inline">{hasSession ? 'Send' : 'Ask Solve AI'}</span>
         </button>
       </div>
     </form>
@@ -497,11 +562,14 @@ function Composer({ text, setText, onSubmit, loading, hasApiKey, hasSession, pro
 export default function Ai_Analyze() {
   const [panelOpen, setPanelOpen] = useState(() => (typeof window === 'undefined' ? true : window.innerWidth >= 768))
   const { savedApiKey, hasApiKey, apiKeyDraft, setApiKeyDraft, saveApiKey, clearApiKey, apiKeyError } = useGeminiKey()
+  const user = useAuthStore((state) => state.user)
+  const userName = useMemo(() => {
+    const raw = user?.name || user?.user_name || user?.username || user?.full_name || ''
+    return typeof raw === 'string' && raw.trim() ? raw.trim() : 'there'
+  }, [user])
+  const greeting = useMemo(() => buildGreeting(userName), [userName])
 
-  const [projects, setProjects] = useState([])
-  const [projectsError, setProjectsError] = useState('')
-  const [projectId, setProjectId] = useState('')
-  const [mode, setMode] = useState('analyze_required')
+  const [mode, setMode] = useState('discuss')
 
   const [history, setHistory] = useState([])
   const [historyLoading, setHistoryLoading] = useState(true)
@@ -513,20 +581,10 @@ export default function Ai_Analyze() {
   const [files, setFiles] = useState([])
   const [status, setStatus] = useState('idle') // idle | loading | error
   const [error, setError] = useState('')
+  const [canRetry, setCanRetry] = useState(false)
 
   const lastRequest = useRef(null)
   const endRef = useRef(null)
-
-  const loadProjects = useCallback(async () => {
-    try {
-      const list = await listProjects()
-      setProjects(list)
-      setProjectsError('')
-      setProjectId((current) => current || (list[0] ? String(list[0].id) : ''))
-    } catch (e) {
-      setProjectsError(e.message)
-    }
-  }, [])
 
   const loadHistory = useCallback(async () => {
     setHistoryLoading(true)
@@ -541,9 +599,11 @@ export default function Ai_Analyze() {
   }, [])
 
   useEffect(() => {
-    loadProjects()
-    loadHistory()
-  }, [loadProjects, loadHistory])
+    const timer = setTimeout(() => {
+      loadHistory()
+    }, 0)
+    return () => clearTimeout(timer)
+  }, [loadHistory])
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
@@ -555,10 +615,10 @@ export default function Ai_Analyze() {
       setError('')
       try {
         if (request.kind === 'followUp') {
-          const res = await followUp({ sessionId: request.sessionId, text: request.text, files: request.files || [] })
+          const res = await followUp({ sessionId: request.sessionId, text: request.text, mode: request.mode, files: request.files || [] })
           setMessages((m) => [...m, res.message])
         } else {
-          const res = await analyze(request)
+          const res = await analyze({ mode: request.mode, text: request.text, files: request.files || [] })
           if (res.sessionId != null) setSessionId(res.sessionId)
           setMessages((m) => [...m, res.message])
           loadHistory()
@@ -582,22 +642,29 @@ export default function Ai_Analyze() {
     }
     const request =
       sessionId != null
-        ? { kind: 'followUp', sessionId, text: value, files }
-        : { kind: 'analyze', projectId: projectId || null, mode, text: value, files }
+        ? { kind: 'followUp', sessionId, mode, text: value, files }
+        : { kind: 'analyze', mode, text: value, files }
     lastRequest.current = request
-    setMessages((m) => [...m, { role: 'user', content: value, report: null }])
+    setCanRetry(true)
+    setMessages((m) => [
+      ...(m.length === 0 ? [{ role: 'assistant', content: greeting, report: null }] : m),
+      { role: 'user', content: value, report: null },
+    ])
     setText('')
     setFiles([])
     run(request)
   }
 
-  const newAnalysis = () => {
+  const newConversation = () => {
     setSessionId(null)
     setMessages([])
     setText('')
     setFiles([])
+    setMode('discuss')
     setStatus('idle')
     setError('')
+    lastRequest.current = null
+    setCanRetry(false)
     if (window.innerWidth < 768) setPanelOpen(false)
   }
 
@@ -610,13 +677,13 @@ export default function Ai_Analyze() {
       const s = await getSession(id)
       setSessionId(s.id ?? id)
       setMessages(s.messages)
-      if (s.projectId != null) setProjectId(String(s.projectId))
-      if (s.mode) setMode(s.mode)
+      if (MODE_IDS.has(s.mode)) setMode(s.mode)
       setStatus('idle')
     } catch (e) {
       setStatus('error')
       setError(e.message)
       lastRequest.current = null
+      setCanRetry(false)
     }
   }
 
@@ -660,10 +727,6 @@ export default function Ai_Analyze() {
       loading={loading}
       hasApiKey={hasApiKey}
       hasSession={sessionId != null}
-      projects={projects}
-      projectId={projectId}
-      setProjectId={setProjectId}
-      projectsError={projectsError}
       mode={mode}
       setMode={setMode}
       files={files}
@@ -673,19 +736,20 @@ export default function Ai_Analyze() {
 
   return (
     <div className="relative flex h-full w-full overflow-hidden bg-[#F7F9FC] font-sans text-[#172033]">
-      <HistoryPanel open={panelOpen} onClose={() => setPanelOpen(false)} items={history} loading={historyLoading} error={historyError} onRetry={loadHistory} activeId={sessionId} onSelect={openSession} onNew={newAnalysis} />
+      <HistoryPanel open={panelOpen} onClose={() => setPanelOpen(false)} items={history} loading={historyLoading} error={historyError} onRetry={loadHistory} activeId={sessionId} onSelect={openSession} onNew={newConversation} />
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex items-center gap-2 border-b border-[#E5E7EB] bg-white px-4 py-2.5">
           {!panelOpen ? (
-            <button type="button" onClick={() => setPanelOpen(true)} aria-label="Open analysis history" className={`rounded-lg p-2 text-[#64748B] hover:bg-[#F7F9FC] ${focusRing}`}>
+            <button type="button" onClick={() => setPanelOpen(true)} aria-label="Open conversation history" className={`rounded-lg p-2 text-[#64748B] hover:bg-[#F7F9FC] ${focusRing}`}>
               <Icon name="menu" className="h-5 w-5" />
             </button>
           ) : null}
-          <h1 className="text-sm font-semibold">AI Analyze</h1>
+          <h1 className="text-sm font-semibold">Solve AI</h1>
+          <span className="hidden text-xs text-[#64748B] sm:inline">CheckinMe Business Assistant</span>
           {sessionId != null ? (
-            <button type="button" onClick={newAnalysis} className={`ml-auto inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] px-3 py-1.5 text-xs font-medium text-[#172033] hover:bg-[#F7F9FC] ${focusRing}`}>
-              <Icon name="plus" className="h-3.5 w-3.5" /> New analysis
+            <button type="button" onClick={newConversation} className={`ml-auto inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] px-3 py-1.5 text-xs font-medium text-[#172033] hover:bg-[#F7F9FC] ${focusRing}`}>
+              <Icon name="plus" className="h-3.5 w-3.5" /> New conversation
             </button>
           ) : null}
         </header>
@@ -693,17 +757,27 @@ export default function Ai_Analyze() {
         {empty ? (
           <div className="flex flex-1 flex-col items-center justify-center overflow-y-auto px-4 py-10">
             <div className="w-full max-w-3xl">
-              <div className="mb-8 text-center">
+              <div className="mb-6 text-center">
                 <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#5146E5] to-[#12A7DE] text-white shadow-md">
                   <Icon name="spark" className="h-6 w-6" />
                 </div>
-                <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">What's happening in your project today?</h2>
-                <p className="mx-auto mt-2 max-w-xl text-sm text-[#64748B]">Analyze your project, detect potential issues, and get intelligent recommendations from your AI Agent.</p>
+                <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Solve AI for CheckinMe</h2>
+                <p className="mx-auto mt-2 max-w-xl text-sm text-[#64748B]">
+                  Tell me about your concerns, problems, or new feature ideas for the CheckinMe System.
+                </p>
               </div>
+
+              <div className="mb-5 flex gap-3 rounded-2xl border border-[#E5E7EB] bg-white p-4 shadow-sm">
+                <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#5146E5] to-[#12A7DE] text-white">
+                  <Icon name="spark" className="h-4 w-4" />
+                </div>
+                <p className="whitespace-pre-wrap text-sm leading-relaxed text-[#172033]">{greeting}</p>
+              </div>
+
               <div className="mb-4">{apiKeyPanel}</div>
               {composer}
-              {projectsError ? <p className="mt-3 text-center text-xs text-red-600" role="alert">{projectsError}</p> : null}
-              <div className="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+
+              <div className="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-3">
                 {MODES.map((m) => (
                   <button
                     key={m.id}
@@ -714,6 +788,22 @@ export default function Ai_Analyze() {
                   >
                     <span className="block text-sm font-medium">{m.label}</span>
                     <span className="mt-0.5 block text-xs text-[#64748B]">{m.hint}</span>
+                  </button>
+                ))}
+              </div>
+
+              <div className="mt-4 flex flex-wrap justify-center gap-2">
+                {SUGGESTIONS.map((suggestion) => (
+                  <button
+                    key={suggestion.label}
+                    type="button"
+                    onClick={() => {
+                      setMode(suggestion.mode)
+                      setText(suggestion.text)
+                    }}
+                    className={`rounded-full border border-[#E5E7EB] bg-white px-3 py-1.5 text-xs text-[#64748B] transition-colors hover:border-[#2463EB]/40 hover:text-[#172033] ${focusRing}`}
+                  >
+                    {suggestion.label}
                   </button>
                 ))}
               </div>
@@ -729,7 +819,7 @@ export default function Ai_Analyze() {
 
                 {loading ? (
                   <div className="flex items-center gap-3 text-sm text-[#64748B]" aria-live="polite">
-                    <Spinner /> Analyzing, this can take a minute...
+                    <Spinner /> Solve AI is thinking...
                   </div>
                 ) : null}
 
@@ -738,7 +828,7 @@ export default function Ai_Analyze() {
                     <Icon name="alert" className="mt-0.5 h-4 w-4 shrink-0" />
                     <div className="min-w-0 flex-1">
                       <p className="break-words">{error}</p>
-                      {lastRequest.current ? (
+                      {canRetry ? (
                         <button type="button" onClick={() => run(lastRequest.current)} className={`mt-2 rounded-lg border border-red-200 bg-white px-3 py-1 font-medium ${focusRing}`}>
                           Retry
                         </button>

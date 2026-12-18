@@ -3,7 +3,6 @@ import * as apiModule from './api'
 import { getGeminiApiKeyHeaders } from './geminiKey'
 
 export const ENDPOINTS = {
-  projects: '/projects',
   history: '/history',
   session: (id) => `/session/${id}`,
   analyze: '/analyze',
@@ -13,10 +12,14 @@ export const ENDPOINTS = {
 const MISSING_KEY_MESSAGE = 'Add your Gemini API key to run analysis.'
 
 const MODE_ALIASES = {
-  full: 'analyze_required',
-  bug: 'generate_prompt',
+  full: 'discuss',
+  chat: 'discuss',
+  discuss: 'discuss',
   analyze: 'analyze_required',
   analyze_required: 'analyze_required',
+  requirement: 'generate_requirement',
+  it_requirement: 'generate_requirement',
+  generate_requirement: 'generate_requirement',
   prompt: 'generate_prompt',
   generate_prompt: 'generate_prompt',
 }
@@ -26,12 +29,9 @@ function normalizeMode(mode) {
   return MODE_ALIASES[String(mode).toLowerCase()] || mode
 }
 
-/** Request body for a new analysis. */
-function analyzeBody({ projectId, mode, prompt }) {
+/** Request body for a new Solve AI message. No project selection is required. */
+function analyzeBody({ mode, prompt }) {
   const body = { requirement: prompt }
-  if (projectId !== null && projectId !== undefined && projectId !== '') {
-    body.project_id = Number(projectId)
-  }
   const normalizedMode = normalizeMode(mode)
   if (normalizedMode) body.mode = normalizedMode
   return body
@@ -53,7 +53,7 @@ function followUpBody({ sessionId, message, mode }) {
 function client() {
   const c = apiModule.default
   if (!c || typeof c.get !== 'function' || typeof c.post !== 'function') {
-    throw new Error('src/services/api.js must export an axios-style client (default export with get and post).')
+    throw new Error('src/services/api.js must export an axios-style client.')
   }
   return c
 }
@@ -61,7 +61,7 @@ function client() {
 function endpoint(name, arg) {
   const e = ENDPOINTS[name]
   if (!e) {
-    throw new Error(`AI Analyze is not connected yet. Set ENDPOINTS.${name} in src/services/aiAnalyzeApi.js.`)
+    throw new Error(`Solve AI is not connected yet. Set ENDPOINTS.${name} in src/services/aiAnalyzeApi.js.`)
   }
   return typeof e === 'function' ? e(arg) : e
 }
@@ -142,16 +142,22 @@ function toStringList(value) {
 
 const asText = (v) => (typeof v === 'string' ? v : v ? JSON.stringify(v, null, 2) : '')
 
-/** Turns whatever the backend returns into { summary, issues[], text, ... }. Nothing is invented. */
+function isDiscussReport(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return false
+  if (raw.issues?.length || raw.prompt || raw.requirement) return false
+  return typeof raw.answer === 'string' || Array.isArray(raw.clarifications)
+}
+
+/** Turns whatever the backend returns into a normalized report object. Nothing is invented. */
 export function normalizeReport(raw) {
   if (raw == null) {
-    return { status: '', summary: '', issues: [], observations: [], text: '', prompt: null, nextActions: [] }
+    return { status: '', summary: '', issues: [], observations: [], text: '', prompt: null, requirement: null, nextActions: [] }
   }
   if (typeof raw === 'string') {
     const parsed = tryJson(raw)
     return parsed
       ? normalizeReport(parsed)
-      : { status: '', summary: raw, issues: [], observations: [], text: raw, prompt: null, nextActions: [] }
+      : { status: '', summary: raw, issues: [], observations: [], text: raw, prompt: null, requirement: null, nextActions: [] }
   }
 
   const src = raw.report || raw.result || raw.analysis || raw
@@ -162,7 +168,7 @@ export function normalizeReport(raw) {
         title: it.title || it.name || it.issue || `Issue ${i + 1}`,
         description: asText(it.description || it.details || it.message),
         severity: severity(it.severity || it.level || it.priority),
-        policyIds: toStringList(it.policy_ids || it.policyIds || it.policies),
+        policyIds: toStringList(it.policy_ids || it.policyIds || it.policies || it.knowledge_ids),
         files: toFiles(it.files || it.affected_files || it.affectedFiles || it.affected || it.file),
         rootCause: asText(it.root_cause || it.rootCause || it.cause),
         solution: asText(it.solution || it.recommendation || it.recommended_solution),
@@ -173,9 +179,32 @@ export function normalizeReport(raw) {
   const summaryRaw = src.summary
   const summary = typeof summaryRaw === 'string' ? summaryRaw : summaryRaw?.text || src.overview || ''
   const text = asText(src.answer || src.text || src.content || src.output || src.message)
-  const observationsRaw = Array.isArray(src.observations) ? src.observations : []
+  const knowledgeIds = toStringList(src.knowledge_ids || src.knowledgeIds)
+  const observationsRaw = Array.isArray(src.observations)
+    ? src.observations
+    : Array.isArray(src.clarifications)
+      ? src.clarifications
+      : []
   const observations = observationsRaw.map(asText).filter(Boolean)
   const prompt = src.prompt && typeof src.prompt === 'object' && !Array.isArray(src.prompt) ? src.prompt : null
+
+  const reqRaw = src.requirement && typeof src.requirement === 'object' && !Array.isArray(src.requirement) ? src.requirement : null
+  const requirement = reqRaw
+    ? {
+        title: reqRaw.title || '',
+        background: reqRaw.background || '',
+        objective: reqRaw.objective || '',
+        scope: toStringList(reqRaw.scope),
+        functionalRequirements: toStringList(reqRaw.functional_requirements || reqRaw.functionalRequirements),
+        nonFunctionalRequirements: toStringList(reqRaw.non_functional_requirements || reqRaw.nonFunctionalRequirements),
+        acceptanceCriteria: toStringList(reqRaw.acceptance_criteria || reqRaw.acceptanceCriteria),
+        assumptions: toStringList(reqRaw.assumptions),
+        openQuestions: toStringList(reqRaw.open_questions || reqRaw.openQuestions),
+        priority: reqRaw.priority || '',
+        knowledgeIds: toStringList(reqRaw.knowledge_ids || reqRaw.knowledgeIds),
+      }
+    : null
+
   const nextActionsRaw = Array.isArray(src.next_actions)
     ? src.next_actions
     : Array.isArray(src.nextActions)
@@ -193,8 +222,10 @@ export function normalizeReport(raw) {
     summary: summary || (issues.length ? '' : text),
     issues,
     observations,
+    knowledgeIds,
     text,
     prompt,
+    requirement,
     nextActions,
   }
 }
@@ -202,17 +233,21 @@ export function normalizeReport(raw) {
 function toMessage(m) {
   const role = m.role === 'user' || m.sender === 'user' ? 'user' : 'assistant'
   const raw = m.content ?? m.text ?? m.message ?? ''
-  const content = typeof raw === 'string' ? raw : JSON.stringify(raw)
+  let content = typeof raw === 'string' ? raw : JSON.stringify(raw)
   const reportSource = m.report || m.result || (role === 'assistant' ? tryJson(content) : null)
+
+  if (role === 'assistant' && isDiscussReport(reportSource)) {
+    content = reportSource.answer || content
+    return { role, content, report: null }
+  }
+
   return { role, content, report: reportSource ? normalizeReport(reportSource) : null }
 }
 
 function toSession(s) {
   return {
     id: s.id ?? s.session_id,
-    title: s.title || s.name || s.prompt || 'Untitled analysis',
-    project: s.project_name || s.project?.name || s.project || '',
-    projectId: s.project_id ?? s.project?.id ?? null,
+    title: s.title || s.name || s.prompt || 'Untitled conversation',
     mode: s.mode || s.analysis_mode || '',
     status: s.status || '',
     createdAt: s.created_at || s.createdAt || null,
@@ -220,25 +255,27 @@ function toSession(s) {
 }
 
 function toAnalyzeResult(raw) {
+  if (raw?.status === 'out_of_scope' && !raw.report) {
+    return {
+      sessionId: raw.session_id ?? null,
+      message: { role: 'assistant', content: raw.message || 'This request is outside the verified CheckinMe knowledge base.', report: null },
+    }
+  }
+
   const reportRaw = raw?.report ?? raw?.result ?? raw?.analysis ?? (raw?.issues ? raw : null)
+  const isDiscuss = isDiscussReport(reportRaw)
+  const content = raw?.answer ?? raw?.message ?? (isDiscuss ? reportRaw.answer : '') ?? ''
   return {
     sessionId: raw?.session_id ?? raw?.sessionId ?? raw?.session?.id ?? raw?.id ?? null,
-    message: toMessage({
+    message: {
       role: 'assistant',
-      content: raw?.answer ?? raw?.message ?? '',
-      report: reportRaw,
-    }),
+      content,
+      report: reportRaw && !isDiscuss ? normalizeReport(reportRaw) : null,
+    },
   }
 }
 
 /* ---------------- API ---------------- */
-
-export function listProjects() {
-  return call(async () => {
-    const raw = unwrap(await client().get(endpoint('projects')))
-    return toList(raw).map((p) => ({ id: p.id, name: p.name || p.title || `Project ${p.id}` }))
-  })
-}
 
 export function listHistory() {
   return call(async () => {
@@ -256,11 +293,11 @@ export function getSession(id) {
 }
 
 /** files is an optional array of File objects. They are sent as multipart form data. */
-export function analyze({ projectId, mode, text, files = [] }) {
+export function analyze({ mode, text, files = [] }) {
   return call(async () => {
     const headers = geminiHeaders()
     const url = endpoint('analyze')
-    const body = analyzeBody({ projectId, mode, prompt: text })
+    const body = analyzeBody({ mode, prompt: text })
     const { payload, extraHeaders } = withFiles(body, files)
     const raw = unwrap(
       await client().post(url, payload, {
@@ -277,7 +314,7 @@ export function followUp({ sessionId, text, mode, files = [] }) {
     const body = followUpBody({ sessionId, message: text, mode })
     const { payload, extraHeaders } = withFiles(body, files)
     const raw = unwrap(
-      await client().post(endpoint('followUp', sessionId), payload, {
+      await client().post(endpoint('followUp'), payload, {
         headers: { ...headers, ...extraHeaders },
       }),
     )
