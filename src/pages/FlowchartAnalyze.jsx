@@ -2,18 +2,14 @@ import { useRef, useState } from "react";
 import {
   ArrowDown,
   Download,
-  Eye,
-  EyeOff,
   FileImage,
   RotateCcw,
   Sparkles,
   Workflow,
 } from "lucide-react";
-import {
-  apiService,
-  GEMINI_API_KEY_STORAGE,
-  getSavedGeminiApiKey,
-} from "../services/api";
+import ApiKeySettings from "../components/ApiKeySettings";
+import useGeminiKey from "../hooks/useGeminiKey";
+import { apiService } from "../services/api";
 
 const INITIAL_FORM = {
   title: "Secure account recovery",
@@ -274,9 +270,14 @@ function normalizeFlowchartResponse(response) {
 
 export default function FlowchartAnalyze() {
   const [form, setForm] = useState(INITIAL_FORM);
-  const [savedApiKey, setSavedApiKey] = useState(getSavedGeminiApiKey);
-  const [apiKeyDraft, setApiKeyDraft] = useState(getSavedGeminiApiKey);
-  const [showApiKey, setShowApiKey] = useState(false);
+  const {
+    savedApiKey,
+    apiKeyDraft,
+    setApiKeyDraft,
+    saveApiKey,
+    clearApiKey,
+    apiKeyError,
+  } = useGeminiKey();
   const [flowchart, setFlowchart] = useState(null);
   const [activePageIndex, setActivePageIndex] = useState(0);
   const [activeTab, setActiveTab] = useState("flowchart");
@@ -289,35 +290,14 @@ export default function FlowchartAnalyze() {
     setForm((current) => ({ ...current, [field]: event.target.value }));
   };
 
-  const saveApiKey = () => {
-    const key = apiKeyDraft.trim();
-    try {
-      if (key) {
-        localStorage.setItem(GEMINI_API_KEY_STORAGE, key);
-      } else {
-        localStorage.removeItem(GEMINI_API_KEY_STORAGE);
-      }
-      setSavedApiKey(key);
-      setApiKeyDraft(key);
-      setErrorMessage("");
-    } catch (error) {
-      setErrorMessage(
-        error instanceof Error ? error.message : "Unable to save the API key.",
-      );
-    }
+  const handleSaveApiKey = () => {
+    saveApiKey();
+    setErrorMessage("");
   };
 
-  const clearApiKey = () => {
-    try {
-      localStorage.removeItem(GEMINI_API_KEY_STORAGE);
-      setSavedApiKey("");
-      setApiKeyDraft("");
-      setErrorMessage("");
-    } catch (error) {
-      setErrorMessage(
-        error instanceof Error ? error.message : "Unable to clear the API key.",
-      );
-    }
+  const handleClearApiKey = () => {
+    clearApiKey();
+    setErrorMessage("");
   };
 
   const updateFlowchartText = ({
@@ -526,82 +506,14 @@ export default function FlowchartAnalyze() {
               </p>
             </div>
             <form className="space-y-4" onSubmit={generateFlowchart}>
-              <details
-                className="group rounded-lg border border-slate-200 bg-slate-50"
-                id="api-key-settings"
-              >
-                <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2 px-3 py-2.5 text-sm font-medium text-slate-700">
-                  <span>API Key Settings</span>
-                  <span
-                    className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-                      savedApiKey
-                        ? "bg-emerald-100 text-emerald-700"
-                        : "bg-slate-200 text-slate-600"
-                    }`}
-                  >
-                    {savedApiKey ? "Using your API key" : "Using default key"}
-                  </span>
-                </summary>
-                <div className="space-y-3 border-t border-slate-200 px-3 py-3">
-                  <label
-                    className="block text-xs font-medium text-slate-600"
-                    htmlFor="gemini-api-key"
-                  >
-                    Gemini API key
-                  </label>
-                  <div className="flex gap-2">
-                    <div className="relative min-w-0 flex-1">
-                      <input
-                        autoComplete="off"
-                        className={`${FIELD_CLASS} mt-0 pr-10`}
-                        id="gemini-api-key"
-                        onChange={(event) => setApiKeyDraft(event.target.value)}
-                        placeholder="Paste your API key"
-                        type={showApiKey ? "text" : "password"}
-                        value={apiKeyDraft}
-                      />
-                      <button
-                        aria-label={showApiKey ? "Hide API key" : "Show API key"}
-                        className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 hover:text-slate-700"
-                        onClick={() => setShowApiKey((visible) => !visible)}
-                        type="button"
-                      >
-                        {showApiKey ? (
-                          <EyeOff aria-hidden="true" className="h-4 w-4" />
-                        ) : (
-                          <Eye aria-hidden="true" className="h-4 w-4" />
-                        )}
-                      </button>
-                    </div>
-                  </div>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <a
-                      className="text-xs text-indigo-600 underline-offset-2 hover:underline"
-                      href="https://aistudio.google.com/apikey"
-                      rel="noopener noreferrer"
-                      target="_blank"
-                    >
-                      Get a free key from Google AI Studio
-                    </a>
-                    <div className="flex gap-2">
-                      <button
-                        className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
-                        onClick={clearApiKey}
-                        type="button"
-                      >
-                        Clear
-                      </button>
-                      <button
-                        className="rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700"
-                        onClick={saveApiKey}
-                        type="button"
-                      >
-                        Save
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </details>
+              <ApiKeySettings
+                apiKeyDraft={apiKeyDraft}
+                error={apiKeyError}
+                onClear={handleClearApiKey}
+                onDraftChange={setApiKeyDraft}
+                onSave={handleSaveApiKey}
+                savedApiKey={savedApiKey}
+              />
 
               <div>
                 <label

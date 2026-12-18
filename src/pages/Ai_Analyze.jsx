@@ -1,11 +1,13 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import ApiKeySettings from '../components/ApiKeySettings'
+import useGeminiKey from '../hooks/useGeminiKey'
 import { analyze, followUp, getSession, listHistory, listProjects } from '../services/aiAnalyzeApi'
 
 /* ---------------- constants ---------------- */
 
 const MODES = [
-  { id: 'full', label: 'Analyze Required', hint: 'Overall health and the most important findings' },
-  { id: 'bug', label: 'Generate Prompt', hint: 'Errors, edge cases and broken logic' },
+  { id: 'analyze_required', label: 'Analyze Required', hint: 'Overall health and the most important findings' },
+  { id: 'generate_prompt', label: 'Generate Prompt', hint: 'Compile a policy-compliant execution prompt' },
 ]
 
 const SEVERITY = {
@@ -116,13 +118,22 @@ function FileList({ files }) {
 function IssueCard({ issue }) {
   const [open, setOpen] = useState(false)
   const sev = SEVERITY[issue.severity] || SEVERITY.info
+  const files = issue.files || []
+  const policyIds = issue.policyIds || []
   return (
     <div className="rounded-2xl border border-[#E5E7EB] bg-white shadow-sm transition-shadow hover:shadow-md">
       <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className={`flex w-full items-start gap-3 rounded-2xl p-4 text-left ${focusRing}`}>
         <span className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${sev.dot}`} />
         <span className="min-w-0 flex-1">
           <span className="block font-semibold text-[#172033]">{issue.title}</span>
-          {issue.description && !open ? <span className="mt-0.5 line-clamp-2 block text-sm text-[#64748B]">{issue.description}</span> : null}
+          {!open && (issue.description || issue.rootCause) ? <span className="mt-0.5 line-clamp-2 block text-sm text-[#64748B]">{issue.description || issue.rootCause}</span> : null}
+          {policyIds.length ? (
+            <span className="mt-1.5 flex flex-wrap gap-1">
+              {policyIds.map((policyId) => (
+                <span key={policyId} className="rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-medium text-indigo-700">{policyId}</span>
+              ))}
+            </span>
+          ) : null}
         </span>
         <span className={`shrink-0 rounded-full border px-2 py-0.5 text-xs font-medium ${sev.badge}`}>{sev.label}</span>
         <Icon name="chevron" className={`mt-1 h-4 w-4 shrink-0 text-[#64748B] transition-transform ${open ? 'rotate-180' : ''}`} />
@@ -130,14 +141,14 @@ function IssueCard({ issue }) {
       {open ? (
         <div className="space-y-4 border-t border-[#E5E7EB] p-4">
           {issue.description ? <Field title="Description">{issue.description}</Field> : null}
-          {issue.files.length ? (
+          {files.length ? (
             <Field title="Affected files">
-              <FileList files={issue.files} />
+              <FileList files={files} />
             </Field>
           ) : null}
           {issue.rootCause ? <Field title="Root cause">{issue.rootCause}</Field> : null}
           {issue.solution ? <Field title="Recommended solution">{issue.solution}</Field> : null}
-          {issue.code ? <CodeBlock code={issue.code} file={issue.files[0]?.path} /> : null}
+          {issue.code ? <CodeBlock code={issue.code} file={files[0]?.path} /> : null}
         </div>
       ) : null}
     </div>
@@ -147,7 +158,11 @@ function IssueCard({ issue }) {
 function ResultView({ report }) {
   const [filter, setFilter] = useState('all')
   const [query, setQuery] = useState('')
-  const { issues } = report
+  const issues = useMemo(() => report.issues || [], [report.issues])
+  const prompt = report.prompt || null
+  const text = report.text || ''
+  const observations = report.observations || []
+  const nextActions = report.nextActions || []
 
   const counts = useMemo(() => {
     const c = { all: issues.length }
@@ -160,14 +175,26 @@ function ResultView({ report }) {
   const visible = issues.filter((i) => {
     if (filter !== 'all' && i.severity !== filter) return false
     const q = query.trim().toLowerCase()
-    return !q || `${i.title} ${i.description} ${i.rootCause} ${i.files.map((f) => f.path).join(' ')}`.toLowerCase().includes(q)
+    const files = (i.files || []).map((f) => f.path).join(' ')
+    return !q || `${i.title} ${i.description} ${i.rootCause} ${files}`.toLowerCase().includes(q)
   })
 
   const allFiles = useMemo(() => {
     const map = new Map()
-    issues.forEach((i) => i.files.forEach((f) => map.set(f.path, [...(map.get(f.path) || []), i.title])))
+    issues.forEach((i) => (i.files || []).forEach((f) => map.set(f.path, [...(map.get(f.path) || []), i.title])))
     return [...map.entries()]
   }, [issues])
+
+  const renderItems = (title, items) =>
+    Array.isArray(items) && items.length ? (
+      <Field title={title}>
+        <ul className="list-disc space-y-1 pl-5">
+          {items.map((item, index) => (
+            <li key={`${title}-${index}`}>{item}</li>
+          ))}
+        </ul>
+      </Field>
+    ) : null
 
   return (
     <div className="space-y-4">
@@ -180,11 +207,74 @@ function ResultView({ report }) {
         </section>
       ) : null}
 
-      {issues.length === 0 ? (
+      {prompt ? (
+        <section className="rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-sm">
+          <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-[#172033]">
+            <Icon name="spark" className="h-4 w-4 text-[#5146E5]" /> Generated execution prompt
+          </h3>
+          <div className="space-y-3">
+            {prompt.role ? <Field title="Role">{prompt.role}</Field> : null}
+            {prompt.context ? <Field title="Context">{prompt.context}</Field> : null}
+            {Array.isArray(prompt.policy_lock) && prompt.policy_lock.length ? (
+              <Field title="Policy lock">
+                <ul className="space-y-1">
+                  {prompt.policy_lock.map((item, index) => (
+                    <li key={`${item.policy_id}-${index}`} className="rounded-lg bg-[#F7F9FC] px-2.5 py-1.5">
+                      <span className="mr-2 font-mono text-xs font-semibold text-indigo-700">{item.policy_id}</span>
+                      {item.rule}
+                    </li>
+                  ))}
+                </ul>
+              </Field>
+            ) : null}
+            {renderItems('Instructions', prompt.instructions)}
+            {renderItems('Edge cases', prompt.edge_cases)}
+            {renderItems('Forbidden', prompt.forbidden)}
+            {renderItems('Acceptance criteria', prompt.acceptance_criteria)}
+            {prompt.output_format ? <Field title="Output format">{prompt.output_format}</Field> : null}
+          </div>
+        </section>
+      ) : null}
+
+      {text && (prompt || issues.length === 0) ? (
+        <section className="rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-sm">
+          <h3 className="mb-2 text-sm font-semibold text-[#172033]">{prompt ? 'Rendered prompt' : 'Full report'}</h3>
+          <pre className="whitespace-pre-wrap break-words font-sans text-sm leading-relaxed text-[#172033]">{text}</pre>
+        </section>
+      ) : null}
+
+      {observations.length ? (
+        <section className="rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-sm">
+          <h3 className="mb-2 text-sm font-semibold text-[#172033]">Observations</h3>
+          <ul className="list-disc space-y-1 pl-5 text-sm text-[#172033]">
+            {observations.map((observation, index) => (
+              <li key={index}>{observation}</li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {nextActions.length ? (
+        <section className="rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-sm">
+          <h3 className="mb-3 text-sm font-semibold text-[#172033]">Next actions</h3>
+          <ul className="space-y-2">
+            {nextActions.map((action, index) => (
+              <li key={`${action.label}-${index}`} className="rounded-lg border border-[#E5E7EB] bg-[#F7F9FC] px-3 py-2">
+                <span className="block text-sm font-medium text-[#172033]">{action.label}</span>
+                {action.followUpPrompt ? <span className="mt-0.5 block text-xs text-[#64748B]">{action.followUpPrompt}</span> : null}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {issues.length === 0 && !prompt && !text ? (
         <div className="rounded-2xl border border-dashed border-[#E5E7EB] bg-white p-6 text-center text-sm text-[#64748B]">
-          {report.summary ? 'The analysis returned no structured issues.' : 'No issues detected.'}
+          No issues detected.
         </div>
-      ) : (
+      ) : null}
+
+      {issues.length > 0 ? (
         <>
           <div className="flex flex-wrap items-center gap-2">
             {['all', 'critical', 'high', 'medium', 'low', 'info'].map((s) =>
@@ -232,7 +322,7 @@ function ResultView({ report }) {
             </section>
           ) : null}
         </>
-      )}
+      ) : null}
     </div>
   )
 }
@@ -245,7 +335,7 @@ function Message({ message }) {
       </div>
     )
   }
-  const hasReport = message.report && (message.report.summary || message.report.issues.length)
+  const hasReport = message.report && (message.report.summary || message.report.issues?.length || message.report.text || message.report.prompt)
   return (
     <div className="flex gap-3">
       <div className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#5146E5] to-[#12A7DE] text-white">
@@ -313,7 +403,7 @@ function HistoryPanel({ open, onClose, items, loading, error, onRetry, activeId,
 
 /* ---------------- composer ---------------- */
 
-function Composer({ text, setText, onSubmit, loading, hasSession, projects, projectId, setProjectId, projectsError, mode, setMode, files, setFiles }) {
+function Composer({ text, setText, onSubmit, loading, hasApiKey, hasSession, projects, projectId, setProjectId, projectsError, mode, setMode, files, setFiles }) {
   const areaRef = useRef(null)
   const fileRef = useRef(null)
 
@@ -324,7 +414,7 @@ function Composer({ text, setText, onSubmit, loading, hasSession, projects, proj
     el.style.height = `${Math.min(el.scrollHeight, 200)}px`
   }, [text])
 
-  const canSend = text.trim().length > 0 && !loading && (projects.length === 0 || projectId)
+  const canSend = text.trim().length > 0 && !loading && hasApiKey && (projects.length === 0 || projectId)
   const selectClass = `max-w-[11rem] truncate rounded-lg border border-[#E5E7EB] bg-white px-2 py-1.5 text-xs text-[#172033] ${focusRing}`
 
   return (
@@ -406,11 +496,12 @@ function Composer({ text, setText, onSubmit, loading, hasSession, projects, proj
 
 export default function Ai_Analyze() {
   const [panelOpen, setPanelOpen] = useState(() => (typeof window === 'undefined' ? true : window.innerWidth >= 768))
+  const { savedApiKey, hasApiKey, apiKeyDraft, setApiKeyDraft, saveApiKey, clearApiKey, apiKeyError } = useGeminiKey()
 
   const [projects, setProjects] = useState([])
   const [projectsError, setProjectsError] = useState('')
   const [projectId, setProjectId] = useState('')
-  const [mode, setMode] = useState('full')
+  const [mode, setMode] = useState('analyze_required')
 
   const [history, setHistory] = useState([])
   const [historyLoading, setHistoryLoading] = useState(true)
@@ -464,7 +555,7 @@ export default function Ai_Analyze() {
       setError('')
       try {
         if (request.kind === 'followUp') {
-          const res = await followUp({ sessionId: request.sessionId, text: request.text })
+          const res = await followUp({ sessionId: request.sessionId, text: request.text, files: request.files || [] })
           setMessages((m) => [...m, res.message])
         } else {
           const res = await analyze(request)
@@ -484,9 +575,14 @@ export default function Ai_Analyze() {
   const submit = () => {
     const value = text.trim()
     if (!value) return
+    if (!hasApiKey) {
+      setStatus('error')
+      setError('Add your Gemini API key to run analysis')
+      return
+    }
     const request =
       sessionId != null
-        ? { kind: 'followUp', sessionId, text: value }
+        ? { kind: 'followUp', sessionId, text: value, files }
         : { kind: 'analyze', projectId: projectId || null, mode, text: value, files }
     lastRequest.current = request
     setMessages((m) => [...m, { role: 'user', content: value, report: null }])
@@ -527,12 +623,42 @@ export default function Ai_Analyze() {
   const loading = status === 'loading'
   const empty = messages.length === 0 && !loading && status !== 'error'
 
+  const handleSaveApiKey = () => {
+    saveApiKey()
+    if (error === 'Add your Gemini API key to run analysis') {
+      setStatus('idle')
+      setError('')
+    }
+  }
+
+  const apiKeyPanel = (
+    <div className="space-y-2">
+      <ApiKeySettings
+        apiKeyDraft={apiKeyDraft}
+        emptyLabel="No API key saved"
+        error={apiKeyError}
+        id="ai-analyze-api-key-settings"
+        inputId="ai-analyze-gemini-api-key"
+        onClear={clearApiKey}
+        onDraftChange={setApiKeyDraft}
+        onSave={handleSaveApiKey}
+        savedApiKey={savedApiKey}
+      />
+      {!hasApiKey ? (
+        <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800" role="status">
+          Add your Gemini API key to run analysis
+        </p>
+      ) : null}
+    </div>
+  )
+
   const composer = (
     <Composer
       text={text}
       setText={setText}
       onSubmit={submit}
       loading={loading}
+      hasApiKey={hasApiKey}
       hasSession={sessionId != null}
       projects={projects}
       projectId={projectId}
@@ -574,6 +700,7 @@ export default function Ai_Analyze() {
                 <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">What's happening in your project today?</h2>
                 <p className="mx-auto mt-2 max-w-xl text-sm text-[#64748B]">Analyze your project, detect potential issues, and get intelligent recommendations from your AI Agent.</p>
               </div>
+              <div className="mb-4">{apiKeyPanel}</div>
               {composer}
               {projectsError ? <p className="mt-3 text-center text-xs text-red-600" role="alert">{projectsError}</p> : null}
               <div className="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -624,7 +751,10 @@ export default function Ai_Analyze() {
             </div>
 
             <div className="border-t border-[#E5E7EB] bg-[#F7F9FC] px-4 py-3">
-              <div className="mx-auto w-full max-w-3xl">{composer}</div>
+              <div className="mx-auto w-full max-w-3xl space-y-3">
+                {apiKeyPanel}
+                {composer}
+              </div>
             </div>
           </>
         )}

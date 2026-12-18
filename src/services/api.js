@@ -1,6 +1,13 @@
 import axios from 'axios';
 import useAuthStore from '../store/useAuthStore';
 import Swal from 'sweetalert2';
+import {
+    GEMINI_API_KEY_STORAGE,
+    getGeminiApiKeyHeaders,
+    getSavedGeminiApiKey,
+} from './geminiKey';
+
+export { GEMINI_API_KEY_STORAGE, getSavedGeminiApiKey };
 
 const configuredApiBaseUrl = import.meta.env.VITE_API_BASE_URL?.replace(/\/+$/, '');
 const apiBaseUrl = configuredApiBaseUrl
@@ -17,12 +24,6 @@ const apiClient = axios.create({
         'Content-Type': 'application/json',
     }
 });
-
-export const GEMINI_API_KEY_STORAGE = 'flowchart_gemini_api_key';
-
-export const getSavedGeminiApiKey = () => {
-    return localStorage.getItem(GEMINI_API_KEY_STORAGE)?.trim() || '';
-};
 
 // 2. Request Interceptor: Automatically attach the token
 apiClient.interceptors.request.use(
@@ -44,7 +45,9 @@ apiClient.interceptors.response.use(
             error.response &&
             error.response.status === 401 &&
             error.config?.url !== '/flowcharts/generate' &&
-            error.config?.url !== '/doc-requirements/ai-generate'
+            error.config?.url !== '/doc-requirements/ai-generate' &&
+            error.config?.url !== '/analyze' &&
+            error.config?.url !== '/followUp'
         ) {
             if (!Swal.isVisible()) {
                 Swal.fire({
@@ -96,17 +99,15 @@ export const apiService = {
     },
 
     generateFlowchart: async (flowchartInput) => {
-        const apiKey = getSavedGeminiApiKey();
         const response = await apiClient.post('/flowcharts/generate', flowchartInput, {
-            headers: apiKey ? { 'X-Gemini-Api-Key': apiKey } : {},
+            headers: getGeminiApiKeyHeaders(),
         });
         return response.data;
     },
 
     generateDocRequirement: async (data) => {
-        const apiKey = getSavedGeminiApiKey();
         const response = await apiClient.post('/doc-requirements/ai-generate', data, {
-            headers: apiKey ? { 'X-Gemini-Api-Key': apiKey } : {},
+            headers: getGeminiApiKeyHeaders(),
         });
         return response.data;
     },

@@ -1,33 +1,57 @@
 // src/services/aiAnalyzeApi.js
 import * as apiModule from './api'
+import { getGeminiApiKeyHeaders } from './geminiKey'
 
-/**
- * ENDPOINTS: fill these in with the routes of your existing AI Analyze backend.
- * While an endpoint is null, the page shows a clear "not connected" message. It never shows fake data.
- * This file assumes src/services/api.js has a default export with axios-style get() and post().
- */
 export const ENDPOINTS = {
-  projects: null, // GET  -> list of projects, for example '/projects'
-  history: null, // GET  -> list of past analysis sessions
-  session: null, // (id) => `/your/path/${id}`   GET -> one session with its messages
-  analyze: null, // POST -> start an analysis
-  followUp: null, // (sessionId) => `/your/path/${sessionId}/messages`   POST -> follow-up question
+  projects: '/projects',
+  history: '/history',
+  session: (id) => `/session/${id}`,
+  analyze: '/analyze',
+  followUp: '/followUp',
 }
 
-/** Request body for a new analysis. Change the field names to match your backend. */
+const MISSING_KEY_MESSAGE = 'Add your Gemini API key to run analysis.'
+
+const MODE_ALIASES = {
+  full: 'analyze_required',
+  bug: 'generate_prompt',
+  analyze: 'analyze_required',
+  analyze_required: 'analyze_required',
+  prompt: 'generate_prompt',
+  generate_prompt: 'generate_prompt',
+}
+
+function normalizeMode(mode) {
+  if (!mode) return undefined
+  return MODE_ALIASES[String(mode).toLowerCase()] || mode
+}
+
+/** Request body for a new analysis. */
 function analyzeBody({ projectId, mode, prompt }) {
-  return { project_id: projectId, mode, prompt }
+  const body = { requirement: prompt }
+  if (projectId !== null && projectId !== undefined && projectId !== '') {
+    body.project_id = Number(projectId)
+  }
+  const normalizedMode = normalizeMode(mode)
+  if (normalizedMode) body.mode = normalizedMode
+  return body
 }
 
-/** Request body for a follow-up question. Change the field names to match your backend. */
-function followUpBody({ message }) {
-  return { message }
+/** Request body for a follow-up question. */
+function followUpBody({ sessionId, message, mode }) {
+  const body = { requirement: message }
+  if (sessionId !== null && sessionId !== undefined && sessionId !== '') {
+    body.session_id = Number(sessionId)
+  }
+  const normalizedMode = normalizeMode(mode)
+  if (normalizedMode) body.mode = normalizedMode
+  return body
 }
 
 /* ---------------- helpers ---------------- */
 
 function client() {
-  const c = apiModule.default || apiModule.api
+  const c = apiModule.default
   if (!c || typeof c.get !== 'function' || typeof c.post !== 'function') {
     throw new Error('src/services/api.js must export an axios-style client (default export with get and post).')
   }
@@ -42,6 +66,31 @@ function endpoint(name, arg) {
   return typeof e === 'function' ? e(arg) : e
 }
 
+function geminiHeaders() {
+  const headers = getGeminiApiKeyHeaders()
+  if (!headers['X-Gemini-Api-Key']) {
+    throw new Error(MISSING_KEY_MESSAGE)
+  }
+  return headers
+}
+
+function withFiles(body, files = []) {
+  if (!Array.isArray(files) || files.length === 0) {
+    return { payload: body, extraHeaders: {} }
+  }
+  const payload = new FormData()
+  Object.entries(body).forEach(([key, value]) => {
+    if (value !== null && value !== undefined && value !== '') {
+      payload.append(key, value)
+    }
+  })
+  files.forEach((file) => payload.append('files[]', file))
+  return {
+    payload,
+    extraHeaders: { 'Content-Type': undefined },
+  }
+}
+
 const unwrap = (res) => res?.data?.data ?? res?.data ?? res
 const toList = (raw) =>
   Array.isArray(raw) ? raw : raw?.data || raw?.items || raw?.projects || raw?.sessions || raw?.history || []
@@ -51,7 +100,7 @@ async function call(fn) {
     return await fn()
   } catch (e) {
     const message = e?.response?.data?.message || e?.response?.data?.error || e?.message || 'Request failed.'
-    throw new Error(message)
+    throw new Error(message, { cause: e })
   }
 }
 
@@ -86,14 +135,23 @@ function toFiles(value) {
     .filter((f) => f.path)
 }
 
+function toStringList(value) {
+  if (!value) return []
+  return (Array.isArray(value) ? value : [value]).map((v) => String(v)).filter(Boolean)
+}
+
 const asText = (v) => (typeof v === 'string' ? v : v ? JSON.stringify(v, null, 2) : '')
 
-/** Turns whatever the backend returns into { summary, issues[], text }. Nothing is invented. */
+/** Turns whatever the backend returns into { summary, issues[], text, ... }. Nothing is invented. */
 export function normalizeReport(raw) {
-  if (raw == null) return { summary: '', issues: [], text: '' }
+  if (raw == null) {
+    return { status: '', summary: '', issues: [], observations: [], text: '', prompt: null, nextActions: [] }
+  }
   if (typeof raw === 'string') {
     const parsed = tryJson(raw)
-    return parsed ? normalizeReport(parsed) : { summary: raw, issues: [], text: raw }
+    return parsed
+      ? normalizeReport(parsed)
+      : { status: '', summary: raw, issues: [], observations: [], text: raw, prompt: null, nextActions: [] }
   }
 
   const src = raw.report || raw.result || raw.analysis || raw
@@ -104,18 +162,41 @@ export function normalizeReport(raw) {
         title: it.title || it.name || it.issue || `Issue ${i + 1}`,
         description: asText(it.description || it.details || it.message),
         severity: severity(it.severity || it.level || it.priority),
-        files: toFiles(it.files || it.affected_files || it.affectedFiles || it.file),
+        policyIds: toStringList(it.policy_ids || it.policyIds || it.policies),
+        files: toFiles(it.files || it.affected_files || it.affectedFiles || it.affected || it.file),
         rootCause: asText(it.root_cause || it.rootCause || it.cause),
         solution: asText(it.solution || it.recommendation || it.recommended_solution),
-        code: asText(it.code_fix || it.codeFix || it.suggested_fix || it.fix),
+        code: asText(it.fix_snippet || it.code_fix || it.codeFix || it.suggested_fix || it.fix),
       }))
     : []
 
   const summaryRaw = src.summary
   const summary = typeof summaryRaw === 'string' ? summaryRaw : summaryRaw?.text || src.overview || ''
   const text = asText(src.answer || src.text || src.content || src.output || src.message)
+  const observationsRaw = Array.isArray(src.observations) ? src.observations : []
+  const observations = observationsRaw.map(asText).filter(Boolean)
+  const prompt = src.prompt && typeof src.prompt === 'object' && !Array.isArray(src.prompt) ? src.prompt : null
+  const nextActionsRaw = Array.isArray(src.next_actions)
+    ? src.next_actions
+    : Array.isArray(src.nextActions)
+      ? src.nextActions
+      : []
+  const nextActions = nextActionsRaw
+    .map((action) => ({
+      label: action?.label || '',
+      followUpPrompt: action?.follow_up_prompt || action?.followUpPrompt || '',
+    }))
+    .filter((action) => action.label)
 
-  return { summary: summary || (issues.length ? '' : text), issues, text }
+  return {
+    status: src.status || '',
+    summary: summary || (issues.length ? '' : text),
+    issues,
+    observations,
+    text,
+    prompt,
+    nextActions,
+  }
 }
 
 function toMessage(m) {
@@ -135,6 +216,18 @@ function toSession(s) {
     mode: s.mode || s.analysis_mode || '',
     status: s.status || '',
     createdAt: s.created_at || s.createdAt || null,
+  }
+}
+
+function toAnalyzeResult(raw) {
+  const reportRaw = raw?.report ?? raw?.result ?? raw?.analysis ?? (raw?.issues ? raw : null)
+  return {
+    sessionId: raw?.session_id ?? raw?.sessionId ?? raw?.session?.id ?? raw?.id ?? null,
+    message: toMessage({
+      role: 'assistant',
+      content: raw?.answer ?? raw?.message ?? '',
+      report: reportRaw,
+    }),
   }
 }
 
@@ -165,27 +258,29 @@ export function getSession(id) {
 /** files is an optional array of File objects. They are sent as multipart form data. */
 export function analyze({ projectId, mode, text, files = [] }) {
   return call(async () => {
+    const headers = geminiHeaders()
     const url = endpoint('analyze')
     const body = analyzeBody({ projectId, mode, prompt: text })
-    let payload = body
-    if (files.length) {
-      payload = new FormData()
-      Object.entries(body).forEach(([k, v]) => v != null && payload.append(k, v))
-      files.forEach((f) => payload.append('files[]', f))
-    }
-    const raw = unwrap(await client().post(url, payload))
-    return {
-      sessionId: raw?.session_id ?? raw?.sessionId ?? raw?.session?.id ?? raw?.id ?? null,
-      message: toMessage({ role: 'assistant', content: raw?.answer ?? raw?.message ?? '', report: raw?.report ?? raw?.result ?? raw?.analysis ?? (raw?.issues ? raw : null) }),
-    }
+    const { payload, extraHeaders } = withFiles(body, files)
+    const raw = unwrap(
+      await client().post(url, payload, {
+        headers: { ...headers, ...extraHeaders },
+      }),
+    )
+    return toAnalyzeResult(raw)
   })
 }
 
-export function followUp({ sessionId, text }) {
+export function followUp({ sessionId, text, mode, files = [] }) {
   return call(async () => {
-    const raw = unwrap(await client().post(endpoint('followUp', sessionId), followUpBody({ message: text })))
-    return {
-      message: toMessage({ role: 'assistant', content: raw?.answer ?? raw?.message ?? raw?.reply ?? '', report: raw?.report ?? raw?.result ?? (raw?.issues ? raw : null) }),
-    }
+    const headers = geminiHeaders()
+    const body = followUpBody({ sessionId, message: text, mode })
+    const { payload, extraHeaders } = withFiles(body, files)
+    const raw = unwrap(
+      await client().post(endpoint('followUp', sessionId), payload, {
+        headers: { ...headers, ...extraHeaders },
+      }),
+    )
+    return toAnalyzeResult(raw)
   })
 }
