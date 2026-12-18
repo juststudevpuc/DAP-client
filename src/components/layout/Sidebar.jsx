@@ -180,7 +180,7 @@ export const Sidebar = ({ isOpen }) => {
   const user = useAuthStore((state) => state.user);
 
   // Role permissions
-  const isAdmin = user?.role === "admin" || user?.role === "super_admin";
+    const isAdmin = user?.role === "admin" || user?.role === "super_admin" || user?.role === "security_admin";
   const isSuperAdmin = user?.role === "super_admin";
 
   const handleLogout = async () => {
@@ -253,12 +253,19 @@ export const Sidebar = ({ isOpen }) => {
           active={isActive("/weekly-plan")}
         />
 
-        {/* Disabled: shows warning popup */}
         <NavItem
           to="/ai-analyze"
           label="AI Analyze"
           icon="ai"
-          disabled
+          active={isActive("/ai-analyze")}
+        />
+
+        {/* Disabled: shows warning popup */}
+        <NavItem
+          to="/security/dashboard"
+          label="Security Dashboard"
+          icon="shield"
+          active={isActive("/security/dashboard")}
         />
 
         <NavItem

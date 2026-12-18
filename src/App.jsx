@@ -20,6 +20,7 @@ import Dashboard from "./pages/Dashboard";
 import Ai_Analyze from "./pages/Ai_Analyze"; // Import the new Ai_Analyze page
 import Doc_Requirements from "./pages/Doc_Requirements"; // Import the new Doc_Requirements page
 import FlowchartAnalyze from "./pages/FlowchartAnalyze";
+import SecurityDashboard from "./pages/SecurityDashboard";
 import SuperAdminDashboard from "./pages/super-admin/SuperAdminDashboard"; // Import the new SuperAdminDashboard page
 // Placeholder Pages (Replace with dedicated component files when ready)
 
@@ -48,6 +49,8 @@ export default function App() {
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/weekly-plan" element={<WeeklyPlanDashboard />} />
             <Route path="/ai-analyze" element={<Ai_Analyze />} />
+            <Route path="/security/dashboard" element={<SecurityDashboard />} />
+            <Route path="/security-dashboard" element={<SecurityDashboard />} />
             <Route path="/doc-requirements" element={<Doc_Requirements />} />
             <Route
               path="/flowchart-analyze"
