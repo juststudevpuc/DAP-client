@@ -49,6 +49,7 @@ export const TelegramConnectModal = ({ isOpen, onClose, onLinked }) => {
     } finally {
       setLoading(false);
     }
+    
   };
 
   const handleConnect = () => {
