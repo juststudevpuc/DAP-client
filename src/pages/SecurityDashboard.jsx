@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+﻿import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Area,
   AreaChart,
@@ -55,6 +55,16 @@ import {
   isAbortError,
   unblockIp,
 } from "../services/securityApi";
+
+const SECURITY_WRITE_ROLES = ["admin", "super_admin", "security_admin"];
+
+function can(role, permission) {
+  const normalizedRole = String(role || "").toLowerCase();
+  if (permission === "security:block_ip") {
+    return SECURITY_WRITE_ROLES.includes(normalizedRole);
+  }
+  return false;
+}
 
 const numberFormatter = new Intl.NumberFormat("en-US");
 
@@ -189,18 +199,18 @@ function showToast(icon, title) {
 
 function formatNumber(value) {
   const numeric = Number(value);
-  return Number.isFinite(numeric) ? numberFormatter.format(numeric) : "—";
+  return Number.isFinite(numeric) ? numberFormatter.format(numeric) : "â€”";
 }
 
 function formatPct(value, digits = 2) {
   const numeric = Number(value);
-  return Number.isFinite(numeric) ? `${numeric.toFixed(digits)}%` : "—";
+  return Number.isFinite(numeric) ? `${numeric.toFixed(digits)}%` : "â€”";
 }
 
 function formatClock(iso) {
-  if (!iso) return "—";
+  if (!iso) return "â€”";
   const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "—";
+  if (Number.isNaN(date.getTime())) return "â€”";
   return date.toLocaleTimeString("en-US", {
     hour: "2-digit",
     minute: "2-digit",
@@ -210,9 +220,9 @@ function formatClock(iso) {
 }
 
 function formatDateTime(iso) {
-  if (!iso) return "—";
+  if (!iso) return "â€”";
   const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "—";
+  if (Number.isNaN(date.getTime())) return "â€”";
   return date.toLocaleString("en-US", {
     month: "short",
     day: "numeric",
@@ -223,9 +233,9 @@ function formatDateTime(iso) {
 }
 
 function formatFullDateTime(iso) {
-  if (!iso) return "—";
+  if (!iso) return "â€”";
   const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "—";
+  if (Number.isNaN(date.getTime())) return "â€”";
   return date.toLocaleString("en-US", {
     weekday: "short",
     month: "short",
@@ -239,9 +249,9 @@ function formatFullDateTime(iso) {
 }
 
 function formatRelative(iso) {
-  if (!iso) return "—";
+  if (!iso) return "â€”";
   const then = new Date(iso).getTime();
-  if (Number.isNaN(then)) return "—";
+  if (Number.isNaN(then)) return "â€”";
   const diffSeconds = Math.max(0, Math.round((Date.now() - then) / 1000));
   if (diffSeconds < 60) return `${diffSeconds}s ago`;
   const minutes = Math.floor(diffSeconds / 60);
@@ -264,7 +274,7 @@ function buildDelta(value, baseline, options = {}) {
   const delta = numericValue - numericBaseline;
 
   if (!Number.isFinite(delta)) {
-    return { text: "—", tone: "neutral", direction: "flat" };
+    return { text: "â€”", tone: "neutral", direction: "flat" };
   }
 
   const rounded = Number(delta.toFixed(digits + 2));
@@ -305,7 +315,7 @@ function buildKpiCards(overview) {
   const efficacyBaseline = Number(baselines.firewallEfficacyPct);
 
   const alertBreakdownText = alertBreakdown
-    ? `WAF ${formatNumber(alertBreakdown.waf ?? 0)} · Webhook ${formatNumber(alertBreakdown.webhook ?? 0)}`
+    ? `WAF ${formatNumber(alertBreakdown.waf ?? 0)} Â· Webhook ${formatNumber(alertBreakdown.webhook ?? 0)}`
     : "Open security alerts";
 
   return [
@@ -322,7 +332,7 @@ function buildKpiCards(overview) {
         digits: 2,
         betterWhen: "higher",
       }),
-      baselineText: Number.isFinite(uptimeBaseline) ? `${formatPct(uptimeBaseline)} uptime` : "—",
+      baselineText: Number.isFinite(uptimeBaseline) ? `${formatPct(uptimeBaseline)} uptime` : "â€”",
     },
     {
       key: "activeAlerts",
@@ -352,7 +362,7 @@ function buildKpiCards(overview) {
         digits: 1,
         betterWhen: "higher",
       }),
-      baselineText: Number.isFinite(efficacyBaseline) ? `${formatPct(efficacyBaseline, 1)} efficacy` : "—",
+      baselineText: Number.isFinite(efficacyBaseline) ? `${formatPct(efficacyBaseline, 1)} efficacy` : "â€”",
     },
     {
       key: "failedLogins1h",
@@ -360,7 +370,7 @@ function buildKpiCards(overview) {
       icon: KeyRound,
       iconTint: "bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-400",
       value: formatNumber(metrics.failedLogins1h),
-      detail: `Healthy ≤ ${formatNumber(rules.failedLogins1h?.healthyMax)} · Critical > ${formatNumber(rules.failedLogins1h?.elevatedMax)}`,
+      detail: `Healthy â‰¤ ${formatNumber(rules.failedLogins1h?.healthyMax)} Â· Critical > ${formatNumber(rules.failedLogins1h?.elevatedMax)}`,
       status: evaluateKpiHealth("failedLogins1h", metrics, rules),
       delta: buildDelta(metrics.failedLogins1h, baselines.failedLogins1h, {
         digits: 0,
@@ -375,7 +385,7 @@ function buildKpiCards(overview) {
       icon: Gauge,
       iconTint: "bg-violet-50 text-violet-600 dark:bg-violet-500/15 dark:text-violet-400",
       value: formatNumber(metrics.rateLimited1h),
-      detail: `Healthy ≤ ${formatNumber(rules.rateLimited1h?.healthyMax)} · Critical > ${formatNumber(rules.rateLimited1h?.elevatedMax)}`,
+      detail: `Healthy â‰¤ ${formatNumber(rules.rateLimited1h?.healthyMax)} Â· Critical > ${formatNumber(rules.rateLimited1h?.elevatedMax)}`,
       status: evaluateKpiHealth("rateLimited1h", metrics, rules),
       delta: buildDelta(metrics.rateLimited1h, baselines.rateLimited1h, {
         digits: 0,
@@ -390,7 +400,7 @@ function buildKpiCards(overview) {
       icon: Activity,
       iconTint: "bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-400",
       value: formatPct(metrics.errorRate5xx, 1),
-      detail: `Healthy ≤ ${formatPct(rules.errorRate5xx?.healthyMax, 1)} · Critical > ${formatPct(rules.errorRate5xx?.elevatedMax, 1)}`,
+      detail: `Healthy â‰¤ ${formatPct(rules.errorRate5xx?.healthyMax, 1)} Â· Critical > ${formatPct(rules.errorRate5xx?.elevatedMax, 1)}`,
       status: evaluateKpiHealth("errorRate5xx", metrics, rules),
       delta: buildDelta(metrics.errorRate5xx, baselines.errorRate5xx, {
         unit: "pp",
@@ -527,12 +537,12 @@ function WebhookSummary({ summary }) {
         Webhook Alert Summary
       </div>
       <p className="mt-1.5 text-xs text-slate-600 dark:text-slate-300">
-        {formatNumber(summary.total)} alerts ·{" "}
+        {formatNumber(summary.total)} alerts Â·{" "}
         <span className="font-semibold text-rose-600 dark:text-rose-400">{formatNumber(summary.critical)} critical</span>{" "}
-        · <span className="font-semibold text-amber-600 dark:text-amber-400">{formatNumber(summary.elevated)} elevated</span>
+        Â· <span className="font-semibold text-amber-600 dark:text-amber-400">{formatNumber(summary.elevated)} elevated</span>
       </p>
       <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-slate-500 dark:text-slate-400">
-        {channels.length > 0 && <span className="capitalize">{channels.join(" · ")}</span>}
+        {channels.length > 0 && <span className="capitalize">{channels.join(" Â· ")}</span>}
         {summary.lastReceivedAt && <span title={formatFullDateTime(summary.lastReceivedAt)}>Last received {formatRelative(summary.lastReceivedAt)}</span>}
       </p>
     </div>
@@ -569,8 +579,8 @@ function OverallHealthSection({ health, overview, isDark }) {
     status === "healthy"
       ? `Overall attack health is ${score}/100. No monitored KPI has crossed its baseline threshold.`
       : status === "elevated"
-        ? `${crossed.length} of 6 signals crossed threshold. Overall attack health is ${score}/100 — review the highlighted signals and recent activity below.`
-        : `${crossed.length} of 6 signals are in a critical state. Overall attack health is ${score}/100 — immediate action is recommended.`;
+        ? `${crossed.length} of 6 signals crossed threshold. Overall attack health is ${score}/100 â€” review the highlighted signals and recent activity below.`
+        : `${crossed.length} of 6 signals are in a critical state. Overall attack health is ${score}/100 â€” immediate action is recommended.`;
 
   return (
     <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs transition-colors dark:border-slate-800 dark:bg-slate-900 sm:p-6">
@@ -584,7 +594,7 @@ function OverallHealthSection({ health, overview, isDark }) {
               <HealthBadge status={status} />
             </div>
             <p className="mt-1 max-w-xl text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-              Weighted score across 6 live security signals. Thresholds: {healthyMin}+ Healthy, {elevatedMin}–{healthyMin - 1} Elevated, below {elevatedMin} Critical.
+              Weighted score across 6 live security signals. Thresholds: {healthyMin}+ Healthy, {elevatedMin}â€“{healthyMin - 1} Elevated, below {elevatedMin} Critical.
             </p>
           </div>
         </div>
@@ -605,7 +615,7 @@ function OverallHealthSection({ health, overview, isDark }) {
                   className={cn("inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold", chipTone(item.status))}
                 >
                   {KPI_LABELS[item.key] || item.key}
-                  <span className="opacity-70">· {HEALTH_META[item.status]?.label || item.status}</span>
+                  <span className="opacity-70">Â· {HEALTH_META[item.status]?.label || item.status}</span>
                 </span>
               ))}
             </div>
@@ -749,8 +759,8 @@ function ThreatFeedTable({ threats, loading }) {
                 <p className="mt-0.5 whitespace-nowrap text-[11px] text-slate-500 dark:text-slate-400">{formatClock(threat.timestamp)}</p>
               </td>
               <td className="px-4 py-3 align-top">
-                <p className="font-mono text-xs font-semibold text-slate-900 dark:text-slate-100">{threat.ip || "—"}</p>
-                <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">{[threat.country, threat.method].filter(Boolean).join(" · ") || "—"}</p>
+                <p className="font-mono text-xs font-semibold text-slate-900 dark:text-slate-100">{threat.ip || "â€”"}</p>
+                <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">{[threat.country, threat.method].filter(Boolean).join(" Â· ") || "â€”"}</p>
               </td>
               <td className="px-4 py-3 align-top">
                 <code className="inline-block max-w-[240px] truncate rounded-md border border-slate-200 bg-slate-50 px-2 py-1 font-mono text-[11px] text-slate-700 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200">
@@ -824,7 +834,7 @@ function OffendersTable({
       {!canManageBlocks && (
         <div className="mx-4 mt-4 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-          <p>Only Super Admin can block or unblock IPs. You can inspect offender details.</p>
+          <p>Read-only access: you can inspect offenders, but only admins can block or unblock IPs.</p>
         </div>
       )}
 
@@ -860,7 +870,7 @@ function OffendersTable({
                     <td className="px-4 py-3 align-middle">
                       <p className="font-mono text-xs font-semibold text-slate-900 dark:text-slate-100">{ip}</p>
                       <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
-                        {[offender.country, offender.asn].filter(Boolean).join(" · ") || "—"}
+                        {[offender.country, offender.asn].filter(Boolean).join(" Â· ") || "â€”"}
                       </p>
                     </td>
                     <td className="px-4 py-3 align-middle">
@@ -977,10 +987,10 @@ function AuditLogTable({ logs, loading }) {
                     <StatusPill styleClass={AUDIT_CATEGORY_STYLES[categoryKey] || ROLE_STYLES.system}>{log.category || "config"}</StatusPill>
                     <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">{log.action}</p>
                   </div>
-                  <p className="mt-1 max-w-xl text-xs leading-relaxed text-slate-600 dark:text-slate-300">{log.details || "—"}</p>
+                  <p className="mt-1 max-w-xl text-xs leading-relaxed text-slate-600 dark:text-slate-300">{log.details || "â€”"}</p>
                 </td>
                 <td className="px-4 py-3 align-top">
-                  <p className="font-mono text-xs text-slate-700 dark:text-slate-300">{log.ip || "—"}</p>
+                  <p className="font-mono text-xs text-slate-700 dark:text-slate-300">{log.ip || "â€”"}</p>
                 </td>
               </tr>
             );
@@ -1059,13 +1069,13 @@ function InspectModal({ inspect, blocked, blocking, canManageBlocks, onClose, on
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 dark:border-slate-800 dark:bg-slate-950/60">
                   <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Location / Network</p>
-                  <p className="mt-1 text-xs font-semibold text-slate-900 dark:text-slate-100">{[data.country, data.countryCode].filter(Boolean).join(" · ") || "Unknown"}</p>
+                  <p className="mt-1 text-xs font-semibold text-slate-900 dark:text-slate-100">{[data.country, data.countryCode].filter(Boolean).join(" Â· ") || "Unknown"}</p>
                   <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">{data.asn || "Unknown ASN"}</p>
                 </div>
                 <div className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 dark:border-slate-800 dark:bg-slate-950/60">
                   <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Traffic Volume</p>
-                  <p className="mt-1 text-xs font-semibold text-slate-900 dark:text-slate-100">{formatNumber(data.hits)} hits · {formatNumber(data.blockedCount)} blocked</p>
-                  <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">Top target {data.topEndpoint || "—"}</p>
+                  <p className="mt-1 text-xs font-semibold text-slate-900 dark:text-slate-100">{formatNumber(data.hits)} hits Â· {formatNumber(data.blockedCount)} blocked</p>
+                  <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">Top target {data.topEndpoint || "â€”"}</p>
                 </div>
                 <div className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 dark:border-slate-800 dark:bg-slate-950/60">
                   <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">First Seen</p>
@@ -1095,7 +1105,7 @@ function InspectModal({ inspect, blocked, blocking, canManageBlocks, onClose, on
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
                   <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">User Agent</p>
-                  <p className="mt-1 break-all font-mono text-[11px] text-slate-700 dark:text-slate-300">{data.userAgent || "—"}</p>
+                  <p className="mt-1 break-all font-mono text-[11px] text-slate-700 dark:text-slate-300">{data.userAgent || "â€”"}</p>
                 </div>
                 <div>
                   <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">Notes</p>
@@ -1329,7 +1339,7 @@ function BlockIpModal({ open, ip, submitting, onClose, onConfirm }) {
 export default function SecurityDashboard() {
   const { isDark } = useTheme();
   const user = useAuthStore((state) => state.user);
-  const isSuperAdmin = String(user?.role || "").toLowerCase() === "super_admin";
+  const canManageBlocks = can(user?.role, "security:block_ip");
 
   const [overview, setOverview] = useState(null);
   const [timeline, setTimeline] = useState(null);
@@ -1350,7 +1360,7 @@ export default function SecurityDashboard() {
   const [blockedIps, setBlockedIps] = useState({});
   const [blockingIp, setBlockingIp] = useState(null);
   const [blockNotice, setBlockNotice] = useState(null);
-  const [canManageBlocks, setCanManageBlocks] = useState(isSuperAdmin);
+  const [serverBlockPermissionDenied, setServerBlockPermissionDenied] = useState(false);
   const [lastUpdated, setLastUpdated] = useState(null);
 
   const [eventFilters, setEventFilters] = useState({
@@ -1376,10 +1386,6 @@ export default function SecurityDashboard() {
   const offendersRef = useRef(null);
   const pollTimerRef = useRef(null);
   const hasLoadedRef = useRef(false);
-
-  useEffect(() => {
-    setCanManageBlocks(isSuperAdmin);
-  }, [isSuperAdmin]);
 
   useEffect(() => {
     overviewRef.current = overview;
@@ -1559,7 +1565,7 @@ export default function SecurityDashboard() {
         setPollError(message);
       }
       if (error?.status === 403) {
-        setCanManageBlocks(false);
+        setServerBlockPermissionDenied(true);
       }
     } finally {
       if (!signal.aborted) {
@@ -1682,7 +1688,7 @@ export default function SecurityDashboard() {
     } catch (error) {
       if (isAbortError(error)) return;
       setPollError(error?.message || "Unable to refresh security telemetry.");
-      if (error?.status === 403) setCanManageBlocks(false);
+      if (error?.status === 403) setServerBlockPermissionDenied(true);
     } finally {
       setRefreshing(false);
     }
@@ -1700,12 +1706,12 @@ export default function SecurityDashboard() {
   const openBlockModal = useCallback((offender) => {
     const ip = offender?.ip;
     if (!ip) return;
-    if (!isSuperAdmin) {
-      showToast("warning", "Only Super Admin can block IPs.");
+    if (!canManageBlocks) {
+      showToast("warning", "Admin access required.");
       return;
     }
     setBlockModal({ open: true, ip, submitting: false });
-  }, [isSuperAdmin]);
+  }, [canManageBlocks]);
 
   const closeBlockModal = useCallback(() => {
     setBlockModal((prev) => (prev.submitting ? prev : { open: false, ip: null, submitting: false }));
@@ -1715,9 +1721,8 @@ export default function SecurityDashboard() {
     const ip = blockModal.ip;
     if (!ip) return;
 
-    if (!isSuperAdmin) {
-      setCanManageBlocks(false);
-      showToast("error", "Only Super Admin can block IPs.");
+    if (!canManageBlocks) {
+      showToast("error", "Admin access required.");
       return;
     }
 
@@ -1767,9 +1772,9 @@ export default function SecurityDashboard() {
     } catch (error) {
       if (isAbortError(error)) return;
       if (error?.status === 403) {
-        setCanManageBlocks(false);
-        setBlockNotice({ tone: "error", ip, message: "Only Super Admin can block IPs." });
-        showToast("error", "Permission denied: only Super Admin can block IPs.");
+        setServerBlockPermissionDenied(true);
+        setBlockNotice({ tone: "error", ip, message: "Admin access required." });
+        showToast("error", "Admin access required.");
       } else {
         setBlockNotice({ tone: "error", ip, message: error?.message || `Unable to block ${ip}.` });
         showToast("error", error?.message || `Unable to block ${ip}.`);
@@ -1778,14 +1783,13 @@ export default function SecurityDashboard() {
     } finally {
       setBlockingIp(null);
     }
-  }, [blockModal.ip, isSuperAdmin]);
+  }, [blockModal.ip, canManageBlocks]);
 
   const handleUnblock = useCallback(async (offender) => {
     const ip = offender?.ip;
     if (!ip) return;
-    if (!isSuperAdmin) {
-      setCanManageBlocks(false);
-      showToast("warning", "Only Super Admin can unblock IPs.");
+    if (!canManageBlocks) {
+      showToast("warning", "Admin access required.");
       return;
     }
 
@@ -1818,9 +1822,9 @@ export default function SecurityDashboard() {
     } catch (error) {
       if (isAbortError(error)) return;
       if (error?.status === 403) {
-        setCanManageBlocks(false);
-        setBlockNotice({ tone: "error", ip, message: "Only Super Admin can unblock IPs." });
-        showToast("error", "Permission denied: only Super Admin can unblock IPs.");
+        setServerBlockPermissionDenied(true);
+        setBlockNotice({ tone: "error", ip, message: "Admin access required." });
+        showToast("error", "Admin access required.");
       } else {
         setBlockNotice({ tone: "error", ip, message: error?.message || `Unable to unblock ${ip}.` });
         showToast("error", error?.message || `Unable to unblock ${ip}.`);
@@ -1828,7 +1832,7 @@ export default function SecurityDashboard() {
     } finally {
       setBlockingIp(null);
     }
-  }, [isSuperAdmin]);
+  }, [canManageBlocks]);
 
   const handleInspect = useCallback(async (ip) => {
     if (!ip) return;
@@ -2277,7 +2281,7 @@ export default function SecurityDashboard() {
                     <ThreatFeedTable threats={events} loading={eventsLoading && !events.length} />
                     <div className="flex flex-col gap-3 border-t border-slate-200 px-4 py-3 text-xs text-slate-600 dark:border-slate-800 dark:text-slate-400 sm:flex-row sm:items-center sm:justify-between">
                       <p>
-                        Showing {formatNumber(eventsMeta.from || (events.length ? 1 : 0))}–{formatNumber(eventsMeta.to || events.length)} of {formatNumber(eventsMeta.total || events.length)}
+                        Showing {formatNumber(eventsMeta.from || (events.length ? 1 : 0))}â€“{formatNumber(eventsMeta.to || events.length)} of {formatNumber(eventsMeta.total || events.length)}
                       </p>
                       <div className="flex items-center gap-2">
                         <button
